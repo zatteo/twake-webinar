@@ -227,8 +227,12 @@ async function makeReady(friendlyId: string) {
     processing.splice(processing.indexOf(recording), 1)
     recordings.set(recording.recordId, recording)
     let callback: number | null = null
-    if (recording.readyUrl) {
-      const response = await fetch(onBackend(recording.readyUrl), {
+    // The backend gives ${base}/recording_ready: call that route of it
+    if (
+      recording.readyUrl &&
+      new URL(recording.readyUrl).pathname === '/recording_ready'
+    ) {
+      const response = await fetch('http://backend:8080/recording_ready', {
         method: 'POST',
         body: new URLSearchParams({
           signed_parameters: signedParameters({
