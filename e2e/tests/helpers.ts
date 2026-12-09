@@ -116,6 +116,19 @@ const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']
  * violations are reported, they belong to that library.
  */
 export async function expectNoA11yViolations(page: Page): Promise<void> {
+  // Axe reads the colors of the moment: a button or a navigation entry still
+  // fading in has some in between. The endless ones (spinners) never end.
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter(
+          animation =>
+            animation.effect?.getComputedTiming().endTime !== Infinity
+        )
+        .map(animation => animation.finished.catch(() => undefined))
+    )
+  )
   const results = await new AxeBuilder({ page })
     .withTags(WCAG)
     .exclude('#twake-bar')
