@@ -15,6 +15,14 @@ const SECRET = process.env.BBB_SECRET ?? 'e2e-bbb-secret-0123456789'
 const PUBLIC_URL = process.env.PUBLIC_URL ?? 'http://bbb:8445'
 const API = '/bigbluebutton/api/'
 
+// The backend of the stack, the only host this server calls: the links it
+// receives (presentation, meeting_ended, recording_ready) keep only their
+// path and query.
+function onBackend(url: string) {
+  const { pathname, search } = new URL(url)
+  return `http://backend:8080/${pathname.slice(1)}${search}`
+}
+
 interface Attendee {
   userId: string
   fullName: string
@@ -55,12 +63,16 @@ const sessions = new Map<string, { meeting: Meeting; attendee: Attendee }>()
 const processing: Recording[] = []
 const recordings = new Map<string, Recording>()
 
+const ENTITIES: Record<string, string> = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;'
+}
+
 const escapeXml = (value: string) =>
-  value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
+  value.replace(/[&<>"']/g, character => ENTITIES[character] ?? character)
 
 const unescapeXml = (value: string) =>
   value
@@ -180,7 +192,7 @@ async function endMeeting(meeting: Meeting) {
   }
   const ended = meeting.params.get('meetingEndedURL')
   if (ended) {
-    const response = await fetch(ended, {
+    const response = await fetch(onBackend(ended), {
       signal: AbortSignal.timeout(5000)
     }).catch((error: unknown) => {
       console.error('meeting_ended failed', error)
@@ -216,7 +228,7 @@ async function makeReady(friendlyId: string) {
     recordings.set(recording.recordId, recording)
     let callback: number | null = null
     if (recording.readyUrl) {
-      const response = await fetch(recording.readyUrl, {
+      const response = await fetch(onBackend(recording.readyUrl), {
         method: 'POST',
         body: new URLSearchParams({
           signed_parameters: signedParameters({
@@ -243,9 +255,12 @@ async function fetchPresentation(body: string) {
   const attribute = (name: string) =>
     unescapeXml(new RegExp(`${name}="([^"]*)"`).exec(document)?.[1] ?? '')
   const filename = attribute('filename')
-  const response = await fetch(attribute('url'), {
-    signal: AbortSignal.timeout(5000)
-  }).catch(() => null)
+  const url = attribute('url')
+  const response = url
+    ? await fetch(onBackend(url), {
+        signal: AbortSignal.timeout(5000)
+      }).catch(() => null)
+    : null
   const bytes = response?.ok ? (await response.arrayBuffer()).byteLength : 0
   return { filename, status: String(response?.status ?? 'unreachable'), bytes }
 }
@@ -424,6 +439,7 @@ function clientPage(res: ServerResponse, token: string) {
   }
   const { meeting, attendee } = session
   const moderator = attendee.role === 'MODERATOR'
+  const path = `/client/${encodeURIComponent(token)}`
   const presentation = meeting.presentation
     ? `Presentation: ${meeting.presentation.filename} (${meeting.presentation.status === '200' ? `${String(meeting.presentation.bytes)} bytes` : `not fetched: ${meeting.presentation.status}`})`
     : 'Default presentation'
@@ -432,10 +448,10 @@ function clientPage(res: ServerResponse, token: string) {
     .join('')
   const record =
     moderator && meeting.params.get('record') === 'true'
-      ? `<form method="post" action="/client/${token}/record"><button type="submit">Start recording</button></form>`
+      ? `<form method="post" action="${path}/record"><button type="submit">Start recording</button></form>`
       : ''
   const end = moderator
-    ? `<form method="post" action="/client/${token}/end"><button type="submit">End meeting</button></form>`
+    ? `<form method="post" action="${path}/end"><button type="submit">End meeting</button></form>`
     : ''
   html(
     res,
@@ -454,7 +470,7 @@ ${record}${end}
 <script>
 // Follows the meeting: its participants, its end
 setInterval(async () => {
-  const state = await (await fetch('/client/${token}/state')).json()
+  const state = await (await fetch('${path}/state')).json()
   if (state.ended) { location.href = state.logoutURL; return }
   const list = document.querySelector('[data-testid=bbb-participants]')
   list.replaceChildren(...state.participants.map(name => {
