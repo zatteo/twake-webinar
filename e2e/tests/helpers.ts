@@ -117,18 +117,25 @@ const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']
  */
 export async function expectNoA11yViolations(page: Page): Promise<void> {
   // Axe reads the colors of the moment: a button or a navigation entry still
-  // fading in has some in between. The endless ones (spinners) never end.
-  await page.evaluate(() =>
-    Promise.all(
+  // fading in has some in between. The endless ones (spinners) never end. A
+  // tooltip starts fading in only after its delay: wait until nothing has
+  // started for a while.
+  await page.evaluate(async () => {
+    const running = () =>
       document
         .getAnimations()
         .filter(
           animation =>
             animation.effect?.getComputedTiming().endTime !== Infinity
         )
-        .map(animation => animation.finished.catch(() => undefined))
-    )
-  )
+    for (let round = 0; round < 10; round++) {
+      await Promise.all(
+        running().map(animation => animation.finished.catch(() => undefined))
+      )
+      await new Promise(resolve => setTimeout(resolve, 300))
+      if (running().length === 0) return
+    }
+  })
   const results = await new AxeBuilder({ page })
     .withTags(WCAG)
     .exclude('#twake-bar')
