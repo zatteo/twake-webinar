@@ -95,3 +95,7 @@ about a dozen times, so about four runs in the same hour make the bar lose
 its token (`/auth/token_exchange` answers 404, the Applications button is
 missing). Without redis, cozy-stack keeps that counter in memory: wait for
 the hour to end, or restart cozy-stack.
+
+## License
+
+GNU Affero General Public License v3.0, see [LICENSE](LICENSE).
