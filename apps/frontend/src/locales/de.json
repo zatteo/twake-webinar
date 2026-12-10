@@ -14,7 +14,8 @@
     "delete": "Löschen",
     "remove": "Entfernen",
     "rename": "Umbenennen",
-    "moreActions": "Weitere Aktionen für %{name}"
+    "moreActions": "Weitere Aktionen für %{name}",
+    "save": "Speichern"
   },
   "nav": {
     "label": "Webinar-Navigation",
@@ -37,25 +38,29 @@
     "noMatch": "Kein Raum entspricht Ihrer Suche.",
     "sharedBy": "Geteilt von %{name}",
     "online": "Läuft",
-    "inProgress": "Läuft",
-    "others": "Weitere Räume",
-    "lastSession": "Letzte Sitzung %{date}",
     "noSession": "Noch keine Sitzung",
     "start": "Starten",
     "join": "Beitreten",
     "copy": "Link kopieren",
     "copied": "Link kopiert",
-    "limit": "Sie haben das Limit von %{count} Räumen erreicht."
+    "limit": "Sie haben das Limit von %{count} Räumen erreicht.",
+    "columns": {
+      "name": "Name",
+      "lastSession": "Letzte Sitzung",
+      "owner": "Eigentümer"
+    },
+    "created": "Erstellt am %{date}"
   },
   "room": {
     "detail": "Raum",
-    "edit": "Bearbeiten",
+    "settings": "Einstellungen",
     "participants": "%{smart_count} Teilnehmer |||| %{smart_count} Teilnehmer",
     "delete": "Raum löschen",
     "deleteConfirm": "„%{name}“ und seine Aufzeichnungen löschen? Dies kann nicht rückgängig gemacht werden.",
     "renameTitle": "Raum umbenennen",
     "processing": "%{smart_count} Aufzeichnung wird verarbeitet |||| %{smart_count} Aufzeichnungen werden verarbeitet",
-    "blocked": "Ihre Organisation kann derzeit keine Meetings starten."
+    "blocked": "Ihre Organisation kann derzeit keine Meetings starten.",
+    "back": "Zurück zu %{list}"
   },
   "settings": {
     "title": "Einstellungen",
@@ -70,7 +75,22 @@
     "forced": "Von Ihrer Organisation festgelegt",
     "regenerate": "Neuer Code",
     "copyCode": "Code kopieren",
-    "codeCopied": "Code kopiert"
+    "codeCopied": "Code kopiert",
+    "groups": {
+      "access": "Zugang",
+      "meeting": "Während der Besprechung",
+      "recording": "Aufzeichnung"
+    },
+    "descriptions": {
+      "glRequireAuthentication": "Gäste melden sich mit ihrem Twake-Konto an, bevor sie beitreten.",
+      "guestPolicy": "Ein Moderator lässt jeden Teilnehmer aus dem Warteraum herein.",
+      "glViewerAccessCode": "Teilnehmer geben diesen Code ein, um beizutreten.",
+      "glModeratorAccessCode": "Wer diesen Code eingibt, tritt als Moderator bei.",
+      "muteOnStart": "Die Mikrofone sind beim Eintreten der Teilnehmer aus.",
+      "glAnyoneCanStart": "Die Besprechung beginnt mit dem ersten Teilnehmer, auch ohne Sie.",
+      "glAnyoneJoinAsModerator": "Alle Teilnehmer können teilen, aufzeichnen und die anderen verwalten.",
+      "record": "Moderatoren können die Besprechung aufzeichnen. Die Teilnehmer werden informiert und müssen zustimmen."
+    }
   },
   "share": {
     "open": "Teilen",
@@ -121,7 +141,14 @@
       "noFile": "Diese Aufzeichnung hat noch keine Videodatei zum Speichern.",
       "failed": "Die Aufzeichnung konnte nicht in Drive gespeichert werden. Versuchen Sie es später erneut.",
       "frameTitle": "Twake Drive"
-    }
+    },
+    "columns": {
+      "name": "Name",
+      "date": "Datum",
+      "length": "Dauer"
+    },
+    "changeVisibility": "Sichtbarkeit ändern",
+    "adminEmptyText": "Die Aufzeichnungen aller Räume Ihrer Organisation erscheinen hier, sobald BBB sie verarbeitet hat."
   },
   "join": {
     "pageTitle": "%{name} beitreten",

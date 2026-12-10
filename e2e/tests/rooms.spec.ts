@@ -15,6 +15,7 @@ import {
   settingSwitch,
   signedIn,
   startButton,
+  startMeeting,
   uniqueName
 } from './helpers'
 import { bbbRoom } from './standIns'
@@ -57,19 +58,20 @@ test('a room shared before the first sign-in reaches the colleague', async ({
   const row = roomRow(colleague.page, name)
   await expect(row).toContainText('Shared by User One')
   // A shared user may start and edit it, not share, rename or delete it
+  await row.hover()
   await expect(startButton(colleague.page, name)).toBeVisible()
   await row.getByRole('button', { name: /^More actions for/ }).click()
   await expect(colleague.page.getByRole('menuitem')).toHaveText([
-    'Edit',
+    'Start',
+    'Copy link',
+    'Settings',
     'Recordings'
   ])
-  await colleague.page.getByRole('menuitem', { name: 'Edit' }).click()
+  await colleague.page.getByRole('menuitem', { name: 'Settings' }).click()
   await expect(colleague.page).toHaveURL(new RegExp(`/shared/${friendlyId}$`))
   // Nor change its settings
   await expect(colleague.page.getByTestId('room-title')).toHaveText(name)
-  await expect(
-    colleague.page.getByRole('heading', { name: 'Settings' })
-  ).toHaveCount(0)
+  await expect(colleague.page.getByTestId('room-settings')).toHaveCount(0)
 
   await page.reload()
   await moreAction(roomRow(page, name), 'Share')
@@ -94,10 +96,7 @@ test('access codes and sign-in requirement guard the join page', async ({
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   const name = uniqueName('Guarded')
   const friendlyId = await createRoom(page, name)
-  const viewerCode = page
-    .getByTestId('room-settings')
-    .getByRole('listitem')
-    .filter({ hasText: 'Access code for viewers' })
+  const viewerCode = page.getByTestId('setting-glViewerAccessCode')
   await viewerCode.getByRole('button', { name: 'New code' }).click()
   const code =
     (await page.getByTestId('code-glViewerAccessCode').textContent())?.trim() ??
@@ -173,7 +172,7 @@ async function prepareLecture(
   await field.press('Enter')
   await expect(roomRow(page, renamed)).toBeVisible()
 
-  await startButton(page, renamed).click()
+  await startMeeting(page, renamed)
   await expectInMeeting(page)
   return { friendlyId, renamed }
 }
@@ -212,25 +211,25 @@ test(
   }
 )
 
-test('a room opens in a modal from the menu of its row only', async ({
+test('a room opens on its page from the menu of its row only', async ({
   browser
 }) => {
   const { page } = await signedIn(browser, 'user1')
-  const name = uniqueName('Modal')
+  const name = uniqueName('Page')
   await createRoom(page, name)
-  await expect(page.getByRole('dialog', { name })).toBeFocused()
+  await expect(page.getByRole('heading', { name, level: 1 })).toBeVisible()
   await closeRoom(page)
 
   // The row itself opens nothing
   await roomRow(page, name).getByText(name).click()
   await expect(page.getByTestId('room-detail')).toHaveCount(0)
 
-  // Edit opens it, Escape closes it and gives the focus back to the menu
+  // Settings opens it on its presentation, the back button returns to the list
   await editRoom(page, name)
-  await expect(page).toHaveURL(/\/rooms\//)
-  await page.keyboard.press('Escape')
+  await expect(page).toHaveURL(/\/rooms\/[^/]+$/)
+  await closeRoom(page)
   await expect(page).toHaveURL(/\/$/)
-  await expect(roomRow(page, name).getByTestId('room-menu')).toBeFocused()
+  await expect(roomRow(page, name)).toBeVisible()
 })
 
 test('a room is deleted from the menu of its row, after a confirmation', async ({
