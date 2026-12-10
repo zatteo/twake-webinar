@@ -79,22 +79,23 @@ test('a room is created and opened with the keyboard only', async ({
   await page.keyboard.press('Enter')
   await expect(page.getByTestId('room-title')).toHaveText(name)
 
-  // Escape closes the modal, back to the list, where the room has its row
-  await page.keyboard.press('Escape')
+  // Its back button leads back to the list, where the room has its row
+  await page.getByRole('button', { name: /^Back to/ }).focus()
+  await page.keyboard.press('Enter')
   await expect(page).toHaveURL(/\/$/)
   const row = roomRow(page, name)
   await expect(row).toBeVisible()
 
-  // The menu of the row opens with the keyboard, and Edit opens the room again
+  // The menu of the row opens with the keyboard, and Settings opens the room again
   const menu = row.getByTestId('room-menu')
   await menu.focus()
   await page.keyboard.press('Enter')
-  await expect(page.getByRole('menuitem', { name: 'Edit' })).toBeFocused()
+  await expect(page.getByRole('menuitem', { name: 'Settings' })).toBeFocused()
   await page.keyboard.press('Escape')
   await expect(menu).toBeFocused()
   await page.keyboard.press('Enter')
   await page.keyboard.press('Enter')
-  await expect(page.getByRole('dialog', { name })).toBeVisible()
+  await expect(page.getByTestId('room-title')).toHaveText(name)
 })
 
 test('the rooms page fits a phone screen, the navigation at the bottom', async ({
