@@ -57,7 +57,7 @@ export async function signedIn(
 export const uniqueName = (prefix: string) =>
   `${prefix} ${Date.now().toString(36)}`
 
-/** Creates a room from the rooms page; its edit modal opens over the list. */
+/** Creates a room from the rooms page; its page opens. */
 export async function createRoom(page: Page, name: string): Promise<string> {
   await page.goto('/')
   await page.getByRole('button', { name: 'New room' }).first().click()
@@ -74,16 +74,22 @@ export async function createRoom(page: Page, name: string): Promise<string> {
 export const roomRow = (page: Page, name: string): Locator =>
   page.getByTestId('room-row').filter({ hasText: name })
 
-/** The button of a room row that starts its meeting, or joins it. */
+/**
+ * The button of a room row that starts its meeting, or joins it. It shows
+ * on hover only: hover the row first (startMeeting does).
+ */
 export const startButton = (page: Page, name: string): Locator =>
   roomRow(page, name).getByTestId('start-meeting')
 
-/** Closes the edit modal of a room, back to the list. */
+/** Starts the meeting of a room from its row, or joins it. */
+export async function startMeeting(page: Page, name: string): Promise<void> {
+  await roomRow(page, name).hover()
+  await startButton(page, name).click()
+}
+
+/** Leaves the page of a room, back to the list. */
 export async function closeRoom(page: Page): Promise<void> {
-  await page
-    .getByRole('dialog')
-    .getByRole('button', { name: 'Close', exact: true })
-    .click()
+  await page.getByRole('button', { name: /^Back to/ }).click()
   await expect(page.getByTestId('room-detail')).toHaveCount(0)
 }
 
@@ -107,17 +113,28 @@ export async function moreAction(
   await page.getByRole('menuitem', { name: action }).click()
 }
 
-/** Opens the edit modal of a room from the menu of its row. */
+/** Opens the settings of a room from the menu of its row, on their tab. */
 export async function editRoom(page: Page, name: string): Promise<void> {
-  await moreAction(roomRow(page, name), 'Edit')
+  await moreAction(roomRow(page, name), 'Settings')
   await expect(page.getByTestId('room-title')).toHaveText(name)
+  await expect(page.getByTestId('room-settings')).toBeVisible()
 }
 
-/** Opens the recordings page on the room, from the menu of its row */
+/** Shows a tab of the room page on screen: General, Settings, Recordings. */
+export async function openRoomTab(page: Page, tab: string): Promise<void> {
+  await page.getByRole('tab', { name: tab }).click()
+  await expect(page.getByRole('tab', { name: tab })).toHaveAttribute(
+    'aria-selected',
+    'true'
+  )
+}
+
+/** Opens the recordings tab of the room, from the menu of its row */
 export async function roomRecordings(page: Page, name: string): Promise<void> {
   await page.goto('/')
   await moreAction(roomRow(page, name), 'Recordings')
-  await expect(page.getByTestId('room-filter')).toHaveText(name)
+  await expect(page.getByTestId('room-title')).toHaveText(name)
+  await expect(page.getByTestId('room-panel-recordings')).toBeVisible()
 }
 
 // Known violations of the Twake libraries, listed in docs/twake-mui-gaps.md:
@@ -241,4 +258,16 @@ export async function joinAudio(page: Page): Promise<void> {
     if (await join.isVisible()) await join.click()
     await expect(microphone).toBeVisible({ timeout: 15_000 })
   }).toPass({ timeout: 60_000 })
+}
+
+/** Changes who may watch a recording, from the menu of its row. */
+export async function setVisibility(
+  row: Locator,
+  visibility: string
+): Promise<void> {
+  await moreAction(row, 'Change visibility')
+  const dialog = row.page().getByRole('dialog', { name: 'Visibility' })
+  await dialog.getByLabel(visibility, { exact: true }).check()
+  await dialog.getByRole('button', { name: 'Save' }).click()
+  await expect(dialog).toHaveCount(0)
 }

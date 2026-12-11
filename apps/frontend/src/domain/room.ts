@@ -55,7 +55,15 @@ export interface Room {
   presentation: { filename: string } | null
 }
 
+/** The presentation of a room, as its page shows it */
+export interface PresentationFile {
+  filename: string
+  bytes: number
+  uploadedAt: string
+}
+
 export interface RoomDetails extends Room {
+  presentation: PresentationFile | null
   settings: RoomSettings
   members: Person[]
   invites: string[]
@@ -131,4 +139,46 @@ export function initials(person: {
     .slice(0, 2)
     .map(part => part[0]?.toUpperCase() ?? '')
     .join('')
+}
+
+/** What the list of rooms sorts by */
+export type RoomSortKey = 'name' | 'lastSession'
+
+/** The date a room sorts by: its last session, else its creation */
+export const roomDate = (room: Room): string =>
+  room.lastSession ?? room.createdAt
+
+/**
+ * The rooms in progress first, then the others; each sorted by name, in the
+ * order of the language, or by date: that of their last session, else of
+ * their creation for a room never started.
+ */
+export function sortedRooms<T extends Room>(
+  rooms: readonly T[],
+  sort: { by: RoomSortKey; direction: 'asc' | 'desc' },
+  lang: string
+): T[] {
+  const sign = sort.direction === 'asc' ? 1 : -1
+  const byName = new Intl.Collator(lang, { sensitivity: 'base' })
+  return [...rooms].sort(
+    (a, b) =>
+      Number(b.online) - Number(a.online) ||
+      (sort.by === 'name'
+        ? sign * byName.compare(a.name, b.name)
+        : sign * (Date.parse(roomDate(a)) - Date.parse(roomDate(b))) ||
+          byName.compare(a.name, b.name))
+  )
+}
+
+/** How the browser can show a presentation as it is, if it can */
+export type PresentationPreview = 'pdf' | 'image'
+
+/**
+ * Only these types are shown in the page: the type comes from the uploader,
+ * and anything else (HTML, SVG) could run in the app's origin.
+ */
+export function presentationPreview(type: string): PresentationPreview | null {
+  if (type === 'application/pdf') return 'pdf'
+  if (type === 'image/png' || type === 'image/jpeg') return 'image'
+  return null
 }

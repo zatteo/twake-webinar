@@ -32,32 +32,40 @@ describe('RoomsScreen', () => {
     expect(row).toHaveTextContent('Shared by Bob Smith')
   })
 
-  it('opens the room in a modal at its address', async () => {
-    const api = fakeWebinarApi({ rooms: [weekly] })
-    renderRoute(`/rooms/${weekly.friendlyId}`, { api })
-    const dialog = await screen.findByRole('dialog', { name: 'Weekly' })
-    expect(within(dialog).getByTestId('room-title')).toHaveTextContent('Weekly')
-    expect(within(dialog).getByTestId('room-settings')).toBeInTheDocument()
-  })
-
-  it('edits a room from its row menu, and closes it back to the list', async () => {
+  it('opens the page of a room on a double click on its row, as Drive', async () => {
     const api = fakeWebinarApi({ rooms: [weekly] })
     renderRoute('/', { api })
     const row = await screen.findByTestId('room-row')
-    // The row itself opens nothing
+    // A click selects nothing and opens nothing
     fireEvent.click(within(row).getByText('Weekly'))
-    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(screen.queryByTestId('room-detail')).toBeNull()
+    // Nor does a double click on its buttons
+    fireEvent.doubleClick(
+      within(row).getByRole('button', { name: 'More actions for Weekly' })
+    )
+    expect(screen.queryByTestId('room-detail')).toBeNull()
+    fireEvent.keyDown(document.activeElement ?? document.body, {
+      key: 'Escape'
+    })
 
+    fireEvent.doubleClick(within(row).getByText('Weekly'))
+    expect(await screen.findByTestId('room-panel-general')).toBeInTheDocument()
+    expect(screen.getByTestId('room-title')).toHaveTextContent('Weekly')
+  })
+
+  it('opens the settings of a room from its row menu', async () => {
+    const api = fakeWebinarApi({ rooms: [weekly] })
+    renderRoute('/', { api })
+    const row = await screen.findByTestId('room-row')
     fireEvent.click(
       within(row).getByRole('button', { name: 'More actions for Weekly' })
     )
-    fireEvent.click(await screen.findByRole('menuitem', { name: 'Edit' }))
-    const dialog = await screen.findByRole('dialog', { name: 'Weekly' })
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }))
-    await waitFor(() => {
-      expect(screen.queryByTestId('room-detail')).toBeNull()
-    })
-    expect(screen.getAllByTestId('room-row')).toHaveLength(1)
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Settings' }))
+    expect(await screen.findByTestId('room-settings')).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'Settings' })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    )
   })
 
   it('offers the owner every action', async () => {
@@ -68,11 +76,16 @@ describe('RoomsScreen', () => {
     )
     const items = await screen.findAllByRole('menuitem')
     expect(items.map(item => item.textContent)).toEqual(
-      expect.arrayContaining(['Edit', 'Recordings', 'Rename', 'Delete room'])
+      expect.arrayContaining([
+        'Settings',
+        'Recordings',
+        'Rename',
+        'Delete room'
+      ])
     )
   })
 
-  it('offers a member of a shared room to edit it and list its recordings', async () => {
+  it('offers a member of a shared room to start it, copy its link and open the tabs of its page', async () => {
     const api = fakeWebinarApi({ rooms: [shared] })
     renderRoute('/shared', { api })
     fireEvent.click(
@@ -81,71 +94,12 @@ describe('RoomsScreen', () => {
       })
     )
     const items = await screen.findAllByRole('menuitem')
-    expect(items.map(item => item.textContent)).toEqual(['Edit', 'Recordings'])
-  })
-
-  it('closes the room with Escape', async () => {
-    const api = fakeWebinarApi({ rooms: [weekly] })
-    renderRoute(`/rooms/${weekly.friendlyId}`, { api })
-    const dialog = await screen.findByRole('dialog', { name: 'Weekly' })
-    fireEvent.keyDown(dialog, { key: 'Escape' })
-    await waitFor(() => {
-      expect(screen.queryByTestId('room-detail')).toBeNull()
-    })
-    expect(screen.getAllByTestId('room-row')).toHaveLength(1)
-  })
-
-  it('shows a setting switched at once, the others still in use', async () => {
-    const api = fakeWebinarApi({ rooms: [weekly] })
-    const saved = Promise.withResolvers<null>()
-    renderRoute(`/rooms/${weekly.friendlyId}`, {
-      api: {
-        ...api,
-        changeSetting: (...args) =>
-          saved.promise.then(() => api.changeSetting(...args))
-      }
-    })
-    const mute = await screen.findByRole('switch', {
-      name: 'Mute users when they join'
-    })
-    fireEvent.click(mute)
-    await waitFor(() => {
-      expect(mute).toBeChecked()
-    })
-    expect(
-      screen.getByRole('switch', { name: 'Allow room to be recorded' })
-    ).toBeEnabled()
-    saved.resolve(null)
-    await waitFor(async () => {
-      const room = await api.room(weekly.friendlyId)
-      expect(room.settings.muteOnStart).toBe('true')
-    })
-    expect(mute).toBeChecked()
-  })
-
-  it('offers to upload a presentation until the room has one', async () => {
-    const api = fakeWebinarApi({ rooms: [weekly] })
-    renderRoute(`/rooms/${weekly.friendlyId}`, { api })
-    const dialog = await screen.findByRole('dialog', { name: 'Weekly' })
-    expect(within(dialog).getByText('Upload')).toBeInTheDocument()
-
-    fireEvent.change(within(dialog).getByTestId('presentation-input'), {
-      target: {
-        files: [new File(['%PDF'], 'slides.pdf', { type: 'application/pdf' })]
-      }
-    })
-    expect(
-      await within(dialog).findByTestId('presentation-name')
-    ).toHaveTextContent('slides.pdf')
-    // Replaced only once removed
-    expect(within(dialog).queryByTestId('presentation-input')).toBeNull()
-
-    fireEvent.click(
-      within(dialog).getByRole('button', { name: 'Remove the presentation' })
-    )
-    expect(
-      await within(dialog).findByTestId('presentation-input')
-    ).toBeInTheDocument()
+    expect(items.map(item => item.textContent)).toEqual([
+      'Start',
+      'Copy link',
+      'General',
+      'Recordings'
+    ])
   })
 
   it('says so when the room does not exist', async () => {

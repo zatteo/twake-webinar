@@ -7,12 +7,15 @@ import {
   expectInMeeting,
   guestPage,
   joinAudio,
+  moreAction,
   roomRow,
   signedIn,
   startButton,
+  startMeeting,
   uniqueName
 } from './helpers'
 import { bbbRoom } from './standIns'
+import { MAIL_DOMAIN } from './target'
 
 test.afterEach(closeAll)
 
@@ -33,7 +36,7 @@ async function startWithWaitingGuest(browser: Browser) {
   await expect(guest.getByTestId('waiting')).toBeVisible()
 
   await closeRoom(page)
-  await startButton(page, name).click()
+  await startMeeting(page, name)
   await expectInMeeting(page)
   await page.screenshot({ path: 'results/meeting-owner.png' })
 
@@ -58,6 +61,10 @@ test(
   }
 )
 
+/** The banner of a room in progress, above every view. */
+const liveRoom = (page: Page, name: string) =>
+  page.getByTestId('live-room').filter({ hasText: name })
+
 /** The participants BBB shows, in any order: the guest may come in first. */
 async function expectParticipants(page: Page, names: string[]) {
   const items = page.getByTestId('bbb-participants').getByRole('listitem')
@@ -78,11 +85,16 @@ test(
     for (const who of [page, guest])
       await expectParticipants(who, ['User One (moderator)', 'Ada Guest'])
 
-    // The app shows the meeting as running, with its participants from BBB
+    // The app shows the meeting as running, and its banner the participants
+    // BBB counts
     const room = await context.newPage()
     await room.goto('/')
-    await expect(roomRow(room, name)).toContainText('2 participants')
-    await expect(startButton(room, name)).toHaveText('Join')
+    await expect(roomRow(room, name)).toContainText('In progress')
+    await expect(liveRoom(room, name)).toContainText(
+      `${name} is in progress · 2 participants`
+    )
+    await roomRow(room, name).hover()
+    await expect(startButton(room, name)).toHaveAccessibleName(`Join ${name}`)
 
     // Ending it calls meeting_ended: BBB sends everyone back to the app
     await page.getByRole('button', { name: 'End meeting' }).click()
@@ -90,7 +102,34 @@ test(
       await expect(who).toHaveURL(new RegExp(`/rooms/${friendlyId}/join$`))
     expect((await bbbRoom(friendlyId)).meetings).toEqual([])
     await room.reload()
-    await expect(startButton(room, name)).toHaveText('Start')
-    await expect(roomRow(room, name)).not.toContainText('participants')
+    await roomRow(room, name).hover()
+    await expect(startButton(room, name)).toHaveAccessibleName(`Start ${name}`)
+    await expect(liveRoom(room, name)).toHaveCount(0)
   }
 )
+
+test('a colleague joins a shared room in progress from the banner', async ({
+  browser
+}) => {
+  const { page } = await signedIn(browser, 'user1')
+  const name = uniqueName('Committee')
+  await createRoom(page, name)
+  await closeRoom(page)
+  await moreAction(roomRow(page, name), 'Share')
+  const dialog = page.getByRole('dialog')
+  const search = dialog.getByRole('combobox', { name: 'Add people' })
+  await search.fill(`user2@${MAIL_DOMAIN}`)
+  await search.press('Enter')
+  await dialog.getByRole('button', { name: 'Send', exact: true }).click()
+  await dialog.getByRole('button', { name: 'Close' }).click()
+  await startMeeting(page, name)
+  await expectInMeeting(page)
+
+  // The banner shows it on every view, the recordings too
+  const colleague = await signedIn(browser, 'user2')
+  await colleague.page.getByRole('link', { name: 'Recordings' }).click()
+  const banner = liveRoom(colleague.page, name)
+  await expect(banner).toContainText(`${name} is in progress`)
+  await banner.getByRole('button', { name: `Join ${name}` }).click()
+  await expectInMeeting(colleague.page)
+})

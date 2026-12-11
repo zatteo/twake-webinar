@@ -14,7 +14,8 @@
     "delete": "Delete",
     "remove": "Remove",
     "rename": "Rename",
-    "moreActions": "More actions for %{name}"
+    "moreActions": "More actions for %{name}",
+    "save": "Save"
   },
   "nav": {
     "label": "Webinar navigation",
@@ -37,25 +38,34 @@
     "noMatch": "No room matches your search.",
     "sharedBy": "Shared by %{name}",
     "online": "In progress",
-    "inProgress": "In progress",
-    "others": "Other rooms",
-    "lastSession": "Last session %{date}",
     "noSession": "No session yet",
     "start": "Start",
     "join": "Join",
     "copy": "Copy link",
     "copied": "Link copied",
-    "limit": "You reached the limit of %{count} rooms."
+    "limit": "You reached the limit of %{count} rooms.",
+    "columns": {
+      "name": "Name",
+      "lastSession": "Last session",
+      "owner": "Owner"
+    },
+    "created": "Created %{date}"
   },
   "room": {
     "detail": "Room",
-    "edit": "Edit",
     "participants": "%{smart_count} participant |||| %{smart_count} participants",
     "delete": "Delete room",
     "deleteConfirm": "Delete \"%{name}\" and its recordings? This cannot be undone.",
     "renameTitle": "Rename room",
     "processing": "%{smart_count} recording processing |||| %{smart_count} recordings processing",
-    "blocked": "Your organization cannot start meetings at the moment."
+    "blocked": "Your organization cannot start meetings at the moment.",
+    "back": "Back to %{list}",
+    "tabs": {
+      "general": "General",
+      "settings": "Settings",
+      "recordings": "Recordings"
+    },
+    "tabsLabel": "Sections of %{name}"
   },
   "settings": {
     "title": "Settings",
@@ -70,7 +80,22 @@
     "forced": "Set by your organization",
     "regenerate": "New code",
     "copyCode": "Copy the code",
-    "codeCopied": "Code copied"
+    "codeCopied": "Code copied",
+    "groups": {
+      "access": "Access",
+      "meeting": "During the meeting",
+      "recording": "Recording"
+    },
+    "descriptions": {
+      "glRequireAuthentication": "Guests sign in with their Twake account before they join.",
+      "guestPolicy": "A moderator lets each participant in from the waiting room.",
+      "glViewerAccessCode": "Participants type this code to join.",
+      "glModeratorAccessCode": "Whoever types this code joins as a moderator.",
+      "muteOnStart": "Microphones are off when participants arrive.",
+      "glAnyoneCanStart": "The meeting starts with the first participant, without you.",
+      "glAnyoneJoinAsModerator": "Every participant can share, record and manage the others.",
+      "record": "Moderators can record the meeting. Participants are told and must accept."
+    }
   },
   "share": {
     "open": "Share",
@@ -78,13 +103,25 @@
     "invite": "Add people",
     "search": "Search people in your organization",
     "invited": "Gets access at their first sign-in",
-    "removeWho": "Remove %{name}"
+    "removeWho": "Remove %{name}",
+    "description": "People you add can start the room, change its presentation and see its recordings. To invite someone to a meeting, send its link instead."
   },
   "presentation": {
     "title": "Presentation",
     "upload": "Upload",
     "remove": "Remove the presentation",
-    "disabled": "Uploads are turned off in your organization."
+    "disabled": "Uploads are turned off in your organization.",
+    "preview": "Preview",
+    "download": "Download",
+    "noPreview": "This format can't be shown here. Download it to open it.",
+    "previewOf": "Preview %{name}",
+    "close": "Close",
+    "previous": "Previous page",
+    "next": "Next page",
+    "position": "%{page} / %{pages}",
+    "slides": "%{smart_count} page |||| %{smart_count} pages",
+    "details": "%{size} · %{date}",
+    "replace": "Replace"
   },
   "recordings": {
     "title": "Recordings",
@@ -121,7 +158,14 @@
       "noFile": "This recording has no video file to save yet.",
       "failed": "The recording could not be saved to Drive. Try again later.",
       "frameTitle": "Twake Drive"
-    }
+    },
+    "columns": {
+      "name": "Name",
+      "date": "Date",
+      "length": "Length"
+    },
+    "changeVisibility": "Change visibility",
+    "adminEmptyText": "Recordings of every room of your organization show here once BBB has processed them."
   },
   "join": {
     "pageTitle": "Join %{name}",
@@ -167,5 +211,9 @@
       "optional": "Optional",
       "default_enabled": "Optional, on by default"
     }
+  },
+  "liveRooms": {
+    "label": "Rooms in progress",
+    "inProgress": "%{name} is in progress"
   }
 }
