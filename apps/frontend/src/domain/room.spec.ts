@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  sortedRooms,
   initials,
   isHidden,
   isInScope,
   isSettingOn,
   matchingRooms,
+  presentationPreview,
   ROOM_SETTING_NAMES,
   sharedWith,
   switchedSetting,
@@ -95,5 +97,78 @@ describe('initials', () => {
   it('takes two letters of the name, else of the address', () => {
     expect(initials(alice)).toBe('AM')
     expect(initials({ name: ' ', email: 'bob.smith@example.com' })).toBe('BS')
+  })
+})
+
+describe('sortedRooms', () => {
+  const base = {
+    id: '',
+    friendlyId: '',
+    owner: { userId: 'me', email: 'me@example.com', name: null },
+    access: 'owner' as const,
+    online: false,
+    participants: null,
+    recordingsProcessing: 0,
+    presentation: null
+  }
+  const weekly = {
+    ...base,
+    name: 'weekly',
+    lastSession: '2026-12-08T10:00:00Z',
+    createdAt: '2026-01-01T10:00:00Z'
+  }
+  const retro = {
+    ...base,
+    name: 'Retro',
+    lastSession: '2026-11-02T10:00:00Z',
+    createdAt: '2026-01-01T10:00:00Z'
+  }
+  // Never started: sorts by the day it was created
+  const fresh = {
+    ...base,
+    name: 'Atelier',
+    lastSession: null,
+    createdAt: '2026-12-01T10:00:00Z'
+  }
+  const rooms = [retro, weekly, fresh]
+  const names = (list: { name: string }[]) => list.map(room => room.name)
+
+  it('sorts by the last session, else the creation, latest first', () => {
+    expect(
+      names(sortedRooms(rooms, { by: 'lastSession', direction: 'desc' }, 'en'))
+    ).toEqual(['weekly', 'Atelier', 'Retro'])
+  })
+
+  it('sorts by name in any case', () => {
+    expect(
+      names(sortedRooms(rooms, { by: 'name', direction: 'asc' }, 'en'))
+    ).toEqual(['Atelier', 'Retro', 'weekly'])
+    expect(
+      names(sortedRooms(rooms, { by: 'name', direction: 'desc' }, 'en'))
+    ).toEqual(['weekly', 'Retro', 'Atelier'])
+  })
+
+  it('keeps the rooms in progress at the top, whatever the sort', () => {
+    const live = { ...retro, name: 'Live', online: true }
+    for (const direction of ['asc', 'desc'] as const) {
+      expect(
+        names(sortedRooms([...rooms, live], { by: 'name', direction }, 'en'))[0]
+      ).toBe('Live')
+    }
+  })
+})
+
+describe('presentationPreview', () => {
+  it('shows only PDFs and images the browser draws safely', () => {
+    expect(presentationPreview('application/pdf')).toBe('pdf')
+    expect(presentationPreview('image/png')).toBe('image')
+    expect(presentationPreview('image/jpeg')).toBe('image')
+    expect(presentationPreview('image/svg+xml')).toBeNull()
+    expect(presentationPreview('text/html')).toBeNull()
+    expect(
+      presentationPreview(
+        'application/vnd.openxmlformats-officedocument.presentationml.presentation'
+      )
+    ).toBeNull()
   })
 })

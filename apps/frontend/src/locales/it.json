@@ -14,7 +14,8 @@
     "delete": "Elimina",
     "remove": "Rimuovi",
     "rename": "Rinomina",
-    "moreActions": "Altre azioni per %{name}"
+    "moreActions": "Altre azioni per %{name}",
+    "save": "Salva"
   },
   "nav": {
     "label": "Navigazione di Webinar",
@@ -37,25 +38,34 @@
     "noMatch": "Nessuna sala corrisponde alla tua ricerca.",
     "sharedBy": "Condivisa da %{name}",
     "online": "In corso",
-    "inProgress": "In corso",
-    "others": "Altre sale",
-    "lastSession": "Ultima sessione %{date}",
     "noSession": "Ancora nessuna sessione",
     "start": "Avvia",
     "join": "Partecipa",
     "copy": "Copia link",
     "copied": "Link copiato",
-    "limit": "Hai raggiunto il limite di %{count} sale."
+    "limit": "Hai raggiunto il limite di %{count} sale.",
+    "columns": {
+      "name": "Nome",
+      "lastSession": "Ultima sessione",
+      "owner": "Proprietario"
+    },
+    "created": "Creata il %{date}"
   },
   "room": {
     "detail": "Sala",
-    "edit": "Modifica",
     "participants": "%{smart_count} partecipante |||| %{smart_count} partecipanti",
     "delete": "Elimina sala",
     "deleteConfirm": "Eliminare \"%{name}\" e le sue registrazioni? L'azione non può essere annullata.",
     "renameTitle": "Rinomina sala",
     "processing": "%{smart_count} registrazione in elaborazione |||| %{smart_count} registrazioni in elaborazione",
-    "blocked": "Al momento la tua organizzazione non può avviare riunioni."
+    "blocked": "Al momento la tua organizzazione non può avviare riunioni.",
+    "back": "Torna a %{list}",
+    "tabs": {
+      "general": "Generale",
+      "settings": "Impostazioni",
+      "recordings": "Registrazioni"
+    },
+    "tabsLabel": "Sezioni di %{name}"
   },
   "settings": {
     "title": "Impostazioni",
@@ -70,7 +80,22 @@
     "forced": "Definito dalla tua organizzazione",
     "regenerate": "Nuovo codice",
     "copyCode": "Copia il codice",
-    "codeCopied": "Codice copiato"
+    "codeCopied": "Codice copiato",
+    "groups": {
+      "access": "Accesso",
+      "meeting": "Durante la riunione",
+      "recording": "Registrazione"
+    },
+    "descriptions": {
+      "glRequireAuthentication": "Gli ospiti accedono con il loro account Twake prima di partecipare.",
+      "guestPolicy": "Un moderatore fa entrare ogni partecipante dalla sala d’attesa.",
+      "glViewerAccessCode": "I partecipanti digitano questo codice per partecipare.",
+      "glModeratorAccessCode": "Chi digita questo codice partecipa come moderatore.",
+      "muteOnStart": "I microfoni sono spenti all’arrivo dei partecipanti.",
+      "glAnyoneCanStart": "La riunione inizia con il primo partecipante, anche senza di te.",
+      "glAnyoneJoinAsModerator": "Ogni partecipante può condividere, registrare e gestire gli altri.",
+      "record": "I moderatori possono registrare la riunione. I partecipanti vengono informati e devono accettare."
+    }
   },
   "share": {
     "open": "Condividi",
@@ -78,13 +103,25 @@
     "invite": "Aggiungi persone",
     "search": "Cerca persone nella tua organizzazione",
     "invited": "Avrà accesso al primo accesso",
-    "removeWho": "Rimuovi %{name}"
+    "removeWho": "Rimuovi %{name}",
+    "description": "Le persone aggiunte possono avviare la stanza, cambiarne la presentazione e vederne le registrazioni. Per invitare qualcuno a una riunione, invia invece il link."
   },
   "presentation": {
     "title": "Presentazione",
     "upload": "Carica",
     "remove": "Rimuovi la presentazione",
-    "disabled": "Il caricamento di file è disattivato nella tua organizzazione."
+    "disabled": "Il caricamento di file è disattivato nella tua organizzazione.",
+    "preview": "Anteprima",
+    "download": "Scarica",
+    "noPreview": "Questo formato non può essere mostrato qui. Scaricalo per aprirlo.",
+    "previewOf": "Anteprima di %{name}",
+    "close": "Chiudi",
+    "previous": "Pagina precedente",
+    "next": "Pagina successiva",
+    "position": "%{page} / %{pages}",
+    "slides": "%{smart_count} pagina |||| %{smart_count} pagine",
+    "details": "%{size} · %{date}",
+    "replace": "Sostituisci"
   },
   "recordings": {
     "title": "Registrazioni",
@@ -121,7 +158,14 @@
       "noFile": "Questa registrazione non ha ancora un file video da salvare.",
       "failed": "Impossibile salvare la registrazione in Drive. Riprova più tardi.",
       "frameTitle": "Twake Drive"
-    }
+    },
+    "columns": {
+      "name": "Nome",
+      "date": "Data",
+      "length": "Durata"
+    },
+    "changeVisibility": "Modifica la visibilità",
+    "adminEmptyText": "Le registrazioni di tutte le stanze della tua organizzazione appaiono qui una volta elaborate da BBB."
   },
   "join": {
     "pageTitle": "Partecipa a %{name}",

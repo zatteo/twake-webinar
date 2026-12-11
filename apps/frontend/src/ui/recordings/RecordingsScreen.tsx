@@ -1,4 +1,4 @@
-import { Home, Videos } from '@linagora/twake-icons'
+import { Peoples, Videos } from '@linagora/twake-icons'
 import {
   Alert,
   Chip,
@@ -84,9 +84,10 @@ function AllRecordings({ q }: { q: string }): ReactElement {
 
 /**
  * The recordings of one room: searched here, as the server searches every
- * recording, and read again while BBB processes some.
+ * recording, and read again while BBB processes some. Also the recordings
+ * tab of the room's page, without a search.
  */
-function RoomRecordings({
+export function RoomRecordings({
   friendlyId,
   q,
   processing
@@ -144,7 +145,7 @@ export function RecordingsScreen(): ReactElement {
       <div className="u-flex u-flex-items-center u-flex-wrap u-mb-1">
         <FilterSelect
           label={t('recordings.room')}
-          icon={Home}
+          icon={Peoples}
           options={(rooms.data ?? []).map(each => ({
             value: each.friendlyId,
             label: each.name
