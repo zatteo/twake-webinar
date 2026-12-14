@@ -341,11 +341,6 @@ async function api(
       res.end()
       return
     }
-    case 'isMeetingRunning': {
-      const meeting = meetings.get(meetingId)
-      success(res, element('running', (meeting?.attendees.size ?? 0) > 0))
-      return
-    }
     case 'getMeetingInfo': {
       const meeting = meetings.get(meetingId)
       if (!meeting) {
@@ -360,16 +355,6 @@ async function api(
           element('participantCount', meeting.attendees.size) +
           element('recording', meeting.recording)
       )
-      return
-    }
-    case 'end': {
-      const meeting = meetings.get(meetingId)
-      if (!meeting) {
-        failure(res, 'notFound', 'We could not find a meeting with that ID')
-        return
-      }
-      await endMeeting(meeting)
-      success(res, element('messageKey', 'sentEndMeetingRequest'))
       return
     }
     case 'getRecordings': {
