@@ -22,23 +22,16 @@ const ICON_TILE_TEXT_COLOR = 'var(--twake-palette-common-white)'
 export interface SettingsOptionGroupProps {
   title: string
   children: ReactNode
-  'data-testid'?: string
 }
 
 /** A few options under their heading (an `h2`) */
 export function SettingsOptionGroup({
   title,
-  children,
-  'data-testid': testId
+  children
 }: SettingsOptionGroupProps): ReactElement {
   const titleId = useId()
   return (
-    <Box
-      component="section"
-      aria-labelledby={titleId}
-      sx={{ mb: 3 }}
-      data-testid={testId}
-    >
+    <Box component="section" aria-labelledby={titleId} sx={{ mb: 3 }}>
       <Typography
         id={titleId}
         component="h2"
