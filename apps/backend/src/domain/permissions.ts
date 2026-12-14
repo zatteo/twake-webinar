@@ -118,3 +118,49 @@ export function decideJoin(
     mayStart: anyoneCanStart || byModeratorCode
   }
 }
+
+/** Tells who guesses an access code, by the wrong ones a key gave lately */
+export interface WrongCodeLimit {
+  /** Whether `key` gets no more tries for now */
+  isReached(key: string): boolean
+  /** Counts one wrong code. Nothing to tell the caller: isReached reads it */
+  count(key: string): void
+}
+
+const WRONG_CODE_WINDOW_MS = 60_000
+
+/**
+ * Counts the wrong access codes of each key (an address and a room) for a
+ * minute, and holds a key past `max` of them. Only guessing is limited: the
+ * people waiting for a meeting ask again every few seconds, many of them from
+ * one address. While `capacity` keys are counted, every key is held: one more
+ * could not be counted, and would guess for free.
+ * shortcut: counted in each process, so replicas each allow `max`; count in
+ * the database if that ever matters.
+ */
+export function wrongCodeLimit(
+  max: number,
+  capacity = 10_000,
+  now: () => number = Date.now
+): WrongCodeLimit {
+  const wrong = new Map<string, { count: number; until: number }>()
+  return {
+    isReached(key) {
+      const at = now()
+      if (wrong.size >= capacity) {
+        for (const [counted, { until }] of wrong) {
+          if (until <= at) wrong.delete(counted)
+        }
+      }
+      if (wrong.size >= capacity) return true
+      const entry = wrong.get(key)
+      return entry !== undefined && entry.until > at && entry.count >= max
+    },
+    count(key) {
+      const at = now()
+      const entry = wrong.get(key)
+      if (entry && entry.until > at) entry.count += 1
+      else wrong.set(key, { count: 1, until: at + WRONG_CODE_WINDOW_MS })
+    }
+  }
+}

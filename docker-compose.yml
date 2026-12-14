@@ -59,6 +59,8 @@ services:
       DATABASE_MIGRATION_URL: postgres://twake_webinar_owner:twake_webinar_owner@postgres:5432/twake_webinar
       MIGRATE_ON_START: 'true'
       APP_URL: ${APP_URL:-http://localhost:3000}
+      # The nginx of the frontend is the one proxy in front.
+      HTTP_TRUSTED_PROXY_HOPS: 1
       OIDC_ISSUER: ${OIDC_ISSUER:-https://sign-up.twake.app/}
       OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-twake-webinar-backend}
       OIDC_AUDIENCE: ${OIDC_AUDIENCE:-twake-webinar}

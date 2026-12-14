@@ -125,7 +125,8 @@ describe.skipIf(!url)('the routes against PostgreSQL', () => {
     BBB_URL: 'https://bbb.test/bigbluebutton',
     BBB_SECRET,
     CALLBACK_SECRET,
-    B2C_ROOM_LIMIT: '1'
+    B2C_ROOM_LIMIT: '1',
+    JOIN_RATE_PER_MINUTE: '3'
   })
   const status = createStatusHub({
     logger,
@@ -439,6 +440,33 @@ describe.skipIf(!url)('the routes against PostgreSQL', () => {
     expect(
       list.body.rooms.find(listed => listed.friendlyId === room.friendlyId)
     ).toMatchObject({ online: true, participants: 2 })
+  })
+
+  it('refuses the one who guesses the access code, not the people who wait', async () => {
+    const join = (remoteAddress: string, payload: Record<string, string>) =>
+      app.inject({
+        method: 'POST',
+        url: `${path}/join`,
+        remoteAddress,
+        payload
+      })
+    const guesser = '203.0.113.7'
+    for (const accessCode of ['wrong1', 'wrong2', 'wrong3']) {
+      const refused = await join(guesser, { name: 'Guest', accessCode })
+      expect(refused.json()).toEqual({
+        status: 'refused',
+        reason: 'access_code'
+      })
+    }
+    const details = await call<RoomDetails>('GET', path, alice)
+    const accessCode = details.body.settings.glViewerAccessCode
+    const held = await join(guesser, { name: 'Guest', accessCode })
+    expect(held.statusCode).toBe(429)
+    expect(held.json()).toEqual({ error: 'too_many_attempts' })
+    // Asking without a code is not counted, and another address is not held
+    expect((await join(guesser, { name: 'Guest' })).statusCode).toBe(200)
+    const other = await join('203.0.113.8', { name: 'Guest', accessCode })
+    expect(other.json()).toMatchObject({ status: 'joined' })
   })
 
   it('ends the meeting on the callback of BBB', async () => {
