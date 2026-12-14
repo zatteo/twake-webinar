@@ -36,6 +36,8 @@ frontend (`:3000`), once `OIDC_CLIENT_SECRET`, `BBB_URL`, `BBB_SECRET` and
   `RLS_DATABASE_URL=postgres://twake_webinar:...@host/twake_webinar_test`, the serving
   role on a database of their own, migrated like the app's: the event tests
   write to the outbox and the inbox, which the running backend reads.
+  `RLS_OWNER_DATABASE_URL`, the role that owns the tables, adds one case.
+  Without these they are skipped, except in the CI, where they fail.
 - Schema changes: edit a `schema.ts`, run `npm run db:generate` in
   `apps/backend` and commit the migration it writes (see
   [deployment](docs/deploy.md#database-migrations)).

@@ -27,8 +27,9 @@ import {
   RejectedEventError,
   type Handler
 } from './router.ts'
+import { testDatabaseUrl } from '../testDatabase.ts'
 
-const url = process.env.RLS_DATABASE_URL
+const url = testDatabaseUrl('RLS_DATABASE_URL')
 const logger = pino({ level: 'silent' })
 
 describe.skipIf(!url)('event pipeline', () => {

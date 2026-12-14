@@ -12,9 +12,10 @@ import {
   type Tx
 } from './infra/db.ts'
 import { newFriendlyId, newMeetingId } from './domain/rooms.ts'
+import { testDatabaseUrl } from './testDatabase.ts'
 
-const url = process.env.RLS_DATABASE_URL
-const ownerUrl = process.env.RLS_OWNER_DATABASE_URL
+const url = testDatabaseUrl('RLS_DATABASE_URL')
+const ownerUrl = testDatabaseUrl('RLS_OWNER_DATABASE_URL')
 
 class Rollback extends Error {}
 

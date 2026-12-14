@@ -4,8 +4,9 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import postgres from 'postgres'
 import { afterAll, describe, expect, it } from 'vitest'
+import { testDatabaseUrl } from './testDatabase.ts'
 
-const url = process.env.RLS_DATABASE_URL
+const url = testDatabaseUrl('RLS_DATABASE_URL')
 const root = fileURLToPath(new URL('../sql/functions/', import.meta.url))
 
 type SqlFile = [path: string, content: string]
