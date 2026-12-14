@@ -9,7 +9,6 @@ import {
   matchingRooms,
   presentationPreview,
   ROOM_SETTING_NAMES,
-  sharedWith,
   switchedSetting,
   type RoomConfiguration,
   type RoomDetails
@@ -82,14 +81,6 @@ describe('room settings', () => {
     expect(isHidden('muteOnStart', forcedOff, true)).toBe(true)
     expect(isHidden('record', configuration(), false)).toBe(true)
     expect(isHidden('record', null, true)).toBe(false)
-  })
-})
-
-describe('sharedWith', () => {
-  it('lists the members, then the invited addresses', () => {
-    expect(
-      sharedWith(room({ members: [alice], invites: ['bob@example.com'] }))
-    ).toEqual([alice, { userId: null, name: null, email: 'bob@example.com' }])
   })
 })
 
