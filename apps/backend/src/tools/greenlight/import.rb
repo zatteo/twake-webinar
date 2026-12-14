@@ -58,7 +58,6 @@ end
 
 site = data['site_settings']
 {
-  'Maintenance' => site['maintenanceBanner'],
   'ShareRooms' => site['shareRooms']&.to_s, 'PreuploadPresentation' => site['presentationUpload']&.to_s,
   'DefaultRecordingVisibility' => site['defaultVisibility']
 }.compact.each do |name, value|
