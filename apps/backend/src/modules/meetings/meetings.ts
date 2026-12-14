@@ -44,10 +44,9 @@ import {
 } from '../../store.ts'
 import {
   keepRecording,
-  setVisibility,
-  syncRecordings
+  syncRecordings,
+  welcomeRecording
 } from '../recordings/recordings.ts'
-import { recordings } from '../recordings/schema.ts'
 import { presentationName, roomFacts } from '../rooms/rooms.ts'
 import { roomPresentations, rooms } from '../rooms/schema.ts'
 
@@ -520,50 +519,14 @@ export function registerMeetings(
         if (!room) return
         const [recording] = await deps.bbb.getRecordings({ recordId })
         if (!recording) return
-        const [known] = await tx
-          .select({ recordId: recordings.recordId })
-          .from(recordings)
-          .where(eq(recordings.recordId, recordId))
-        await keepRecording(tx, room.row, recording)
+        const isNew = await keepRecording(tx, room.row, recording)
         await tx
           .update(rooms)
           .set({
             recordingsProcessing: sql`greatest(${rooms.recordingsProcessing} - 1, 0)`
           })
           .where(eq(rooms.id, room.row.id))
-        if (known) return
-        // A new recording takes the organization's default visibility.
-        if (room.row.orgId) {
-          const organization = await organizationSettings(tx, room.row.orgId)
-          if (organization.defaultVisibility !== 'Published') {
-            await setVisibility(deps, recordId, organization.defaultVisibility)
-            await tx
-              .update(recordings)
-              .set({ visibility: organization.defaultVisibility })
-              .where(eq(recordings.recordId, recordId))
-          }
-        }
-        await emit(tx, {
-          type: 'com.twake.bbb.recording.ready.v1',
-          organizationId: room.row.orgId,
-          subject: recordId,
-          data: {
-            recording: { id: recordId, name: recording.name || room.row.name },
-            room: {
-              id: room.row.id,
-              friendlyId: room.row.friendlyId,
-              name: room.row.name
-            },
-            url: `${deps.config.APP_URL}/rooms/${room.row.friendlyId}/recordings`,
-            recipients: [
-              {
-                uuid: room.row.ownerId,
-                email: room.row.ownerEmail,
-                reason: 'owner'
-              }
-            ]
-          }
-        })
+        if (isNew) await welcomeRecording(deps, tx, room.row, recording)
       }
     )
     return reply.code(200).send()
