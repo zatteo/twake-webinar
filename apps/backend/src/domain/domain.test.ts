@@ -4,6 +4,7 @@ import {
   actions,
   can,
   decideJoin,
+  wrongCodeLimit,
   relationTo,
   type Actor,
   type RoomFacts
@@ -180,6 +181,23 @@ describe('join rules', () => {
         undefined
       )
     ).toEqual({ allowed: true, moderator: true, mayStart: true })
+  })
+})
+
+describe('wrong access codes', () => {
+  it('holds a key past the limit for a minute, and every key while it cannot count one more', () => {
+    let at = 0
+    const limit = wrongCodeLimit(2, 2, () => at)
+    limit.count('a')
+    expect(limit.isReached('a')).toBe(false)
+    limit.count('a')
+    expect(limit.isReached('a')).toBe(true)
+    expect(limit.isReached('b')).toBe(false)
+    limit.count('b')
+    expect(limit.isReached('c')).toBe(true)
+    at = 60_000
+    expect(limit.isReached('c')).toBe(false)
+    expect(limit.isReached('a')).toBe(false)
   })
 })
 

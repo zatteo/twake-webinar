@@ -21,6 +21,8 @@ const schema = z.object({
   HTTP_HOST: z.string().default('0.0.0.0'),
   HTTP_PORT: z.coerce.number().int().default(8080),
   METRICS_PORT: z.coerce.number().int().default(9464),
+  // Proxies in front whose X-Forwarded-For is trusted: at 0 every caller has
+  // the address of the proxy.
   HTTP_TRUSTED_PROXY_HOPS: z.coerce.number().int().min(0).default(0),
   // The address users open, which BBB calls back too.
   APP_URL: z.url({ protocol: /^https?$/ }),
@@ -56,6 +58,7 @@ const schema = z.object({
     .number()
     .int()
     .default(30 * 1024 * 1024),
+  // Wrong access codes one address may give for one room in a minute.
   JOIN_RATE_PER_MINUTE: z.coerce.number().int().min(1).default(20),
   POLL_SECONDS: z.coerce.number().int().min(5).default(60),
   ORIGIN_NAME: z.string().default('twake-webinar'),

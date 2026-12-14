@@ -1,6 +1,6 @@
 import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto'
 import { and, eq, gt, or, sql } from 'drizzle-orm'
-import type { FastifyInstance, FastifyRequest } from 'fastify'
+import type { FastifyInstance } from 'fastify'
 import { jwtVerify } from 'jose'
 import { z } from 'zod'
 import {
@@ -26,7 +26,12 @@ import {
   type Tenant,
   type Tx
 } from '../../infra/db.ts'
-import { can, decideJoin, relationTo } from '../../domain/permissions.ts'
+import {
+  can,
+  decideJoin,
+  relationTo,
+  wrongCodeLimit
+} from '../../domain/permissions.ts'
 import { effectiveSettings, FRIENDLY_ID } from '../../domain/rooms.ts'
 import {
   emit,
@@ -249,6 +254,9 @@ export function registerMeetings(
   deps: Deps,
   resolve: ResolveUser
 ) {
+  // Per address and room
+  const wrongCodes = wrongCodeLimit(deps.config.JOIN_RATE_PER_MINUTE)
+
   // What the join page shows, for anyone with the link.
   app.get('/api/rooms/:friendlyId/public', async (request, reply) => {
     const params = friendlyParams.safeParse(request.params)
@@ -309,82 +317,76 @@ export function registerMeetings(
   })
 
   // The join form of the room link, with or without a login.
-  app.post(
-    '/api/rooms/:friendlyId/join',
-    {
-      config: {
-        rateLimit: {
-          max: deps.config.JOIN_RATE_PER_MINUTE,
-          timeWindow: 60_000,
-          keyGenerator: (request: FastifyRequest) =>
-            `join:${request.ip}:${(request.params as { friendlyId?: string }).friendlyId ?? ''}`
+  app.post('/api/rooms/:friendlyId/join', async (request, reply) => {
+    const params = friendlyParams.safeParse(request.params)
+    const body = joinBody.safeParse(request.body ?? {})
+    if (!params.success) return reply.code(404).send({ error: 'not_found' })
+    if (!body.success) return reply.code(400).send({ error: 'invalid_request' })
+    const guesser = `${request.ip}:${params.data.friendlyId}`
+    if (body.data.accessCode && wrongCodes.isReached(guesser)) {
+      return reply.code(429).send({ error: 'too_many_attempts' })
+    }
+    const user = await optionalUser(resolve, request)
+    const tenant = await publicTenant(deps, params.data.friendlyId, user)
+    if (!tenant) return reply.code(404).send({ error: 'not_found' })
+    const outcome: JoinOutcome | 404 = await inTenant(
+      deps.db,
+      tenant,
+      async tx => {
+        const room = await findRoom(tx, params.data.friendlyId)
+        if (!room) return 404
+        const { settings, organization } = await roomSettingsOf(tx, room)
+        const actor = actorOf(user)
+        const decision = decideJoin(
+          actor,
+          roomFacts(room),
+          settings,
+          body.data.accessCode
+        )
+        if (!decision.allowed) {
+          if (decision.reason === 'access_code' && body.data.accessCode) {
+            wrongCodes.count(guesser)
+          }
+          return { status: 'refused', reason: decision.reason }
+        }
+        const relation = relationTo(actor, roomFacts(room))
+        if (
+          settings.record === 'true' &&
+          relation === 'none' &&
+          !body.data.recordingConsent
+        ) {
+          return { status: 'refused', reason: 'recording_consent' }
+        }
+        const preferences = user
+          ? await userSettings(tx, user.identity.email)
+          : null
+        const name = user
+          ? preferences?.name || user.identity.name || user.identity.email
+          : body.data.name
+        if (!name) return { status: 'refused', reason: 'name_required' }
+        // Asked even when the room looks offline: a meeting another instance
+        // or BBB itself started is joined rather than created again
+        const running = await isRunning(deps, room.row)
+        if (!running) {
+          if (room.row.online) await markEnded(deps, tx, room.row, false)
+          if (!decision.mayStart) return { status: 'waiting' }
+          if (organization?.blocked)
+            return { status: 'refused', reason: 'organization_blocked' }
+          await startMeeting(deps, tx, room, settings, user)
+        }
+        return {
+          status: 'joined',
+          url: await joinUrlFor(deps, tx, room, settings, {
+            user,
+            name,
+            moderator: decision.moderator
+          })
         }
       }
-    },
-    async (request, reply) => {
-      const params = friendlyParams.safeParse(request.params)
-      const body = joinBody.safeParse(request.body ?? {})
-      if (!params.success) return reply.code(404).send({ error: 'not_found' })
-      if (!body.success)
-        return reply.code(400).send({ error: 'invalid_request' })
-      const user = await optionalUser(resolve, request)
-      const tenant = await publicTenant(deps, params.data.friendlyId, user)
-      if (!tenant) return reply.code(404).send({ error: 'not_found' })
-      const outcome: JoinOutcome | 404 = await inTenant(
-        deps.db,
-        tenant,
-        async tx => {
-          const room = await findRoom(tx, params.data.friendlyId)
-          if (!room) return 404
-          const { settings, organization } = await roomSettingsOf(tx, room)
-          const actor = actorOf(user)
-          const decision = decideJoin(
-            actor,
-            roomFacts(room),
-            settings,
-            body.data.accessCode
-          )
-          if (!decision.allowed)
-            return { status: 'refused', reason: decision.reason }
-          const relation = relationTo(actor, roomFacts(room))
-          if (
-            settings.record === 'true' &&
-            relation === 'none' &&
-            !body.data.recordingConsent
-          ) {
-            return { status: 'refused', reason: 'recording_consent' }
-          }
-          const preferences = user
-            ? await userSettings(tx, user.identity.email)
-            : null
-          const name = user
-            ? preferences?.name || user.identity.name || user.identity.email
-            : body.data.name
-          if (!name) return { status: 'refused', reason: 'name_required' }
-          // Asked even when the room looks offline: a meeting another instance
-          // or BBB itself started is joined rather than created again
-          const running = await isRunning(deps, room.row)
-          if (!running) {
-            if (room.row.online) await markEnded(deps, tx, room.row, false)
-            if (!decision.mayStart) return { status: 'waiting' }
-            if (organization?.blocked)
-              return { status: 'refused', reason: 'organization_blocked' }
-            await startMeeting(deps, tx, room, settings, user)
-          }
-          return {
-            status: 'joined',
-            url: await joinUrlFor(deps, tx, room, settings, {
-              user,
-              name,
-              moderator: decision.moderator
-            })
-          }
-        }
-      )
-      if (outcome === 404) return reply.code(404).send({ error: 'not_found' })
-      return outcome
-    }
-  )
+    )
+    if (outcome === 404) return reply.code(404).send({ error: 'not_found' })
+    return outcome
+  })
 
   // The waiting page listens here: one event when the meeting starts.
   app.get('/api/rooms/:friendlyId/stream', async (request, reply) => {
