@@ -1,4 +1,3 @@
-import rateLimit from '@fastify/rate-limit'
 import Fastify, { type FastifyBaseLogger, type FastifyError } from 'fastify'
 import { createUserResolver, type Deps } from './context.ts'
 import { isTransient } from './infra/db.ts'
@@ -45,9 +44,6 @@ export async function buildApp(deps: Deps, metrics?: Metrics) {
       done(null, Object.fromEntries(new URLSearchParams(body as string)))
     }
   )
-
-  // Only the routes that set their own limit are limited.
-  await app.register(rateLimit, { global: false })
 
   app.setErrorHandler<FastifyError>((error, request, reply) => {
     const status =
