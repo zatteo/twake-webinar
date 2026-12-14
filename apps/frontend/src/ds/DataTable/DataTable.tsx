@@ -41,7 +41,6 @@ export interface DataTableColumn<Id extends string = string> {
   /** Its width when the table is narrow, the hover actions then hidden */
   narrowWidth?: string
   sortable?: boolean
-  align?: 'left' | 'right'
 }
 
 export interface DataTableProps<Id extends string> {
@@ -115,7 +114,6 @@ export function DataTable<Id extends string>({
                 <TableCell
                   key={column.id}
                   sx={sx[index]}
-                  align={column.align ?? 'left'}
                   padding={column.label === undefined ? 'none' : 'normal'}
                   sortDirection={active ? sort.direction : false}
                 >
