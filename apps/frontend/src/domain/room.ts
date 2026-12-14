@@ -120,12 +120,6 @@ export const isHidden = (
 ): boolean =>
   configuration?.[name] === 'false' || (name === 'record' && !canRecord)
 
-/** Who the room is shared with: its members, then the invited addresses */
-export const sharedWith = (room: RoomDetails): Person[] => [
-  ...room.members,
-  ...room.invites.map(email => ({ userId: null, name: null, email }))
-]
-
 /** Two letters for an avatar: of the name, else of the address */
 export function initials(person: {
   name: string | null
