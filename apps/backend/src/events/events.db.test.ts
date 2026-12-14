@@ -305,6 +305,9 @@ describe.skipIf(!url)('event pipeline', () => {
       })
       return events.map(event => event.id)
     }
+    // The route tests, in another worker, write to the outbox meanwhile: the
+    // relay sends their events too.
+    const isQueued = (ids: string[]) => (id: string) => ids.includes(id)
     const sent = (ids: string[]) =>
       asSystem(db, tx =>
         tx.execute<{ id: string }>(sql`select event->>'id' as id from outbox
@@ -342,7 +345,7 @@ describe.skipIf(!url)('event pipeline', () => {
         },
         logger
       )
-      expect(published).toEqual(ids)
+      expect(published.filter(isQueued(ids))).toEqual(ids)
     })
 
     it('lets one replica relay at a time', async () => {
@@ -368,7 +371,7 @@ describe.skipIf(!url)('event pipeline', () => {
         },
         logger
       )
-      expect(published).toEqual(ids)
+      expect(published.filter(isQueued(ids))).toEqual(ids)
     })
   })
 })
