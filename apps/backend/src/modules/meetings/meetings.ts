@@ -185,15 +185,20 @@ async function startMeeting(
   return created.createTime
 }
 
-async function joinUrlFor(
+type Preferences = Awaited<ReturnType<typeof userSettings>>
+
+function joinUrlFor(
   deps: Deps,
-  tx: Tx,
   room: LoadedRoom,
   settings: RoomSettings,
-  person: { user: User | null; name: string; moderator: boolean }
-): Promise<string> {
-  const user = person.user
-  const preferences = user ? await userSettings(tx, user.identity.email) : null
+  person: {
+    user: User | null
+    name: string
+    moderator: boolean
+    preferences: Preferences
+  }
+): string {
+  const { user, preferences } = person
   const params: Record<string, string> = {
     fullName: person.name,
     meetingID: room.row.meetingId,
@@ -243,6 +248,17 @@ async function markEnded(deps: Deps, tx: Tx, row: RoomRow, record: boolean) {
   deps.status.notify(row.id, false)
 }
 
+/** A join the rules allow, before BBB is asked about the meeting */
+interface Joining {
+  room: LoadedRoom
+  settings: RoomSettings
+  blocked: boolean
+  mayStart: boolean
+  moderator: boolean
+  preferences: Preferences
+  name: string
+}
+
 export function registerMeetings(
   app: FastifyInstance,
   deps: Deps,
@@ -290,16 +306,19 @@ export function registerMeetings(
       if (!can(user.actor, roomFacts(room), 'start')) return 403
       const { settings, organization } = await roomSettingsOf(tx, room)
       if (organization?.blocked) return 423
+      // shortcut: BBB is asked inside the transaction here, once per click of
+      // a signed-in person; split it as the join route does if starts pile up.
       if (!room.row.online || !(await isRunning(deps, room.row))) {
         await startMeeting(deps, tx, room, settings, user)
       }
       const preferences = await userSettings(tx, user.identity.email)
       return {
         status: 'joined' as const,
-        url: await joinUrlFor(deps, tx, room, settings, {
+        url: joinUrlFor(deps, room, settings, {
           user,
           name: preferences?.name || user.identity.name || user.identity.email,
-          moderator: true
+          moderator: true,
+          preferences
         })
       }
     })
@@ -323,7 +342,7 @@ export function registerMeetings(
     const user = await optionalUser(resolve, request)
     const tenant = await publicTenant(deps, params.data.friendlyId, user)
     if (!tenant) return reply.code(404).send({ error: 'not_found' })
-    const outcome: JoinOutcome | 404 = await inTenant(
+    const asked: Joining | JoinOutcome | 404 = await inTenant(
       deps.db,
       tenant,
       async tx => {
@@ -358,28 +377,52 @@ export function registerMeetings(
           ? preferences?.name || user.identity.name || user.identity.email
           : body.data.name
         if (!name) return { status: 'refused', reason: 'name_required' }
-        // Asked even when the room looks offline: a meeting another instance
-        // or BBB itself started is joined rather than created again
-        const running = await isRunning(deps, room.row)
-        if (!running) {
-          if (room.row.online) await markEnded(deps, tx, room.row, false)
-          if (!decision.mayStart) return { status: 'waiting' }
-          if (organization?.blocked)
-            return { status: 'refused', reason: 'organization_blocked' }
-          await startMeeting(deps, tx, room, settings, user)
-        }
         return {
-          status: 'joined',
-          url: await joinUrlFor(deps, tx, room, settings, {
-            user,
-            name,
-            moderator: decision.moderator
-          })
+          room,
+          settings,
+          blocked: organization?.blocked ?? false,
+          mayStart: decision.mayStart,
+          moderator: decision.moderator,
+          preferences,
+          name
         }
       }
     )
-    if (outcome === 404) return reply.code(404).send({ error: 'not_found' })
-    return outcome
+    if (asked === 404) return reply.code(404).send({ error: 'not_found' })
+    if ('status' in asked) return asked
+    const { room, settings } = asked
+    // Asked even when the room looks offline: a meeting another instance or
+    // BBB itself started is joined rather than created again. Asked with no
+    // transaction open: a slow BBB must not hold a database connection for
+    // each person waiting.
+    if (!(await isRunning(deps, room.row))) {
+      if (!room.row.online && !asked.mayStart) return { status: 'waiting' }
+      const held: JoinOutcome | null = await inTenant(
+        deps.db,
+        tenant,
+        async tx => {
+          if (room.row.online) await markEnded(deps, tx, room.row, false)
+          if (!asked.mayStart) return { status: 'waiting' }
+          if (asked.blocked) {
+            return { status: 'refused', reason: 'organization_blocked' }
+          }
+          // shortcut: BBB creates the meeting inside this transaction, once
+          // per meeting; split it if starts ever pile up.
+          await startMeeting(deps, tx, room, settings, user)
+          return null
+        }
+      )
+      if (held) return held
+    }
+    return {
+      status: 'joined',
+      url: joinUrlFor(deps, room, settings, {
+        user,
+        name: asked.name,
+        moderator: asked.moderator,
+        preferences: asked.preferences
+      })
+    } satisfies JoinOutcome
   })
 
   // The waiting page listens here: one event when the meeting starts.

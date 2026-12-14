@@ -136,8 +136,8 @@ async function participantsOf(
   return info?.participantCount ?? null
 }
 
-export async function detailsOf(
-  deps: Deps,
+/** The room's page, but its participants: BBB is asked outside the transaction */
+async function detailsOf(
   tx: Tx,
   user: User,
   room: LoadedRoom
@@ -153,7 +153,6 @@ export async function detailsOf(
   return {
     ...base,
     presentation,
-    participants: await participantsOf(deps, room.row),
     settings: effectiveSettings(room.stored, configuration),
     members: await membersOf(tx, room.row.id),
     invites: await invitesOf(tx, room.row.id)
@@ -256,9 +255,23 @@ export function registerRooms(
   app.get('/api/rooms/:friendlyId', async (request, reply) => {
     const user = await requireUser(resolve, request, reply)
     if (!user) return reply
-    return withRoom(deps, user, request.params, 'view', reply, (tx, room) =>
-      detailsOf(deps, tx, user, room)
+    const found = await withRoom(
+      deps,
+      user,
+      request.params,
+      'view',
+      reply,
+      async (tx, room) => ({
+        details: await detailsOf(tx, user, room),
+        row: room.row
+      })
     )
+    if (!('details' in found)) return found
+    // Asked to BBB once the transaction is over, as the list does
+    return {
+      ...found.details,
+      participants: await participantsOf(deps, found.row)
+    } satisfies RoomDetails
   })
 
   app.patch('/api/rooms/:friendlyId', async (request, reply) => {
