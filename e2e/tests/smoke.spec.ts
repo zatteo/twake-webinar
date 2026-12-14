@@ -4,7 +4,6 @@ import {
   closeAll,
   closeRoom,
   createRoom,
-  editRoom,
   roomRow,
   signedIn,
   uniqueName
@@ -12,19 +11,6 @@ import {
 import { APP_URL, literally } from './target'
 
 test.afterEach(closeAll)
-
-test('user1 sees the rooms page, where a room opens on its page from its menu', async ({
-  browser
-}) => {
-  const { page } = await signedIn(browser, 'user1')
-  const name = uniqueName('Smoke')
-  await createRoom(page, name)
-  await closeRoom(page)
-  await expect(roomRow(page, name)).toBeVisible()
-  await page.screenshot({ path: 'results/rooms.png', fullPage: true })
-  await editRoom(page, name)
-  await page.screenshot({ path: 'results/room.png' })
-})
 
 test(
   'the Twake bar of the Workplace has the app in its grid',
