@@ -5,16 +5,6 @@ const flag = z
   .default('false')
   .transform(value => value === 'true')
 
-const list = z
-  .string()
-  .default('')
-  .transform(value =>
-    value
-      .split(',')
-      .map(item => item.trim())
-      .filter(Boolean)
-  )
-
 // Configuration comes from the environment only, checked once at start.
 const schema = z.object({
   LOG_LEVEL: z.string().default('info'),
@@ -64,8 +54,7 @@ const schema = z.object({
   ORIGIN_NAME: z.string().default('twake-webinar'),
   // Errors go to Sentry when set
   SENTRY_DSN: z.url({ protocol: /^https?$/ }).optional(),
-  SENTRY_ENVIRONMENT: z.string().min(1).optional(),
-  SEARCH_ORIGINS: list
+  SENTRY_ENVIRONMENT: z.string().min(1).optional()
 })
 
 export type Config = z.infer<typeof schema>
