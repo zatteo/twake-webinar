@@ -667,6 +667,46 @@ describe.skipIf(!url)('the routes against PostgreSQL', () => {
     ).toBe(409)
   })
 
+  it('gives the default visibility to a recording the callback of BBB did not bring', async () => {
+    const from = (origin: string): BbbRecording => ({
+      recordId: `rec-${randomUUID()}`,
+      meetingId: fake.recordings[0]?.meetingId ?? '',
+      name: '',
+      published: true,
+      protected: false,
+      metadata: { 'bbb-origin': origin },
+      startTime: new Date('2026-12-10T10:00:00Z'),
+      endTime: new Date('2026-12-10T11:00:00Z'),
+      participants: 2,
+      formats: []
+    })
+    const missed = from(config.ORIGIN_NAME)
+    // A room that came from Greenlight brings recordings with their visibility
+    const imported = from('greenlight')
+    fake.recordings.push(missed, imported)
+    const resync = () => call('POST', `${path}/recordings/resync`, alice)
+    expect((await resync()).body).toEqual({ count: 3 })
+    const listed = await call<{ recordings: Recording[] }>(
+      'GET',
+      `${path}/recordings`,
+      alice
+    )
+    expect(
+      Object.fromEntries(
+        listed.body.recordings.map(r => [r.recordId, r.visibility])
+      )
+    ).toMatchObject({
+      [missed.recordId]: 'Unpublished',
+      [imported.recordId]: 'Published'
+    })
+    expect((await events(missed.recordId)).map(e => e.type)).toEqual([
+      'com.twake.bbb.recording.ready.v1'
+    ])
+    expect(await events(imported.recordId)).toEqual([])
+    fake.recordings.splice(1)
+    expect((await resync()).body).toEqual({ count: 1 })
+  })
+
   it('keeps a B2C room to its owner and limits their rooms', async () => {
     const created = await call<Room>('POST', '/api/rooms', carol, {
       name: 'Mine'

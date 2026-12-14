@@ -23,6 +23,7 @@ import {
   visibilityOf
 } from '../../domain/rooms.ts'
 import {
+  emit,
   findRoomById,
   organizationSettings,
   recordingOf,
@@ -40,19 +41,22 @@ const visibilityOfBbb = (recording: BbbRecording): Visibility =>
     listed: recording.metadata['gl-listed'] === 'true'
   })
 
-/** Stores what BBB holds about one recording of the room. */
+/**
+ * Stores what BBB holds about one recording of the room. True when the app
+ * sees it for the first time, to one caller only when two store it at once.
+ */
 export async function keepRecording(
   tx: Tx,
   room: RoomRow,
   recording: BbbRecording
-): Promise<Visibility> {
+): Promise<boolean> {
   const visibility = visibilityOfBbb(recording)
   const length = recording.formats.reduce(
     (longest, format) => Math.max(longest, format.lengthMinutes),
     0
   )
   const formats = recording.formats.map(({ type, url }) => ({ type, url }))
-  await tx
+  const [kept] = await tx
     .insert(recordings)
     .values({
       recordId: recording.recordId,
@@ -75,18 +79,65 @@ export async function keepRecording(
         formats: sql`excluded.formats`
       }
     })
-  return visibility
+    // Postgres leaves xmax at 0 on the row an insert made, not on one it updated
+    .returning({ isNew: sql<boolean>`xmax = 0` })
+  return kept?.isNew ?? false
 }
 
-/** Reads the recordings of a room back from BBB, by its meeting id. */
+/**
+ * A new recording takes the organization's default visibility, and the owner
+ * of its room is told. Throws when BBB or the database fails.
+ */
+export async function welcomeRecording(
+  deps: Pick<Deps, 'bbb' | 'config'>,
+  tx: Tx,
+  room: RoomRow,
+  recording: BbbRecording
+): Promise<void> {
+  const { recordId } = recording
+  if (room.orgId) {
+    const organization = await organizationSettings(tx, room.orgId)
+    if (organization.defaultVisibility !== 'Published') {
+      await setVisibility(deps, recordId, organization.defaultVisibility)
+      await tx
+        .update(recordings)
+        .set({ visibility: organization.defaultVisibility })
+        .where(eq(recordings.recordId, recordId))
+    }
+  }
+  await emit(tx, {
+    type: 'com.twake.bbb.recording.ready.v1',
+    organizationId: room.orgId,
+    subject: recordId,
+    data: {
+      recording: { id: recordId, name: recording.name || room.name },
+      room: { id: room.id, friendlyId: room.friendlyId, name: room.name },
+      url: `${deps.config.APP_URL}/rooms/${room.friendlyId}/recordings`,
+      recipients: [
+        { uuid: room.ownerId, email: room.ownerEmail, reason: 'owner' }
+      ]
+    }
+  })
+}
+
+/**
+ * Reads the recordings of a room back from BBB, by its meeting id. One made
+ * through the app that the callback of BBB did not bring is welcomed here;
+ * the others (a room imported from Greenlight) keep the visibility they have.
+ */
 export async function syncRecordings(
-  deps: Pick<Deps, 'bbb'>,
+  deps: Pick<Deps, 'bbb' | 'config'>,
   tx: Tx,
   room: RoomRow
 ): Promise<number> {
   const found = await deps.bbb.getRecordings({ meetingId: room.meetingId })
   const ids = found.map(recording => recording.recordId)
-  for (const recording of found) await keepRecording(tx, room, recording)
+  for (const recording of found) {
+    const isNew = await keepRecording(tx, room, recording)
+    if (isNew && recording.metadata['bbb-origin'] === deps.config.ORIGIN_NAME) {
+      await welcomeRecording(deps, tx, room, recording)
+    }
+  }
   await tx
     .delete(recordings)
     .where(
