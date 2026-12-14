@@ -22,8 +22,9 @@ import type { Deps } from './context.ts'
 import { parkIn } from './events/parking.ts'
 import { platformRoutes } from './events/platform.ts'
 import { createMessageHandler } from './events/router.ts'
-import type { Bbb, BbbRecording } from './infra/bbb.ts'
+import { BbbError, type Bbb, type BbbRecording } from './infra/bbb.ts'
 import { connect } from './infra/db.ts'
+import { pollMeetings } from './modules/meetings/meetings.ts'
 import { createStatusHub } from './status.ts'
 
 const url = process.env.RLS_DATABASE_URL
@@ -53,9 +54,10 @@ function person(
   }
 }
 
-// BBB as far as the app sees it: meetings that run once created, and the
-// recordings a test puts there.
+// BBB as far as the app sees it: meetings that run once created, the
+// recordings a test puts there, and an outage a test turns on.
 function fakeBbb() {
+  const outage = { on: false }
   const running = new Set<string>()
   const recordings: BbbRecording[] = []
   const presentations: (string | null)[] = []
@@ -69,11 +71,17 @@ function fakeBbb() {
       `https://bbb.test/join?${new URLSearchParams(params).toString()}`,
     isMeetingRunning: meetingId => Promise.resolve(running.has(meetingId)),
     getMeetingInfo: meetingId =>
-      Promise.resolve(
-        running.has(meetingId)
-          ? { running: true, participantCount: 2, createTime: '1765270000000' }
-          : null
-      ),
+      outage.on
+        ? Promise.reject(new BbbError('getMeetingInfo', 'http', '502'))
+        : Promise.resolve(
+            running.has(meetingId)
+              ? {
+                  running: true,
+                  participantCount: 2,
+                  createTime: '1765270000000'
+                }
+              : null
+          ),
     getRecordings: query =>
       Promise.resolve(
         recordings.filter(
@@ -91,7 +99,7 @@ function fakeBbb() {
     },
     fileSize: () => Promise.resolve(1234)
   }
-  return { bbb, running, recordings, presentations }
+  return { bbb, running, recordings, presentations, outage }
 }
 
 describe.skipIf(!url)('the routes against PostgreSQL', () => {
@@ -440,6 +448,19 @@ describe.skipIf(!url)('the routes against PostgreSQL', () => {
     expect(
       list.body.rooms.find(listed => listed.friendlyId === room.friendlyId)
     ).toMatchObject({ online: true, participants: 2 })
+  })
+
+  it('keeps the meeting running when BBB fails to answer', async () => {
+    fake.outage.on = true
+    await expect(pollMeetings(deps)).rejects.toThrow(BbbError)
+    expect((await call('POST', `${path}/join`, alice)).status).toBe(500)
+    expect((await call('POST', `${path}/start`, alice)).status).toBe(500)
+    fake.outage.on = false
+    const details = await call<RoomDetails>('GET', path, alice)
+    expect(details.body.online).toBe(true)
+    expect((await events(room.id)).map(e => e.type)).not.toContain(
+      'com.twake.bbb.meeting.ended.v1'
+    )
   })
 
   it('refuses the one who guesses the access code, not the people who wait', async () => {

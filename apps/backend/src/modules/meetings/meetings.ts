@@ -17,7 +17,6 @@ import {
   type ResolveUser,
   type User
 } from '../../context.ts'
-import { BbbError } from '../../infra/bbb.ts'
 import {
   asSystem,
   inTenant,
@@ -220,14 +219,10 @@ async function joinUrlFor(
 /**
  * Whether BBB still has the meeting. Its `running` stays false until the first
  * user is in, a few seconds after create: the meeting is joinable already.
+ * A failing BBB throws: it tells nothing about the meeting.
  */
 async function isRunning(deps: Deps, room: RoomRow): Promise<boolean> {
-  try {
-    return (await deps.bbb.getMeetingInfo(room.meetingId)) !== null
-  } catch (error) {
-    if (error instanceof BbbError) return false
-    throw error
-  }
+  return (await deps.bbb.getMeetingInfo(room.meetingId)) !== null
 }
 
 async function markEnded(deps: Deps, tx: Tx, row: RoomRow, record: boolean) {
@@ -580,48 +575,49 @@ export function registerMeetings(
  * so is checked against BBB, as Greenlight's poller does, and the recordings
  * still processing are read again.
  */
-export function startPoller(deps: Deps): () => void {
-  const run = async () => {
-    const marked = await asSystem(deps.db, tx =>
-      tx
-        .select()
-        .from(rooms)
-        .where(or(eq(rooms.online, true), gt(rooms.recordingsProcessing, 0)))
-    )
-    for (const row of marked) {
-      const tenant: Tenant = {
-        organizationId: row.orgId,
-        userId: null,
-        email: null,
-        roomId: row.id
-      }
-      await inTenant(deps.db, tenant, async tx => {
-        if (row.online && !(await isRunning(deps, row))) {
-          const room = await findRoomById(tx, row.id)
-          if (room) {
-            const { settings } = await roomSettingsOf(tx, room)
-            await markEnded(deps, tx, row, settings.record === 'true')
-          }
-        }
-        if (row.recordingsProcessing > 0) {
-          await syncRecordings(deps, tx, row)
-          // A meeting that recorded nothing never sends recording_ready.
-          await tx
-            .update(rooms)
-            .set({ recordingsProcessing: 0 })
-            .where(
-              and(
-                eq(rooms.id, row.id),
-                eq(rooms.online, false),
-                sql`${rooms.lastSession} < now() - interval '3 hours'`
-              )
-            )
-        }
-      })
+export async function pollMeetings(deps: Deps): Promise<void> {
+  const marked = await asSystem(deps.db, tx =>
+    tx
+      .select()
+      .from(rooms)
+      .where(or(eq(rooms.online, true), gt(rooms.recordingsProcessing, 0)))
+  )
+  for (const row of marked) {
+    const tenant: Tenant = {
+      organizationId: row.orgId,
+      userId: null,
+      email: null,
+      roomId: row.id
     }
+    await inTenant(deps.db, tenant, async tx => {
+      if (row.online && !(await isRunning(deps, row))) {
+        const room = await findRoomById(tx, row.id)
+        if (room) {
+          const { settings } = await roomSettingsOf(tx, room)
+          await markEnded(deps, tx, row, settings.record === 'true')
+        }
+      }
+      if (row.recordingsProcessing > 0) {
+        await syncRecordings(deps, tx, row)
+        // A meeting that recorded nothing never sends recording_ready.
+        await tx
+          .update(rooms)
+          .set({ recordingsProcessing: 0 })
+          .where(
+            and(
+              eq(rooms.id, row.id),
+              eq(rooms.online, false),
+              sql`${rooms.lastSession} < now() - interval '3 hours'`
+            )
+          )
+      }
+    })
   }
+}
+
+export function startPoller(deps: Deps): () => void {
   const timer = setInterval(() => {
-    run().catch((error: unknown) => {
+    pollMeetings(deps).catch((error: unknown) => {
       deps.logger.warn({ err: error }, 'meeting poll failed')
     })
   }, deps.config.POLL_SECONDS * 1000)
