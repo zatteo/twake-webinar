@@ -3,10 +3,10 @@
 // run in order, as one story, with organizations and people of their own, and
 // remove their rows.
 import { createHmac, randomUUID } from 'node:crypto'
-import { SignJWT } from 'jose'
+import { SignJWT, UnsecuredJWT } from 'jose'
 import { pino } from 'pino'
 import postgres from 'postgres'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import type {
   Me,
   OrganizationSettings,
@@ -22,7 +22,12 @@ import type { Deps } from './context.ts'
 import { parkIn } from './events/parking.ts'
 import { platformRoutes } from './events/platform.ts'
 import { createMessageHandler } from './events/router.ts'
-import { BbbError, type Bbb, type BbbRecording } from './infra/bbb.ts'
+import {
+  BbbError,
+  type Bbb,
+  type BbbRecording,
+  type Presentation
+} from './infra/bbb.ts'
 import { connect } from './infra/db.ts'
 import { pollMeetings } from './modules/meetings/meetings.ts'
 import { createStatusHub } from './status.ts'
@@ -37,6 +42,16 @@ const BBB_SECRET = 'b'.repeat(32)
 
 const sign = (value: string) =>
   createHmac('sha256', CALLBACK_SECRET).update(value).digest('base64url')
+
+/** The same token with its first character changed */
+const altered = (token: string) =>
+  `${token.startsWith('A') ? 'B' : 'A'}${token.slice(1)}`
+
+/** A link the app gave to BBB, as BBB calls it */
+const called = (link: string | undefined) => {
+  const url = new URL(link ?? '')
+  return `${url.pathname}${url.search}`
+}
 
 function person(
   name: string,
@@ -55,16 +70,22 @@ function person(
   }
 }
 
-// BBB as far as the app sees it: meetings that run once created, the
-// recordings a test puts there, and an outage a test turns on.
+// BBB as far as the app sees it: meetings that run once created with what
+// they were given, the recordings a test puts there, and an outage a test
+// turns on.
 function fakeBbb() {
   const outage = { on: false }
   const running = new Set<string>()
   const recordings: BbbRecording[] = []
   const presentations: (string | null)[] = []
+  const created: {
+    params: Record<string, string>
+    presentation: Presentation | null
+  }[] = []
   const bbb: Bbb = {
     create: (params, presentation) => {
       running.add(params.meetingID ?? '')
+      created.push({ params, presentation: presentation ?? null })
       presentations.push(presentation?.filename ?? null)
       return Promise.resolve({ createTime: '1765270000000' })
     },
@@ -99,7 +120,7 @@ function fakeBbb() {
     },
     fileSize: () => Promise.resolve(1234)
   }
-  return { bbb, running, recordings, presentations, outage }
+  return { bbb, running, recordings, presentations, created, outage }
 }
 
 describe.skipIf(!url)('the routes against PostgreSQL', () => {
@@ -119,7 +140,9 @@ describe.skipIf(!url)('the routes against PostgreSQL', () => {
   const dan = person('dan', orgA, 'member')
   const erin = person('erin', orgA, 'member')
   const carol = person('carol', null)
-  const people = [alice, bob, dan, erin, carol]
+  // The admin of another organization
+  const stranger = person('stranger', orgB, 'admin')
+  const people = [alice, bob, dan, erin, carol, stranger]
   const tokens = new Map(people.map(p => [`token-${p.subject}`, p]))
   const fake = fakeBbb()
   const config = loadConfig({
@@ -309,8 +332,6 @@ describe.skipIf(!url)('the routes against PostgreSQL', () => {
   })
 
   it('hides a room from another organization and a person outside it', async () => {
-    const stranger = person('stranger', orgB, 'admin')
-    tokens.set('token-stranger', stranger)
     expect((await call('GET', path, stranger)).status).toBe(404)
     expect((await call('GET', path, bob)).status).toBe(404)
   })
@@ -367,6 +388,32 @@ describe.skipIf(!url)('the routes against PostgreSQL', () => {
       alice
     )
     expect(found.body.people.map(p => p.email)).toEqual([dan.email])
+  })
+
+  it('refuses to change a room for the member it is shared with, and hides it from the others', async () => {
+    const before = await call<RoomDetails>('GET', path, alice)
+    const invited = encodeURIComponent('someone@test.example')
+    const changes = [
+      ['PATCH', path, { name: 'Taken' }],
+      ['PUT', `${path}/settings`, { name: 'muteOnStart', value: 'false' }],
+      ['POST', `${path}/access-codes/glViewerAccessCode`, undefined],
+      ['POST', `${path}/members`, { emails: [dan.email] }],
+      ['DELETE', `${path}/members/${erin.userId}`, undefined],
+      ['DELETE', `${path}/invites/${invited}`, undefined],
+      ['DELETE', path, undefined]
+    ] as const
+    for (const [method, target, body] of changes) {
+      const as = async (who: Identity | null) =>
+        (await call(method, target, who, body)).status
+      // The room is shared with bob, dan is a colleague who does not see it
+      expect(
+        [await as(bob), await as(dan), await as(stranger), await as(null)],
+        `${method} ${target}`
+      ).toEqual([403, 404, 404, 401])
+    }
+    expect((await call<RoomDetails>('GET', path, alice)).body).toEqual(
+      before.body
+    )
   })
 
   it('stores a presentation and gives it to BBB with a signed link', async () => {
@@ -450,6 +497,32 @@ describe.skipIf(!url)('the routes against PostgreSQL', () => {
     ).toMatchObject({ online: true, participants: 2 })
   })
 
+  it('refuses the presentation link once altered, moved to another room or out of date', async () => {
+    const link = new URL(fake.created[0]?.presentation?.url ?? '')
+    const expires = link.searchParams.get('expires') ?? ''
+    const token = link.searchParams.get('token') ?? ''
+    const fetched = async (roomId: string, until: string, given: string) => {
+      const response = await app.inject({
+        method: 'GET',
+        url: `/api/presentations/${roomId}?expires=${until}&token=${given}`
+      })
+      return response.statusCode
+    }
+    expect(link.pathname).toBe(`/api/presentations/${room.id}`)
+    expect(await fetched(room.id, expires, token)).toBe(200)
+    const later = String(Date.now() + 86_400_000)
+    expect(await fetched(room.id, later, token)).toBe(403)
+    expect(await fetched(room.id, expires, altered(token))).toBe(403)
+    expect(await fetched(randomUUID(), expires, token)).toBe(403)
+    // The link BBB got, a day later
+    vi.useFakeTimers({ toFake: ['Date'], now: Date.now() + 86_400_000 })
+    try {
+      expect(await fetched(room.id, expires, token)).toBe(403)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('keeps the meeting running when BBB fails to answer', async () => {
     fake.outage.on = true
     await expect(pollMeetings(deps)).rejects.toThrow(BbbError)
@@ -490,6 +563,66 @@ describe.skipIf(!url)('the routes against PostgreSQL', () => {
     expect(other.json()).toMatchObject({ status: 'joined' })
   })
 
+  it('keeps the meeting running when the end callback is not the one BBB got', async () => {
+    const link = new URL(fake.created[0]?.params.meetingEndedURL ?? '')
+    const meetingId = link.searchParams.get('meeting_id') ?? ''
+    const token = link.searchParams.get('token') ?? ''
+    const ended = async (id: string, given: string) => {
+      const response = await app.inject({
+        method: 'GET',
+        url: `/meeting_ended?meeting_id=${id}&token=${given}`
+      })
+      return response.statusCode
+    }
+    expect(await ended(meetingId, altered(token))).toBe(403)
+    expect(await ended(meetingId, 'guess')).toBe(403)
+    // The token of this meeting ends no other
+    expect(await ended(`${meetingId}-other`, token)).toBe(403)
+    const details = await call<RoomDetails>('GET', path, alice)
+    expect(details.body.online).toBe(true)
+    expect((await events(room.id)).map(e => e.type)).not.toContain(
+      'com.twake.bbb.meeting.ended.v1'
+    )
+  })
+
+  it('refuses a recording that BBB did not sign', async () => {
+    const meetingId = fake.created[0]?.params.meetingID ?? ''
+    const recordId = `rec-${randomUUID()}`
+    fake.recordings.push({
+      recordId,
+      meetingId,
+      name: '',
+      published: true,
+      protected: false,
+      metadata: {},
+      startTime: new Date('2026-12-09T10:00:00Z'),
+      endTime: new Date('2026-12-09T11:00:00Z'),
+      participants: 1,
+      formats: []
+    })
+    try {
+      const claims = { meeting_id: meetingId, record_id: recordId }
+      const forged = await new SignJWT(claims)
+        .setProtectedHeader({ alg: 'HS256' })
+        .sign(new TextEncoder().encode('x'.repeat(32)))
+      const unsigned = new UnsecuredJWT(claims).encode()
+      for (const token of [forged, unsigned]) {
+        const ready = await call('POST', '/recording_ready', null, {
+          signed_parameters: token
+        })
+        expect(ready.status).toBe(401)
+      }
+      const listed = await call<{ recordings: Recording[] }>(
+        'GET',
+        `${path}/recordings`,
+        alice
+      )
+      expect(listed.body.recordings).toEqual([])
+    } finally {
+      fake.recordings.splice(0)
+    }
+  })
+
   it('ends the meeting on the callback of BBB', async () => {
     const [row] = await asSystemRaw(
       tx => tx<{ meeting_id: string }[]>`
@@ -499,7 +632,7 @@ describe.skipIf(!url)('the routes against PostgreSQL', () => {
     fake.running.delete(meetingId)
     const ended = await app.inject({
       method: 'GET',
-      url: `/meeting_ended?meeting_id=${meetingId}&token=${sign(`ended:${meetingId}`)}`
+      url: called(fake.created[0]?.params.meetingEndedURL)
     })
     expect(ended.statusCode).toBe(200)
     const after = await call<RoomDetails>('GET', path, alice)
@@ -620,6 +753,76 @@ describe.skipIf(!url)('the routes against PostgreSQL', () => {
     expect(resynced.body).toEqual({ count: 1 })
   })
 
+  it('hides a recording from those who do not see its room', async () => {
+    const recordId = fake.recordings[0]?.recordId ?? ''
+    const recording = `/api/recordings/${recordId}`
+    for (const who of [dan, stranger]) {
+      const answers = [
+        await call('GET', `${path}/recordings`, who),
+        await call('PATCH', recording, who, { name: 'Taken' }),
+        await call('GET', `${recording}/file`, who),
+        await call('DELETE', recording, who)
+      ]
+      expect(
+        answers.map(answer => answer.status),
+        who.subject
+      ).toEqual([404, 404, 404, 404])
+      const theirs = await call<{ recordings: Recording[] }>(
+        'GET',
+        '/api/recordings',
+        who
+      )
+      expect(theirs.body.recordings).toEqual([])
+    }
+    const listed = await call<{ recordings: Recording[] }>(
+      'GET',
+      `${path}/recordings`,
+      alice
+    )
+    expect(listed.body.recordings.map(r => [r.recordId, r.name])).toEqual([
+      [recordId, 'Daily']
+    ])
+  })
+
+  it('lists on the public page of a room the recordings made public only', async () => {
+    const recordId = fake.recordings[0]?.recordId ?? ''
+    const settings = await call<OrganizationSettings>(
+      'GET',
+      '/api/admin/settings',
+      alice
+    )
+    await call('PUT', '/api/admin/settings', alice, {
+      ...settings.body,
+      allowedVisibilities: [
+        'Published',
+        'Unpublished',
+        'Protected',
+        'Public',
+        'Public/Protected'
+      ]
+    })
+    const publicWhen = async (visibility: Recording['visibility']) => {
+      const changed = await call<Recording>(
+        'PATCH',
+        `/api/recordings/${recordId}`,
+        alice,
+        { visibility }
+      )
+      expect(changed.body.visibility).toBe(visibility)
+      const listed = await call<{ recordings: Recording[] }>(
+        'GET',
+        `${path}/public-recordings`,
+        null
+      )
+      return listed.body.recordings.map(r => r.recordId)
+    }
+    expect(await publicWhen('Public/Protected')).toEqual([recordId])
+    expect(await publicWhen('Protected')).toEqual([])
+    expect(await publicWhen('Unpublished')).toEqual([])
+    expect(await publicWhen('Published')).toEqual([])
+    await call('PUT', '/api/admin/settings', alice, settings.body)
+  })
+
   it('lets the admin see and configure the organization', async () => {
     const rooms = await call<{ rooms: Room[] }>(
       'GET',
@@ -665,6 +868,108 @@ describe.skipIf(!url)('the routes against PostgreSQL', () => {
     expect(
       (await call('POST', '/api/rooms', alice, { name: 'Second' })).status
     ).toBe(409)
+  })
+
+  it('holds a room to what its organization allows', async () => {
+    // The organization allows two visibilities, shares no room and forces the
+    // recording on
+    const before = await call<RoomDetails>('GET', path, alice)
+    const recordId = fake.recordings[0]?.recordId ?? ''
+    expect(
+      await call('PATCH', `/api/recordings/${recordId}`, alice, {
+        visibility: 'Public'
+      })
+    ).toEqual({ status: 409, body: { error: 'visibility_not_allowed' } })
+    expect(
+      await call('POST', `${path}/members`, alice, { emails: [dan.email] })
+    ).toEqual({ status: 403, body: { error: 'sharing_disabled' } })
+    expect(
+      await call('PUT', `${path}/settings`, alice, {
+        name: 'record',
+        value: 'false'
+      })
+    ).toEqual({ status: 409, body: { error: 'forced_by_organization' } })
+
+    const settings = await call<OrganizationSettings>(
+      'GET',
+      '/api/admin/settings',
+      alice
+    )
+    await call('PUT', '/api/admin/settings', alice, {
+      ...settings.body,
+      presentationUpload: false
+    })
+    expect(
+      await call(
+        'PUT',
+        `${path}/presentation?filename=other.pdf`,
+        alice,
+        Buffer.from('%PDF-1.4 other'),
+        { 'content-type': 'application/pdf' }
+      )
+    ).toEqual({ status: 403, body: { error: 'upload_disabled' } })
+    await call('PUT', '/api/admin/settings', alice, settings.body)
+
+    expect((await call<RoomDetails>('GET', path, alice)).body).toEqual(
+      before.body
+    )
+    const listed = await call<{ recordings: Recording[] }>(
+      'GET',
+      `${path}/recordings`,
+      alice
+    )
+    expect(listed.body.recordings.map(r => r.visibility)).toEqual(['Published'])
+  })
+
+  it('keeps the admin area of an organization to its admins', async () => {
+    const settings = await call<OrganizationSettings>(
+      'GET',
+      '/api/admin/settings',
+      alice
+    )
+    const asked = [
+      ['GET', '/api/admin/recordings', undefined],
+      ['GET', '/api/admin/settings', undefined],
+      ['PUT', '/api/admin/settings', { ...settings.body, roomLimit: 100 }],
+      ['GET', '/api/admin/room-configuration', undefined],
+      [
+        'PUT',
+        '/api/admin/room-configuration',
+        { name: 'record', value: 'optional' }
+      ]
+    ] as const
+    for (const [method, target, body] of asked) {
+      const as = async (who: Identity | null) =>
+        (await call(method, target, who, body)).status
+      // bob is a member of the organization, carol belongs to none
+      expect(
+        [await as(bob), await as(carol), await as(null)],
+        `${method} ${target}`
+      ).toEqual([403, 403, 401])
+    }
+    expect((await call('GET', '/api/admin/settings', alice)).body).toEqual(
+      settings.body
+    )
+    const configuration = await call<Record<string, string>>(
+      'GET',
+      '/api/admin/room-configuration',
+      alice
+    )
+    expect(configuration.body.record).toBe('true')
+
+    // The admin of another organization sees their own, which has nothing
+    const rooms = await call<{ rooms: Room[] }>(
+      'GET',
+      '/api/admin/rooms',
+      stranger
+    )
+    expect(rooms.body.rooms).toEqual([])
+    const recordings = await call<{ recordings: Recording[] }>(
+      'GET',
+      '/api/admin/recordings',
+      stranger
+    )
+    expect(recordings.body.recordings).toEqual([])
   })
 
   it('gives the default visibility to a recording the callback of BBB did not bring', async () => {
