@@ -43,4 +43,5 @@ jobs:
             -c "create database twake_webinar_test owner twake_webinar_owner"
           DATABASE_MIGRATION_URL="$OWNER_URL" DATABASE_URL="$SERVING_URL" node apps/backend/src/tools/migrate.ts
           echo "RLS_DATABASE_URL=$SERVING_URL" >> "$GITHUB_ENV"
+          echo "RLS_OWNER_DATABASE_URL=$OWNER_URL" >> "$GITHUB_ENV"
       - run: npm run check --workspace "@twake-webinar/${{ inputs.project }}"
