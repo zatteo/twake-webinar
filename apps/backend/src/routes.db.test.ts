@@ -416,6 +416,26 @@ describe.skipIf(!url)('the routes against PostgreSQL', () => {
     )
   })
 
+  it('takes an invitation back before the person signs in', async () => {
+    const email = `later-${randomUUID().slice(0, 8)}@test.example`
+    const shared = await call<{ invites: string[] }>(
+      'POST',
+      `${path}/members`,
+      alice,
+      { emails: [email] }
+    )
+    expect(shared.body.invites).toEqual([email])
+    const taken = await call(
+      'DELETE',
+      `${path}/invites/${encodeURIComponent(email)}`,
+      alice
+    )
+    expect(taken.status).toBe(204)
+    expect((await call<RoomDetails>('GET', path, alice)).body.invites).toEqual(
+      []
+    )
+  })
+
   it('stores a presentation and gives it to BBB with a signed link', async () => {
     const pdf = Buffer.from('%PDF-1.4 slides')
     const uploaded = await call<{ filename: string }>(
