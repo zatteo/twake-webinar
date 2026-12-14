@@ -24,8 +24,10 @@ browser ── webinar.<domain> ── frontend (nginx: SPA, /api proxy) ── 
   The backend refuses to start as a superuser or with `BYPASSRLS`. One role
   for both still starts, with a warning: row level security is forced on
   every table, but their owner can lift it.
-- **Tenancy:** every request runs in one transaction that sets `app.org_id`,
-  `app.user_id`, `app.email`, and for a public request `app.room_id`. Row
+- **Tenancy:** every query of a request runs in a transaction that sets
+  `app.org_id`, `app.user_id`, `app.email`, and for a public request
+  `app.room_id`. The join, the room page and the room list ask BBB between or
+  after their transactions, so that a slow BBB holds no database connection. Row
   level security is forced on every table. B2C rows have a null `org_id` and
   belong to their owner. Public requests learn a room's tenant through the
   `SECURITY DEFINER` function `public_room_tenant`, BBB callbacks through
