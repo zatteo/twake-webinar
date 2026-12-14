@@ -23,9 +23,6 @@ export const booleanSettings = [
   'glRequireAuthentication'
 ] as const satisfies readonly RoomSettingName[]
 
-export const guestPolicies = ['ALWAYS_ACCEPT', 'ASK_MODERATOR'] as const
-export type GuestPolicy = (typeof guestPolicies)[number]
-
 export type RoomSettings = Record<RoomSettingName, string>
 
 // How an organization configures each room setting, as Greenlight's
@@ -208,5 +205,3 @@ export const roomConfigurationBody = z.object({
   name: roomSettingName,
   value: configurationValue
 })
-
-export const errorBody = z.object({ error: z.string() })
