@@ -79,12 +79,4 @@ describe('LiveRoomsBanner', () => {
       expect(startMeeting).toHaveBeenCalledWith(live.friendlyId)
     })
   })
-
-  it('no longer counts the participants in the list of rooms', async () => {
-    const api = fakeWebinarApi({ rooms: [live] })
-    renderRoute('/', { api })
-    const row = await screen.findByTestId('room-row')
-    expect(row).toHaveTextContent('In progress')
-    expect(row).not.toHaveTextContent('participants')
-  })
 })

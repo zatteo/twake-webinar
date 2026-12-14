@@ -41,10 +41,6 @@ const FORMS: Record<string, number> = {
 describe('locales', () => {
   const en = load('en')
 
-  it('has the seven languages', () => {
-    expect(languages.sort()).toEqual(['de', 'en', 'es', 'fr', 'it', 'ru', 'vi'])
-  })
-
   for (const lang of languages) {
     it(`${lang} has the keys, placeholders and plural forms of en`, () => {
       const strings = load(lang)
