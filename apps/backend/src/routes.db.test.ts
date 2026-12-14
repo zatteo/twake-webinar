@@ -26,8 +26,9 @@ import { BbbError, type Bbb, type BbbRecording } from './infra/bbb.ts'
 import { connect } from './infra/db.ts'
 import { pollMeetings } from './modules/meetings/meetings.ts'
 import { createStatusHub } from './status.ts'
+import { testDatabaseUrl } from './testDatabase.ts'
 
-const url = process.env.RLS_DATABASE_URL
+const url = testDatabaseUrl('RLS_DATABASE_URL')
 // Vitest still collects a skipped suite: nothing connects to this one.
 const database = url ?? 'postgres://localhost/skipped'
 const logger = pino({ level: 'silent' })
