@@ -32,7 +32,6 @@ export interface Bbb {
     presentation?: Presentation | null
   ): Promise<{ createTime: string }>
   joinUrl(params: Record<string, string>): string
-  isMeetingRunning(meetingId: string): Promise<boolean>
   getMeetingInfo(meetingId: string): Promise<MeetingInfo | null>
   getRecordings(query: {
     meetingId?: string
@@ -159,10 +158,6 @@ export function httpBbb(options: {
       return { createTime: text(answer.createTime) }
     },
     joinUrl: params => signed('join', params),
-    async isMeetingRunning(meetingId) {
-      const answer = await call('isMeetingRunning', { meetingID: meetingId })
-      return text(answer.running) === 'true'
-    },
     async getMeetingInfo(meetingId) {
       try {
         const answer = await call('getMeetingInfo', { meetingID: meetingId })

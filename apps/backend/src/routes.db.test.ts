@@ -69,7 +69,6 @@ function fakeBbb() {
     },
     joinUrl: params =>
       `https://bbb.test/join?${new URLSearchParams(params).toString()}`,
-    isMeetingRunning: meetingId => Promise.resolve(running.has(meetingId)),
     getMeetingInfo: meetingId =>
       outage.on
         ? Promise.reject(new BbbError('getMeetingInfo', 'http', '502'))
