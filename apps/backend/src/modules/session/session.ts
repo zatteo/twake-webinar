@@ -3,12 +3,7 @@ import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import type { Me, Person } from '@twake-webinar/api-contract'
 import type { Identity } from '../../auth.ts'
-import {
-  isAdmin,
-  requireUser,
-  type Deps,
-  type ResolveUser
-} from '../../context.ts'
+import { requireUser, type Deps, type ResolveUser } from '../../context.ts'
 import { inTenant, type Tx } from '../../infra/db.ts'
 import { initialSettings } from '../../domain/rooms.ts'
 import {
@@ -274,6 +269,4 @@ export function registerSession(
       .onConflictDoNothing()
     return reply.code(200).send()
   })
-
-  return { isAdmin }
 }
