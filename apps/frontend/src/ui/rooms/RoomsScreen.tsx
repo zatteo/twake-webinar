@@ -109,7 +109,6 @@ function RoomRow({ room }: { room: Room }): ReactElement {
         )}
       </DataTableCell>
       <MenuCell
-        shown
         actions={
           <Tooltip title={t('rooms.copy')}>
             <IconButton

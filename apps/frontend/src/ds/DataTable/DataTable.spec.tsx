@@ -7,11 +7,12 @@ import {
   DataTable,
   DataTableCell,
   DataTableRow,
+  HoverCell,
   MenuCell,
   type DataTableSort
 } from '@/ds/DataTable/DataTable'
 
-type Column = 'name' | 'date' | 'menu'
+type Column = 'name' | 'actions' | 'date' | 'menu'
 
 const rows = [
   { name: 'Weekly', date: '2' },
@@ -35,6 +36,7 @@ function Sorted(): ReactElement {
       <DataTable<Column>
         columns={[
           { id: 'name', label: 'Name', sortable: true },
+          { id: 'actions', width: '4rem', wideOnly: true },
           { id: 'date', label: 'Date', width: '10rem', sortable: true },
           { id: 'menu', width: '8rem' }
         ]}
@@ -44,8 +46,11 @@ function Sorted(): ReactElement {
         {sorted.map(row => (
           <DataTableRow key={row.name} data-testid="row">
             <DataTableCell>{row.name}</DataTableCell>
+            <HoverCell>
+              <button type="button">Start</button>
+            </HoverCell>
             <DataTableCell>{row.date}</DataTableCell>
-            <MenuCell actions={<button type="button">Start</button>}>
+            <MenuCell>
               <button type="button">More</button>
             </MenuCell>
           </DataTableRow>
@@ -64,10 +69,11 @@ describe('DataTable', () => {
     const headers = screen.getAllByRole('columnheader')
     expect(headers.map(header => header.textContent)).toEqual([
       'Name',
+      '',
       'Date',
       ''
     ])
-    expect(headers[1]).toHaveAttribute('aria-sort', 'descending')
+    expect(headers[2]).toHaveAttribute('aria-sort', 'descending')
     expect(headers[0]).not.toHaveAttribute('aria-sort')
     expect(names()).toEqual(['Weekly', 'Retro'])
   })

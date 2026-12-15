@@ -169,6 +169,24 @@ describe('RecordingList', () => {
     expect(first()).toContain('Alpha')
   })
 
+  it('puts the playbacks after the name, then the columns, then the menu', async () => {
+    const recording = aRecording({ name: 'Weekly', visibility: 'Published' })
+    renderWithProviders(
+      <RecordingList recordings={[recording]} editable allowed={[]} />
+    )
+    const row = await screen.findByTestId('recording-row')
+    const [name, playbacks, date, length, visibility, menu] =
+      within(row).getAllByRole('cell')
+    expect(name).toHaveTextContent('Weekly')
+    expect(playbacks?.querySelector('a')).toBeInTheDocument()
+    expect(date).toBeInTheDocument()
+    expect(length).toHaveTextContent('min')
+    expect(visibility).toHaveTextContent('Published')
+    expect(menu?.querySelector('button')).toHaveAccessibleName(
+      'More actions for Weekly'
+    )
+  })
+
   it('copies the link of a recording anyone may watch, of no other', async () => {
     const writeText = vi.fn(() => Promise.resolve())
     Object.defineProperty(navigator, 'clipboard', {

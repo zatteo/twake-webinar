@@ -20,10 +20,10 @@ import {
   type Visibility
 } from '@/domain/recording'
 import {
-  NAME_MAX_WIDTH,
   DataTable,
   DataTableCell,
   DataTableRow,
+  HoverCell,
   MenuCell,
   type DataTableColumn,
   type DataTableSort
@@ -46,7 +46,10 @@ import { RenameDialog } from '@/ui/rooms/RenameDialog'
 import { ShortDate } from '@/ui/shell/ShortDate'
 import { useConfirmDelete } from '@/ui/shell/useConfirmDelete'
 
-type Column = RecordingSortKey | 'visibility' | 'menu'
+type Column = RecordingSortKey | 'playbacks' | 'visibility' | 'menu'
+
+const isSortKey = (column: Column): column is RecordingSortKey =>
+  column === 'name' || column === 'date' || column === 'length'
 
 const open = (url: string) => {
   window.open(url, '_blank', 'noreferrer')
@@ -183,6 +186,9 @@ function RecordingRow({
           </div>
         </div>
       </DataTableCell>
+      {playbacks === 'hover' && (
+        <HoverCell>{hoverPlaybacks(recording, playback)}</HoverCell>
+      )}
       {!compact && (
         <>
           <DataTableCell>
@@ -210,13 +216,7 @@ function RecordingRow({
           />
         </DataTableCell>
       )}
-      <MenuCell
-        actions={
-          playbacks === 'hover'
-            ? hoverPlaybacks(recording, playback)
-            : undefined
-        }
-      >
+      <MenuCell>
         {playbacks === 'buttons' && <PlaybackButtons recording={recording} />}
         {sections.some(section => section.length > 0) && (
           <RowMenu
@@ -284,9 +284,12 @@ export function RecordingList({
     {
       id: 'name',
       label: t('recordings.columns.name'),
-      sortable: !compact,
-      maxWidth: NAME_MAX_WIDTH
+      sortable: !compact
     },
+    // Room for three: the presentation, the video and another format
+    ...(playbacks === 'hover'
+      ? [{ id: 'playbacks' as const, width: '7rem', wideOnly: true }]
+      : []),
     ...(compact
       ? []
       : [
@@ -314,9 +317,9 @@ export function RecordingList({
           }
         ]
       : []),
-    // The menu, and the playbacks on hover; or the playback buttons
+    // The menu, or the playback buttons
     playbacks === 'hover'
-      ? { id: 'menu', width: '7.5rem', narrowWidth: '3.5rem' }
+      ? { id: 'menu', width: '3.5rem' }
       : { id: 'menu', width: '22rem', narrowWidth: '11rem' }
   ]
   return (
@@ -326,7 +329,7 @@ export function RecordingList({
         hideHeader={compact}
         sort={sort}
         onSortChange={({ by, direction }) => {
-          if (by !== 'visibility' && by !== 'menu') setSort({ by, direction })
+          if (isSortKey(by)) setSort({ by, direction })
         }}
       >
         {sortedRecordings(recordings, sort, lang).map(recording => (
