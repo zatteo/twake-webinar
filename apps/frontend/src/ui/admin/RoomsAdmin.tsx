@@ -4,19 +4,18 @@ import {
   Empty,
   Link,
   ListSkeleton,
-  Typography
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableRow,
+  Typography,
+  useBreakpoints
 } from '@linagora/twake-mui'
 import { useState, type ReactElement } from 'react'
 import { Link as RouterLink } from 'react-router'
 
 import type { Room } from '@/domain/room'
-import {
-  NAME_MAX_WIDTH,
-  DataTable,
-  DataTableCell,
-  DataTableRow,
-  MenuCell
-} from '@/ds/DataTable/DataTable'
 import { RowMenu } from '@/ds/RowMenu/RowMenu'
 import { AdminView } from '@/ui/admin/AdminView'
 import { useT } from '@/ui/i18n/useI18n'
@@ -24,6 +23,12 @@ import { useAdminDeleteRoom, useAdminRooms } from '@/ui/queries/admin'
 import { ListSearch } from '@/ui/shell/ListSearch'
 import { ShortDate } from '@/ui/shell/ShortDate'
 import { useConfirmDelete } from '@/ui/shell/useConfirmDelete'
+
+// The name takes the width the other columns leave, and is cut if longer
+const NAME = 'u-w-100 u-maw-1'
+// A long name or address is cut too
+const OWNER = 'u-maw-5 u-pr-2'
+const LAST_SESSION = 'u-pr-1'
 
 /** A room of the organization: its name opens it, as its owner would. */
 function AdminRoomRow({
@@ -34,10 +39,11 @@ function AdminRoomRow({
   onDelete: () => void
 }): ReactElement {
   const t = useT()
+  const { isMobile } = useBreakpoints()
   const confirmDelete = useConfirmDelete()
   return (
-    <DataTableRow hover data-testid="admin-room-row">
-      <DataTableCell>
+    <TableRow hover data-testid="admin-room-row">
+      <TableCell className={NAME}>
         <div className="u-flex u-flex-items-center">
           <Icon className="u-mr-1 u-flex-shrink-0" icon={Peoples} />
           <Link
@@ -50,13 +56,15 @@ function AdminRoomRow({
             {room.name}
           </Link>
         </div>
-      </DataTableCell>
-      <DataTableCell>
-        <Typography variant="body2" color="textSecondary" noWrap>
-          {room.owner.name ?? room.owner.email}
-        </Typography>
-      </DataTableCell>
-      <DataTableCell>
+      </TableCell>
+      {!isMobile && (
+        <TableCell className={OWNER}>
+          <Typography variant="body2" color="textSecondary" noWrap>
+            {room.owner.name ?? room.owner.email}
+          </Typography>
+        </TableCell>
+      )}
+      <TableCell className={LAST_SESSION}>
         {room.online ? (
           <Chip size="small" color="success" label={t('rooms.online')} />
         ) : room.lastSession ? (
@@ -66,8 +74,8 @@ function AdminRoomRow({
             {t('rooms.noSession')}
           </Typography>
         )}
-      </DataTableCell>
-      <MenuCell>
+      </TableCell>
+      <TableCell padding="none" align="right">
         <RowMenu
           label={t('common.moreActions', { name: room.name })}
           sections={[
@@ -87,13 +95,14 @@ function AdminRoomRow({
             ]
           ]}
         />
-      </MenuCell>
-    </DataTableRow>
+      </TableCell>
+    </TableRow>
   )
 }
 
 export function RoomsAdmin(): ReactElement {
   const t = useT()
+  const { isMobile } = useBreakpoints()
   const [q, setQ] = useState('')
   const rooms = useAdminRooms(q)
   const remove = useAdminDeleteRoom()
@@ -110,37 +119,37 @@ export function RoomsAdmin(): ReactElement {
       )}
       {rooms.data && rooms.data.length > 0 && (
         <div data-testid="admin-rooms">
-          <DataTable
-            columns={[
-              {
-                id: 'name',
-                label: t('rooms.columns.name'),
-                maxWidth: NAME_MAX_WIDTH
-              },
-              {
-                id: 'owner',
-                label: t('rooms.columns.owner'),
-                width: '14rem',
-                wideOnly: true
-              },
-              {
-                id: 'lastSession',
-                label: t('rooms.columns.lastSession'),
-                width: '10rem'
-              },
-              { id: 'menu', width: '3.5rem' }
-            ]}
-          >
-            {rooms.data.map(room => (
-              <AdminRoomRow
-                key={room.id}
-                room={room}
-                onDelete={() => {
-                  remove.mutate(room.friendlyId)
-                }}
-              />
-            ))}
-          </DataTable>
+          <Table>
+            <TableHead>
+              <TableRow>
+                <TableCell className={NAME}>
+                  {t('rooms.columns.name')}
+                </TableCell>
+                {!isMobile && (
+                  <TableCell className={OWNER}>
+                    {t('rooms.columns.owner')}
+                  </TableCell>
+                )}
+                <TableCell className={LAST_SESSION}>
+                  <span className="u-ellipsis">
+                    {t('rooms.columns.lastSession')}
+                  </span>
+                </TableCell>
+                <TableCell />
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {rooms.data.map(room => (
+                <AdminRoomRow
+                  key={room.id}
+                  room={room}
+                  onDelete={() => {
+                    remove.mutate(room.friendlyId)
+                  }}
+                />
+              ))}
+            </TableBody>
+          </Table>
         </div>
       )}
     </AdminView>
