@@ -283,38 +283,12 @@ test(
   }
 )
 
-test('the recordings page filters on a room chosen in its filter', async ({
-  browser
-}) => {
+test('the recordings page searches the recordings', async ({ browser }) => {
   const { page } = await signedIn(browser, 'user1')
-  const name = uniqueName('Filtered')
-  const friendlyId = await createRoom(page, name)
-  await closeRoom(page)
-
   await page.goto('/recordings')
-  await page.getByRole('button', { name: 'Room', exact: true }).click()
-  const search = page.getByRole('combobox', { name: 'Search rooms' })
-  await expect(search).toBeFocused()
-  await expectNoA11yViolations(page)
-  await search.fill(name)
-  await page.getByRole('option', { name }).click()
-
-  await expect(page).toHaveURL(new RegExp(`/recordings\\?room=${friendlyId}$`))
+  await page.getByLabel('Search recordings').fill(uniqueName('Nothing'))
   await expect(
-    page.getByRole('button', { name: `Room: ${name}` })
-  ).toBeFocused()
-  await expect(
-    page.getByText(
-      'Recordings of this room show here once BBB has processed them.'
-    )
+    page.getByText('No recording matches your search.')
   ).toBeVisible()
   await expectNoA11yViolations(page)
-
-  await page
-    .getByRole('button', { name: `Remove the filter on ${name}` })
-    .click()
-  await expect(page).toHaveURL(/\/recordings$/)
-  await expect(
-    page.getByRole('button', { name: 'Room', exact: true })
-  ).toBeFocused()
 })

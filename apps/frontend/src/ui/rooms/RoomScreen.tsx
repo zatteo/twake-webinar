@@ -75,9 +75,7 @@ function TabContent({
           )}
           <RoomRecordings
             friendlyId={room.friendlyId}
-            q=""
             processing={room.recordingsProcessing}
-            compact
           />
         </>
       )
