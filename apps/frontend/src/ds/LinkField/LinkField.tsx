@@ -17,21 +17,6 @@ const Pill = styled('div')(({ theme }) => ({
   color: theme.vars.palette.text.primary
 }))
 
-const CopyButton = styled(Button)(({ theme }) => ({
-  flexShrink: 0,
-  height: '100%',
-  padding: theme.spacing(0, 3),
-  borderRadius: 20,
-  color: theme.vars.palette.text.primary,
-  backgroundColor: theme.vars.palette.primary.light,
-  '&:hover': {
-    backgroundColor: `color-mix(in srgb, ${theme.vars.palette.primary.light}, ${theme.vars.palette.text.primary} 8%)`
-  },
-  ...theme.applyStyles('dark', {
-    color: theme.vars.palette.primary.contrastText
-  })
-}))
-
 export interface LinkFieldProps {
   /** The link, without its protocol as it is read and not typed */
   href: string
@@ -56,9 +41,15 @@ export function LinkField({
       <Typography variant="body2" noWrap title={href} sx={{ flex: 1 }}>
         {href.replace(/^https?:\/\//, '')}
       </Typography>
-      <CopyButton variant="text" aria-label={copyName} onClick={onCopy}>
+      <Button
+        variant="ghost"
+        color="inherit"
+        className="u-flex-shrink-0"
+        aria-label={copyName}
+        onClick={onCopy}
+      >
         {copyLabel}
-      </CopyButton>
+      </Button>
     </Pill>
   )
 }

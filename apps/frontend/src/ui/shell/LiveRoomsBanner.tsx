@@ -1,9 +1,15 @@
 import { Icon, Link, Peoples } from '@linagora/twake-icons'
-import { Button, IconButton, Tooltip, Typography } from '@linagora/twake-mui'
+import {
+  Button,
+  IconButton,
+  ProgressionBanner,
+  Tooltip,
+  Typography,
+  useTheme
+} from '@linagora/twake-mui'
 import type { ReactElement } from 'react'
 
 import { liveRooms, type Room } from '@/domain/room'
-import { LineBanner, LineBanners } from '@/ds/LineBanner/LineBanner'
 import { SessionIcon } from '@/ds/SessionIcon/SessionIcon'
 import { useT } from '@/ui/i18n/useI18n'
 import { useRooms } from '@/ui/queries/rooms'
@@ -14,13 +20,41 @@ function LiveRoom({ room }: { room: Room }): ReactElement {
   const t = useT()
   const copyLink = useCopyLink()
   const { start, pending } = useStartRoom()
+  const { palette } = useTheme().vars
   const { participants } = room
   return (
-    <LineBanner
+    <ProgressionBanner
+      // An alert by default: it would interrupt screen readers at each change
+      role="group"
       data-testid="live-room"
+      progressBar={false}
+      color={palette.background.default}
       icon={<SessionIcon />}
-      actions={
-        <div className="u-flex u-flex-items-center u-flex-shrink-0">
+      text={
+        <span className="u-flex u-flex-items-center">
+          {room.name}
+          {participants !== null && (
+            <Tooltip
+              title={t('room.participants', { smart_count: participants })}
+            >
+              <Typography
+                variant="caption"
+                component="span"
+                color="textPrimary"
+                className="u-flex u-flex-items-center u-flex-shrink-0 u-ml-1"
+              >
+                <Icon icon={Peoples} size={12} className="u-mr-half" />
+                <span aria-hidden="true">{participants}</span>
+                <span className="u-visuallyhidden">
+                  {t('room.participants', { smart_count: participants })}
+                </span>
+              </Typography>
+            </Tooltip>
+          )}
+        </span>
+      }
+      button={
+        <>
           <Tooltip title={t('rooms.copy')}>
             <IconButton
               size="small"
@@ -34,7 +68,6 @@ function LiveRoom({ room }: { room: Room }): ReactElement {
             </IconButton>
           </Tooltip>
           <Button
-            variant="contained"
             size="small"
             disabled={pending}
             aria-label={`${t('rooms.join')} ${room.name}`}
@@ -44,29 +77,9 @@ function LiveRoom({ room }: { room: Room }): ReactElement {
           >
             {t('rooms.join')}
           </Button>
-        </div>
+        </>
       }
-    >
-      <Typography variant="body2" component="span" noWrap>
-        {room.name}
-      </Typography>
-      {participants !== null && (
-        <Tooltip title={t('room.participants', { smart_count: participants })}>
-          <Typography
-            variant="caption"
-            component="span"
-            color="textPrimary"
-            className="u-flex u-flex-items-center u-flex-shrink-0"
-          >
-            <Icon icon={Peoples} size={12} aria-hidden className="u-mr-half" />
-            <span aria-hidden="true">{participants}</span>
-            <span className="u-visuallyhidden">
-              {t('room.participants', { smart_count: participants })}
-            </span>
-          </Typography>
-        </Tooltip>
-      )}
-    </LineBanner>
+    />
   )
 }
 
@@ -80,10 +93,14 @@ export function LiveRoomsBanner(): ReactElement | null {
   const live = liveRooms(rooms.data ?? [])
   if (live.length === 0) return null
   return (
-    <LineBanners aria-label={t('liveRooms.label')}>
+    <section
+      aria-label={t('liveRooms.label')}
+      // Several on a phone scroll, and leave room to the view
+      className="u-mah-5 u-ov-auto u-flex-shrink-0"
+    >
       {live.map(room => (
         <LiveRoom key={room.id} room={room} />
       ))}
-    </LineBanners>
+    </section>
   )
 }

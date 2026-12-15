@@ -1,10 +1,9 @@
 // The sort of a list without column headers: a button saying the current
 // sort, which opens the others.
 // Upstream candidate: twake-mui sorts by the headers of a table only.
-import { Bottom, Check, Icon } from '@linagora/twake-icons'
+import { Check, Icon } from '@linagora/twake-icons'
 import {
-  Button,
-  ListItemIcon,
+  DropdownButton,
   ListItemText,
   Menu,
   MenuItem
@@ -29,11 +28,9 @@ export function SortMenu<Value extends string>({
   const current = options.find(option => option.value === value)?.label ?? ''
   return (
     <>
-      <Button
-        variant="text"
-        size="small"
-        color="inherit"
-        endIcon={<Icon icon={Bottom} size={12} />}
+      <DropdownButton
+        className="u-m-half"
+        textVariant="body2"
         aria-label={`${label}: ${current}`}
         aria-haspopup="menu"
         aria-expanded={anchor !== null}
@@ -42,7 +39,7 @@ export function SortMenu<Value extends string>({
         }}
       >
         {current}
-      </Button>
+      </DropdownButton>
       <Menu
         open={anchor !== null}
         anchorEl={anchor}
@@ -63,10 +60,8 @@ export function SortMenu<Value extends string>({
               onChange(option.value)
             }}
           >
-            <ListItemIcon>
-              {option.value === value && <Icon icon={Check} />}
-            </ListItemIcon>
             <ListItemText primary={option.label} />
+            {option.value === value && <Icon icon={Check} className="u-ml-1" />}
           </MenuItem>
         ))}
       </Menu>

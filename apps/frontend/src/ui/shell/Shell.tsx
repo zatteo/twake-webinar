@@ -2,6 +2,7 @@ import { Gear, Icon, Peoples, Plus, Videos } from '@linagora/twake-icons'
 import {
   Alert,
   CircularProgress,
+  Button,
   Content,
   ExtendableFab,
   Layout,
@@ -25,13 +26,7 @@ import {
 } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router'
 
-import {
-  AppFrame,
-  DesktopOnly,
-  FabSlot,
-  ViewRoot
-} from '@/ds/AppFrame/AppFrame'
-import { SidebarButton } from '@/ds/SidebarButton/SidebarButton'
+import { AppFrame, FabSlot, ViewRoot } from '@/ds/AppFrame/AppFrame'
 import { ADMIN_SECTIONS } from '@/ui/admin/sections'
 import { useT } from '@/ui/i18n/useI18n'
 import { useMe } from '@/ui/queries/account'
@@ -138,15 +133,17 @@ export function Shell(): ReactElement {
       <AppFrame top={<PlatformBar />}>
         <Layout withTopBar={false}>
           <Sidebar aria-label={t('nav.label')}>
-            <DesktopOnly className="u-ph-1 u-pt-1">
-              <SidebarButton
-                fullWidth
-                startIcon={<Icon icon={Plus} size={12} />}
-                onClick={openNewRoom}
-              >
-                {t('rooms.create')}
-              </SidebarButton>
-            </DesktopOnly>
+            {!mobile && (
+              <div className="u-ph-1 u-pt-1">
+                <Button
+                  fullWidth
+                  startIcon={<Icon icon={Plus} size={12} />}
+                  onClick={openNewRoom}
+                >
+                  {t('rooms.create')}
+                </Button>
+              </div>
+            )}
             <Nav>
               {entries.map(entry => (
                 <NavEntry

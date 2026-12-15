@@ -8,13 +8,15 @@ import {
 } from '@linagora/twake-icons'
 import {
   Alert,
+  Avatar,
   Button,
   Chip,
   Empty,
   IconButton,
   ListSkeleton,
   Tooltip,
-  Typography
+  Typography,
+  useTheme
 } from '@linagora/twake-mui'
 import { useState, type ReactElement } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
@@ -37,10 +39,7 @@ import {
   MenuCell,
   type DataTableColumn
 } from '@/ds/DataTable/DataTable'
-import { FilterChips } from '@/ds/FilterChips/FilterChips'
-import { IconAvatar } from '@/ds/IconAvatar/IconAvatar'
 import { SessionIcon } from '@/ds/SessionIcon/SessionIcon'
-import { SoftButton } from '@/ds/SoftButton/SoftButton'
 import { SortMenu } from '@/ds/SortMenu/SortMenu'
 import { useLang, useT } from '@/ui/i18n/useI18n'
 import { useRooms } from '@/ui/queries/rooms'
@@ -56,6 +55,7 @@ import { useDocumentTitle } from '@/ui/useDocumentTitle'
 /** A room of the list: its name, what it is at, and its actions. */
 function RoomRow({ room }: { room: Room }): ReactElement {
   const t = useT()
+  const { palette } = useTheme().vars
   const navigate = useNavigate()
   const { start, pending } = useStartRoom()
   const copyLink = useCopyLink()
@@ -69,7 +69,14 @@ function RoomRow({ room }: { room: Room }): ReactElement {
     >
       <DataTableCell>
         <div className="u-flex u-flex-items-center u-pv-half">
-          <IconAvatar className="u-mr-1" icon={Peoples} />
+          <Avatar
+            aria-hidden="true"
+            className="u-mr-1 u-flex-shrink-0"
+            color={palette.action.hover}
+            textColor={palette.text.primary}
+          >
+            <Icon icon={Peoples} />
+          </Avatar>
           <div className="u-ellipsis">
             <Typography variant="body2" color="textPrimary" noWrap>
               {room.name}
@@ -117,8 +124,9 @@ function RoomRow({ room }: { room: Room }): ReactElement {
           </Tooltip>
         }
         mainAction={
-          <SoftButton
-            variant="text"
+          <Button
+            variant="ghost"
+            color="inherit"
             data-testid="start-meeting"
             disabled={pending}
             startIcon={<SessionIcon />}
@@ -128,7 +136,7 @@ function RoomRow({ room }: { room: Room }): ReactElement {
             }}
           >
             {startLabel}
-          </SoftButton>
+          </Button>
         }
       >
         <RoomMenu room={room} inRow />
@@ -184,15 +192,19 @@ export function RoomsScreen(): ReactElement {
         onSearch={setSearch}
       />
       <div className="u-flex u-flex-items-center u-flex-wrap u-flex-justify-between u-mb-1">
-        <FilterChips
-          label={t('rooms.filter')}
-          options={ROOM_FILTERS.map(value => ({
-            value,
-            label: t(`rooms.filters.${value}`)
-          }))}
-          value={filter}
-          onChange={value => void navigate(roomsPath(value), { replace: true })}
-        />
+        <div role="group" aria-label={t('rooms.filter')}>
+          {ROOM_FILTERS.map(value => (
+            <Chip
+              key={value}
+              className="u-mr-half"
+              variant={value === filter ? 'filled' : 'outlined'}
+              color={value === filter ? 'primary' : 'default'}
+              label={t(`rooms.filters.${value}`)}
+              aria-pressed={value === filter}
+              onClick={() => void navigate(roomsPath(value), { replace: true })}
+            />
+          ))}
+        </div>
         <SortMenu
           label={t('rooms.sort')}
           options={SORTS.map(value => ({

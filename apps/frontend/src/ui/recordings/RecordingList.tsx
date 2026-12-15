@@ -1,4 +1,5 @@
 import {
+  Bottom,
   Drive,
   Eye,
   Icon,
@@ -7,7 +8,7 @@ import {
   Trash,
   Videos
 } from '@linagora/twake-icons'
-import { Typography, useAlert } from '@linagora/twake-mui'
+import { Chip, Typography, useAlert } from '@linagora/twake-mui'
 import { useState, type ReactElement } from 'react'
 
 import {
@@ -18,7 +19,6 @@ import {
   type RecordingSortKey,
   type Visibility
 } from '@/domain/recording'
-import { ConfirmDialog } from '@/ds/ConfirmDialog/ConfirmDialog'
 import {
   NAME_MAX_WIDTH,
   DataTable,
@@ -29,7 +29,6 @@ import {
   type DataTableSort
 } from '@/ds/DataTable/DataTable'
 import { RowMenu, type RowMenuItem } from '@/ds/RowMenu/RowMenu'
-import { StatusChip } from '@/ds/StatusChip/StatusChip'
 import { formatDate, useLang, useT } from '@/ui/i18n/useI18n'
 import { useChangeRecording, useDeleteRecording } from '@/ui/queries/recordings'
 import {
@@ -45,6 +44,7 @@ import {
 import { VisibilityDialog } from '@/ui/recordings/VisibilityDialog'
 import { RenameDialog } from '@/ui/rooms/RenameDialog'
 import { ShortDate } from '@/ui/shell/ShortDate'
+import { useConfirmDelete } from '@/ui/shell/useConfirmDelete'
 
 type Column = RecordingSortKey | 'visibility' | 'menu'
 
@@ -73,14 +73,13 @@ function RecordingRow({
   const lang = useLang()
   const { showAlert } = useAlert()
   const playback = usePlayback()
-  const [opened, setOpened] = useState<
-    'rename' | 'visibility' | 'delete' | null
-  >(null)
+  const [opened, setOpened] = useState<'rename' | 'visibility' | null>(null)
   const close = () => {
     setOpened(null)
   }
   const update = useChangeRecording(recording.recordId, close)
   const remove = useDeleteRecording(recording.recordId)
+  const confirmDelete = useConfirmDelete()
   const canSave = drive.isAvailable && hasMp4(recording)
   const driveStatus = drive.statusOf(recording.recordId)
   const shared = editable ? sharedPlayback(recording) : null
@@ -157,7 +156,13 @@ function RecordingRow({
             icon: Trash,
             danger: true,
             onClick: () => {
-              setOpened('delete')
+              confirmDelete({
+                title: t('recordings.deleteTitle'),
+                text: t('recordings.deleteConfirm'),
+                onConfirm: () => {
+                  remove.mutate()
+                }
+              })
             }
           }
         ]
@@ -192,15 +197,12 @@ function RecordingRow({
       )}
       {editable && (
         <DataTableCell>
-          <StatusChip
+          <Chip
+            variant="outlined"
             label={visibility}
-            tone={
-              recording.visibility === 'Published' ||
-              recording.visibility === 'Public'
-                ? 'success'
-                : 'neutral'
-            }
-            name={`${t('recordings.visibility')}: ${visibility}`}
+            endIcon={<Icon icon={Bottom} size={10} />}
+            aria-label={`${t('recordings.visibility')}: ${visibility}`}
+            aria-haspopup="dialog"
             onClick={() => {
               setOpened('visibility')
             }}
@@ -242,18 +244,6 @@ function RecordingRow({
           failed={update.isError}
           onSubmit={name => {
             update.mutate({ name })
-          }}
-          onClose={close}
-        />
-        <ConfirmDialog
-          open={opened === 'delete'}
-          danger
-          title={t('recordings.deleteTitle')}
-          text={t('recordings.deleteConfirm')}
-          confirmLabel={t('common.delete')}
-          cancelLabel={t('common.cancel')}
-          onConfirm={() => {
-            remove.mutate()
           }}
           onClose={close}
         />
