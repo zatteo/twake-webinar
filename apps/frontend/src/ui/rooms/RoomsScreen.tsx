@@ -29,7 +29,7 @@ import {
   type Room,
   type RoomSortKey
 } from '@/domain/room'
-import { ListPane, PageColumn } from '@/ds/AppFrame/AppFrame'
+import { ListPane } from '@/ds/AppFrame/AppFrame'
 import {
   DataTable,
   DataTableCell,
@@ -177,77 +177,71 @@ export function RoomsScreen(): ReactElement {
   useDocumentTitle(t('rooms.title'))
   return (
     <ListPane>
-      <PageColumn>
-        <ListHeader
-          title={t('rooms.title')}
-          searchLabel={t('rooms.search')}
-          search={search}
-          onSearch={setSearch}
+      <ListHeader
+        title={t('rooms.title')}
+        searchLabel={t('rooms.search')}
+        search={search}
+        onSearch={setSearch}
+      />
+      <div className="u-flex u-flex-items-center u-flex-wrap u-flex-justify-between u-mb-1">
+        <FilterChips
+          label={t('rooms.filter')}
+          options={ROOM_FILTERS.map(value => ({
+            value,
+            label: t(`rooms.filters.${value}`)
+          }))}
+          value={filter}
+          onChange={value => void navigate(roomsPath(value), { replace: true })}
         />
-        <div className="u-flex u-flex-items-center u-flex-wrap u-flex-justify-between u-mb-1">
-          <FilterChips
-            label={t('rooms.filter')}
-            options={ROOM_FILTERS.map(value => ({
-              value,
-              label: t(`rooms.filters.${value}`)
-            }))}
-            value={filter}
-            onChange={value =>
-              void navigate(roomsPath(value), { replace: true })
-            }
-          />
-          <SortMenu
-            label={t('rooms.sort')}
-            options={SORTS.map(value => ({
-              value,
-              label: t(`rooms.sorts.${value}`)
-            }))}
-            value={sort}
-            onChange={setSort}
-          />
-        </div>
-        {rooms.isPending && <ListSkeleton count={4} />}
-        {rooms.isError && (
-          <Alert severity="error" role="alert">
-            {t('app.error')}
-          </Alert>
-        )}
-        {rooms.data && listed.length === 0 && (
-          <Empty
-            iconLook="tile"
-            icon={filter === 'shared' ? Sharings : Peoples}
-            title={
-              filter === 'shared'
-                ? t('rooms.sharedEmptyTitle')
-                : t('rooms.emptyTitle')
-            }
-            text={
-              filter === 'shared' ? t('rooms.sharedEmpty') : t('rooms.empty')
-            }
-          >
-            {filter !== 'shared' && (
-              <Button
-                variant="contained"
-                className="u-mt-1"
-                startIcon={<Icon icon={Plus} />}
-                onClick={newRoom}
-              >
-                {t('rooms.new')}
-              </Button>
-            )}
-          </Empty>
-        )}
-        {listed.length > 0 && shown.length === 0 && (
-          <Empty iconLook="tile" icon={Magnifier} title={t('rooms.noMatch')} />
-        )}
-        {shown.length > 0 && (
-          <DataTable columns={columns} hideHeader>
-            {shown.map(room => (
-              <RoomRow key={room.id} room={room} />
-            ))}
-          </DataTable>
-        )}
-      </PageColumn>
+        <SortMenu
+          label={t('rooms.sort')}
+          options={SORTS.map(value => ({
+            value,
+            label: t(`rooms.sorts.${value}`)
+          }))}
+          value={sort}
+          onChange={setSort}
+        />
+      </div>
+      {rooms.isPending && <ListSkeleton count={4} />}
+      {rooms.isError && (
+        <Alert severity="error" role="alert">
+          {t('app.error')}
+        </Alert>
+      )}
+      {rooms.data && listed.length === 0 && (
+        <Empty
+          iconLook="tile"
+          icon={filter === 'shared' ? Sharings : Peoples}
+          title={
+            filter === 'shared'
+              ? t('rooms.sharedEmptyTitle')
+              : t('rooms.emptyTitle')
+          }
+          text={filter === 'shared' ? t('rooms.sharedEmpty') : t('rooms.empty')}
+        >
+          {filter !== 'shared' && (
+            <Button
+              variant="contained"
+              className="u-mt-1"
+              startIcon={<Icon icon={Plus} />}
+              onClick={newRoom}
+            >
+              {t('rooms.new')}
+            </Button>
+          )}
+        </Empty>
+      )}
+      {listed.length > 0 && shown.length === 0 && (
+        <Empty iconLook="tile" icon={Magnifier} title={t('rooms.noMatch')} />
+      )}
+      {shown.length > 0 && (
+        <DataTable columns={columns} hideHeader>
+          {shown.map(room => (
+            <RoomRow key={room.id} room={room} />
+          ))}
+        </DataTable>
+      )}
     </ListPane>
   )
 }

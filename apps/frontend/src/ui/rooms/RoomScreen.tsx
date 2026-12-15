@@ -14,7 +14,7 @@ import { Link, Navigate, useNavigate, useParams } from 'react-router'
 
 import { ApiError } from '@/application/api'
 import { scopeOf, type RoomDetails, type RoomScope } from '@/domain/room'
-import { ListPane, PageColumn } from '@/ds/AppFrame/AppFrame'
+import { ListPane } from '@/ds/AppFrame/AppFrame'
 import { LinkField } from '@/ds/LinkField/LinkField'
 import { SessionIcon } from '@/ds/SessionIcon/SessionIcon'
 import { SoftButton } from '@/ds/SoftButton/SoftButton'
@@ -314,54 +314,47 @@ export function RoomScreen({ scope }: { scope: RoomScope }): ReactElement {
   }
   return (
     <ListPane data-testid="room-detail">
-      <PageColumn>
-        <RoomHeader
-          room={room.data}
-          title={inSettings ? settings : name}
-          back={
-            inSettings
-              ? {
-                  to: roomPath(scope, friendlyId),
-                  label: t('room.back', { list: name })
-                }
-              : {
-                  to: ROOMS_HOME,
-                  label: t('room.back', { list: t('rooms.title') })
-                }
-          }
-          onShare={share}
-          showName={inSettings}
-        />
-        {room.isSuccess ? (
-          inSettings || !isRoomTab(view) ? (
-            <RoomSettingsList room={room.data} />
-          ) : (
-            <RoomTabs
-              room={room.data}
-              scope={scope}
-              tab={view}
-              onShare={share}
-            />
-          )
-        ) : room.isPending ? (
-          <CircularProgress aria-label={t('app.loading')} />
+      <RoomHeader
+        room={room.data}
+        title={inSettings ? settings : name}
+        back={
+          inSettings
+            ? {
+                to: roomPath(scope, friendlyId),
+                label: t('room.back', { list: name })
+              }
+            : {
+                to: ROOMS_HOME,
+                label: t('room.back', { list: t('rooms.title') })
+              }
+        }
+        onShare={share}
+        showName={inSettings}
+      />
+      {room.isSuccess ? (
+        inSettings || !isRoomTab(view) ? (
+          <RoomSettingsList room={room.data} />
         ) : (
-          <Alert severity="error" role="alert">
-            {room.error instanceof ApiError && room.error.status === 404
-              ? t('app.notFound')
-              : t('app.error')}
-          </Alert>
-        )}
-        {room.isSuccess && (
-          <ShareDialog
-            room={room.data}
-            open={sharing}
-            onClose={() => {
-              setSharing(false)
-            }}
-          />
-        )}
-      </PageColumn>
+          <RoomTabs room={room.data} scope={scope} tab={view} onShare={share} />
+        )
+      ) : room.isPending ? (
+        <CircularProgress aria-label={t('app.loading')} />
+      ) : (
+        <Alert severity="error" role="alert">
+          {room.error instanceof ApiError && room.error.status === 404
+            ? t('app.notFound')
+            : t('app.error')}
+        </Alert>
+      )}
+      {room.isSuccess && (
+        <ShareDialog
+          room={room.data}
+          open={sharing}
+          onClose={() => {
+            setSharing(false)
+          }}
+        />
+      )}
     </ListPane>
   )
 }

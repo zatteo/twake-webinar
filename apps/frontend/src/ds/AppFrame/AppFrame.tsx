@@ -44,16 +44,6 @@ export const FabSlot = styled('div')(({ theme }) => ({
   }
 }))
 
-/** The content of a list view, in a column centred in a wide window. */
-export const PageColumn = styled('div')({
-  display: 'flex',
-  flexDirection: 'column',
-  flex: '1 0 auto',
-  width: '100%',
-  maxWidth: 1200,
-  margin: '0 auto'
-})
-
 /** Shows its content from the `lg` breakpoint up, where the Sidebar is a column. */
 export const DesktopOnly = styled('div')(({ theme }) => ({
   [theme.breakpoints.down('lg')]: { display: 'none' }

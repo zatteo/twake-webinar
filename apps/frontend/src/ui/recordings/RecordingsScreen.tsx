@@ -11,7 +11,7 @@ import { useSearchParams } from 'react-router'
 
 import { ApiError } from '@/application/api'
 import type { Recording } from '@/domain/recording'
-import { ListPane, PageColumn } from '@/ds/AppFrame/AppFrame'
+import { ListPane } from '@/ds/AppFrame/AppFrame'
 import { FilterSelect } from '@/ds/FilterSelect/FilterSelect'
 import { useT } from '@/ui/i18n/useI18n'
 import { useMe } from '@/ui/queries/account'
@@ -138,59 +138,57 @@ export function RecordingsScreen(): ReactElement {
   useDocumentTitle(t('recordings.title'))
   return (
     <ListPane>
-      <PageColumn>
-        <ListHeader
-          title={t('recordings.title')}
-          searchLabel={t('recordings.search')}
-          search={q}
-          onSearch={setQ}
+      <ListHeader
+        title={t('recordings.title')}
+        searchLabel={t('recordings.search')}
+        search={q}
+        onSearch={setQ}
+      />
+      <div className="u-flex u-flex-items-center u-flex-wrap u-mb-1">
+        <FilterSelect
+          label={t('recordings.room')}
+          icon={Peoples}
+          options={(rooms.data ?? []).map(each => ({
+            value: each.friendlyId,
+            label: each.name
+          }))}
+          value={friendlyId}
+          valueLabel={roomName}
+          onChange={value => {
+            setParams(value === null ? {} : { room: value })
+          }}
+          clearLabel={t('recordings.roomFilter', {
+            name: roomName ?? friendlyId ?? ''
+          })}
+          searchLabel={t('rooms.search')}
+          noOptionsText={t('rooms.noMatch')}
+          data-testid="room-filter"
         />
-        <div className="u-flex u-flex-items-center u-flex-wrap u-mb-1">
-          <FilterSelect
-            label={t('recordings.room')}
-            icon={Peoples}
-            options={(rooms.data ?? []).map(each => ({
-              value: each.friendlyId,
-              label: each.name
-            }))}
-            value={friendlyId}
-            valueLabel={roomName}
-            onChange={value => {
-              setParams(value === null ? {} : { room: value })
-            }}
-            clearLabel={t('recordings.roomFilter', {
-              name: roomName ?? friendlyId ?? ''
-            })}
-            searchLabel={t('rooms.search')}
-            noOptionsText={t('rooms.noMatch')}
-            data-testid="room-filter"
+        {processing > 0 && (
+          <Chip
+            className="u-ml-1"
+            variant="outlined"
+            icon={<CircularProgress size={14} />}
+            label={t('room.processing', { smart_count: processing })}
           />
-          {processing > 0 && (
-            <Chip
-              className="u-ml-1"
-              variant="outlined"
-              icon={<CircularProgress size={14} />}
-              label={t('room.processing', { smart_count: processing })}
-            />
-          )}
-        </div>
-        {friendlyId && room.isError ? (
-          <Alert severity="error" role="alert">
-            {room.error instanceof ApiError && room.error.status === 404
-              ? t('app.notFound')
-              : t('app.error')}
-          </Alert>
-        ) : friendlyId ? (
-          <RoomRecordings
-            key={friendlyId}
-            friendlyId={friendlyId}
-            q={q}
-            processing={processing}
-          />
-        ) : (
-          <AllRecordings q={q} />
         )}
-      </PageColumn>
+      </div>
+      {friendlyId && room.isError ? (
+        <Alert severity="error" role="alert">
+          {room.error instanceof ApiError && room.error.status === 404
+            ? t('app.notFound')
+            : t('app.error')}
+        </Alert>
+      ) : friendlyId ? (
+        <RoomRecordings
+          key={friendlyId}
+          friendlyId={friendlyId}
+          q={q}
+          processing={processing}
+        />
+      ) : (
+        <AllRecordings q={q} />
+      )}
     </ListPane>
   )
 }
