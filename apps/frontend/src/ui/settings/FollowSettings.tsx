@@ -1,5 +1,6 @@
 import {
   AlertProvider,
+  ConfirmDialogProvider,
   TwakeMuiThemeProvider,
   useColorScheme
 } from '@linagora/twake-mui'
@@ -21,7 +22,9 @@ export function FollowSettings({
     <TwakeMuiThemeProvider>
       <ColorScheme mode={me.data?.theme === 'dark' ? 'dark' : 'light'} />
       <I18nProvider lang={lang}>
-        <AlertProvider>{children}</AlertProvider>
+        <AlertProvider>
+          <ConfirmDialogProvider>{children}</ConfirmDialogProvider>
+        </AlertProvider>
       </I18nProvider>
     </TwakeMuiThemeProvider>
   )

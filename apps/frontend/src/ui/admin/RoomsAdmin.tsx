@@ -10,7 +10,6 @@ import { useState, type ReactElement } from 'react'
 import { Link as RouterLink } from 'react-router'
 
 import type { Room } from '@/domain/room'
-import { ConfirmDialog } from '@/ds/ConfirmDialog/ConfirmDialog'
 import {
   NAME_MAX_WIDTH,
   DataTable,
@@ -24,6 +23,7 @@ import { useT } from '@/ui/i18n/useI18n'
 import { useAdminDeleteRoom, useAdminRooms } from '@/ui/queries/admin'
 import { ListSearch } from '@/ui/shell/ListSearch'
 import { ShortDate } from '@/ui/shell/ShortDate'
+import { useConfirmDelete } from '@/ui/shell/useConfirmDelete'
 
 /** A room of the organization: its name opens it, as its owner would. */
 function AdminRoomRow({
@@ -34,7 +34,7 @@ function AdminRoomRow({
   onDelete: () => void
 }): ReactElement {
   const t = useT()
-  const [deleting, setDeleting] = useState(false)
+  const confirmDelete = useConfirmDelete()
   return (
     <DataTableRow hover data-testid="admin-room-row">
       <DataTableCell>
@@ -77,23 +77,15 @@ function AdminRoomRow({
                 icon: Trash,
                 danger: true,
                 onClick: () => {
-                  setDeleting(true)
+                  confirmDelete({
+                    title: t('room.delete'),
+                    text: t('room.deleteConfirm', { name: room.name }),
+                    onConfirm: onDelete
+                  })
                 }
               }
             ]
           ]}
-        />
-        <ConfirmDialog
-          open={deleting}
-          danger
-          title={t('room.delete')}
-          text={t('room.deleteConfirm', { name: room.name })}
-          confirmLabel={t('common.delete')}
-          cancelLabel={t('common.cancel')}
-          onConfirm={onDelete}
-          onClose={() => {
-            setDeleting(false)
-          }}
         />
       </MenuCell>
     </DataTableRow>

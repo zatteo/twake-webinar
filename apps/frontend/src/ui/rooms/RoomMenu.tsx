@@ -3,7 +3,6 @@ import { useState, type ReactElement } from 'react'
 import { useNavigate } from 'react-router'
 
 import { scopeOf, type Room } from '@/domain/room'
-import { ConfirmDialog } from '@/ds/ConfirmDialog/ConfirmDialog'
 import { PlayIcon } from '@/ds/PlayIcon/PlayIcon'
 import { RowMenu, type RowMenuItem } from '@/ds/RowMenu/RowMenu'
 import { useT } from '@/ui/i18n/useI18n'
@@ -14,8 +13,9 @@ import { ROOM_VIEW_ICONS, roomPath, roomViews } from '@/ui/rooms/sections'
 import { ShareDialog } from '@/ui/rooms/ShareDialog'
 import { useCanShare } from '@/ui/rooms/useCanShare'
 import { useStartRoom } from '@/ui/rooms/useStartRoom'
+import { useConfirmDelete } from '@/ui/shell/useConfirmDelete'
 
-type Opened = 'share' | 'rename' | 'delete' | null
+type Opened = 'share' | 'rename' | null
 
 /** The share dialog of a room of the list, once its members are read */
 function RoomShareDialog({
@@ -56,10 +56,8 @@ export function RoomMenu({
     setOpened(null)
   }
   const rename = useRenameRoom(room.friendlyId, close)
-  const remove = useDeleteRoom(() => {
-    close()
-    onDeleted?.()
-  })
+  const remove = useDeleteRoom(() => onDeleted?.())
+  const confirmDelete = useConfirmDelete()
   const { start, pending } = useStartRoom()
   const copyLink = useCopyLink()
   const scope = scopeOf(room)
@@ -109,7 +107,13 @@ export function RoomMenu({
     icon: Trash,
     danger: true,
     onClick: () => {
-      setOpened('delete')
+      confirmDelete({
+        title: t('room.delete'),
+        text: t('room.deleteConfirm', { name: room.name }),
+        onConfirm: () => {
+          remove.mutate(room.friendlyId)
+        }
+      })
     }
   }
   const sections: RowMenuItem[][] = inRow
@@ -140,18 +144,6 @@ export function RoomMenu({
         failed={rename.isError}
         onSubmit={name => {
           rename.mutate(name)
-        }}
-        onClose={close}
-      />
-      <ConfirmDialog
-        open={opened === 'delete'}
-        danger
-        title={t('room.delete')}
-        text={t('room.deleteConfirm', { name: room.name })}
-        confirmLabel={t('common.delete')}
-        cancelLabel={t('common.cancel')}
-        onConfirm={() => {
-          remove.mutate(room.friendlyId)
         }}
         onClose={close}
       />

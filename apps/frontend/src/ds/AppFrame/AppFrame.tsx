@@ -44,11 +44,6 @@ export const FabSlot = styled('div')(({ theme }) => ({
   }
 }))
 
-/** Shows its content from the `lg` breakpoint up, where the Sidebar is a column. */
-export const DesktopOnly = styled('div')(({ theme }) => ({
-  [theme.breakpoints.down('lg')]: { display: 'none' }
-}))
-
 /**
  * The view inside the twake-mui Content: fills it, lets its panes scroll, and
  * takes the focus on navigation without drawing a ring around the whole view.

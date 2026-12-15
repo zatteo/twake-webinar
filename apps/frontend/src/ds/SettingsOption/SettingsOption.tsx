@@ -1,8 +1,13 @@
-// Upstream to twake-ui: yes, with Twake Mail's, whose Preferences these are
-// reduced from: groups under a `body2` heading, one row per option (its label
-// in `body1`, what it does in `caption` `text.secondary`, its control at the
-// end), 24 px between groups.
-import { Box, Switch, Typography } from '@linagora/twake-mui'
+// Upstream to twake-ui: yes, with Twake Mail's, whose Preferences these
+// follow: groups under a heading, one list item per option (its title, what
+// it does, its control at the end), the switch named by its title.
+import {
+  List,
+  ListItem,
+  ListItemText,
+  Switch,
+  Typography
+} from '@linagora/twake-mui'
 import { useId, type ReactElement, type ReactNode } from 'react'
 
 export interface SettingsOptionGroupProps {
@@ -17,16 +22,17 @@ export function SettingsOptionGroup({
 }: SettingsOptionGroupProps): ReactElement {
   const titleId = useId()
   return (
-    <Box component="section" aria-labelledby={titleId} sx={{ mb: 3 }}>
+    <section aria-labelledby={titleId} className="u-mb-1">
       <Typography
         id={titleId}
         component="h2"
-        sx={{ m: 0, mb: 0.5, typography: 'body2', color: 'text.primary' }}
+        variant="body2"
+        color="textPrimary"
       >
         {title}
       </Typography>
-      {children}
-    </Box>
+      <List disablePadding>{children}</List>
+    </section>
   )
 }
 
@@ -57,57 +63,27 @@ export function SettingsOption({
   const titleId = useId()
   const descriptionId = useId()
   return (
-    <Box
-      sx={{
-        display: 'flex',
-        alignItems: 'center',
-        flexWrap: 'wrap',
-        gap: 2,
-        px: 2,
-        py: '14px'
-      }}
-      data-testid={testId}
-    >
-      <Box sx={{ flex: 1, minWidth: '12rem' }}>
-        <Typography
-          id={titleId}
-          sx={{
-            typography: 'body1',
-            color: disabled ? 'text.disabled' : 'text.primary'
-          }}
-        >
-          {title}
-        </Typography>
-        <Typography
-          id={descriptionId}
-          component="p"
-          sx={{
-            mt: '2px',
-            mb: 0,
-            typography: 'caption',
-            color: 'text.secondary'
-          }}
-        >
-          {description}
-        </Typography>
-        {note !== undefined && (
-          <Typography
-            component="p"
-            sx={{
-              mt: '2px',
-              mb: 0,
-              typography: 'caption',
-              color: 'text.secondary'
-            }}
-          >
-            {note}
-          </Typography>
-        )}
-      </Box>
-      <Box sx={{ display: 'flex', alignItems: 'center', flexShrink: 0 }}>
+    <ListItem ellipsis={false} className="u-flex-wrap" data-testid={testId}>
+      <ListItemText
+        className="u-w-4 u-mr-1"
+        primary={title}
+        secondary={
+          <>
+            <span id={descriptionId}>{description}</span>
+            {note !== undefined && <span className="u-db">{note}</span>}
+          </>
+        }
+        slotProps={{
+          primary: {
+            id: titleId,
+            color: disabled ? 'textDisabled' : 'textPrimary'
+          }
+        }}
+      />
+      <div className="u-flex u-flex-items-center u-flex-shrink-0">
         {control({ titleId, descriptionId })}
-      </Box>
-    </Box>
+      </div>
+    </ListItem>
   )
 }
 

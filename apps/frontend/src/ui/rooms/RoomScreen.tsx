@@ -3,6 +3,7 @@ import {
   Alert,
   Chip,
   CircularProgress,
+  Button,
   IconButton,
   Tab,
   Tabs,
@@ -17,7 +18,6 @@ import { scopeOf, type RoomDetails, type RoomScope } from '@/domain/room'
 import { ListPane } from '@/ds/AppFrame/AppFrame'
 import { LinkField } from '@/ds/LinkField/LinkField'
 import { SessionIcon } from '@/ds/SessionIcon/SessionIcon'
-import { SoftButton } from '@/ds/SoftButton/SoftButton'
 import { useT } from '@/ui/i18n/useI18n'
 import { useRoomRecordings } from '@/ui/queries/recordings'
 import { useRoom } from '@/ui/queries/rooms'
@@ -102,17 +102,19 @@ function RoomActions({
   return (
     <div className="u-flex u-flex-items-center u-flex-shrink-0 u-ml-auto">
       {canShare && (
-        <SoftButton
-          variant="text"
+        <Button
+          variant="ghost"
+          color="inherit"
           className="u-mr-half"
           startIcon={<Icon icon={PersonAdd} />}
           onClick={onShare}
         >
           {t('share.open')}
-        </SoftButton>
+        </Button>
       )}
-      <SoftButton
-        variant="text"
+      <Button
+        variant="ghost"
+        color="inherit"
         startIcon={<SessionIcon />}
         disabled={pending}
         onClick={() => {
@@ -121,7 +123,7 @@ function RoomActions({
         data-testid="room-start"
       >
         {room.online ? t('rooms.join') : t('rooms.start')}
-      </SoftButton>
+      </Button>
       {scopeOf(room) === 'mine' && (
         <div className="u-ml-half">
           <RoomMenu
