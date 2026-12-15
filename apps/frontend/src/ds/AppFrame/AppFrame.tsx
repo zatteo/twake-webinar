@@ -1,6 +1,5 @@
-// The page frame of an app opened outside the workplace: the Twake bar and
-// what goes above the content stay at the top, the twake-mui Layout takes the
-// rest of the height. FabSlot places the floating action button of mobile
+// The page frame of an app opened outside the workplace: the Twake bar stays
+// at the top, the twake-mui Layout takes the rest of the height. FabSlot places the floating action button of mobile
 // above the bottom navigation the Sidebar becomes there.
 // Upstream candidate: twake-mui's Main reserves room for a top bar drawn by
 // cozy-bar, not for a Twake bar in the page flow.
@@ -20,7 +19,7 @@ const Body = styled('div')({
 })
 
 export interface AppFrameProps {
-  /** The bar, then banners */
+  /** The bar */
   top: ReactNode
   children: ReactNode
 }
@@ -44,6 +43,16 @@ export const FabSlot = styled('div')(({ theme }) => ({
     zIndex: theme.zIndex.speedDial
   }
 }))
+
+/** The content of a list view, in a column centred in a wide window. */
+export const PageColumn = styled('div')({
+  display: 'flex',
+  flexDirection: 'column',
+  flex: '1 0 auto',
+  width: '100%',
+  maxWidth: 760,
+  margin: '0 auto'
+})
 
 /** Shows its content from the `lg` breakpoint up, where the Sidebar is a column. */
 export const DesktopOnly = styled('div')(({ theme }) => ({

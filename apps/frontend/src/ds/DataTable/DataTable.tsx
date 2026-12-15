@@ -48,8 +48,15 @@ export interface DataTableProps<Id extends string> {
   sort?: DataTableSort<Id>
   /** A click on a sortable header: ascending first, then the other way */
   onSortChange?: (sort: DataTableSort<Id>) => void
+  /** For a list whose rows need no header: read by screen readers only */
+  hideHeader?: boolean
   /** DataTableRow elements */
   children: ReactNode
+}
+
+// Still there, as the first row sets the widths of the columns
+const HIDDEN_HEADER = {
+  '& th': { height: 0, padding: 0, border: 0, lineHeight: 0 }
 }
 
 const FixedTable = styled(Table)({ tableLayout: 'fixed' })
@@ -100,13 +107,14 @@ export function DataTable<Id extends string>({
   columns,
   sort,
   onSortChange,
+  hideHeader = false,
   children
 }: DataTableProps<Id>): ReactElement {
   const sx = headSx(columns)
   return (
     <Frame>
       <FixedTable sx={narrowSx(columns)}>
-        <TableHead>
+        <TableHead sx={hideHeader ? HIDDEN_HEADER : undefined}>
           <TableRow>
             {columns.map((column, index) => {
               const active = sort?.by === column.id
@@ -131,6 +139,8 @@ export function DataTable<Id extends string>({
                     >
                       {column.label}
                     </TableSortLabel>
+                  ) : hideHeader ? (
+                    <span className="u-visuallyhidden">{column.label}</span>
                   ) : (
                     column.label
                   )}
@@ -146,7 +156,9 @@ export function DataTable<Id extends string>({
 }
 
 const Row = styled(TableRow)({
-  '& .data-table-hover-actions': { display: 'none' },
+  '& .data-table-hover-actions:not(.data-table-shown-actions)': {
+    display: 'none'
+  },
   '@media (hover: hover)': {
     '&:hover, &:focus-within': {
       '& .data-table-hover-actions': { display: 'flex' }
@@ -195,29 +207,47 @@ export function DataTableRow({
 export { TableCell as DataTableCell }
 
 const Actions = styled('div')(({ theme }) => ({
+  display: 'flex',
   alignItems: 'center',
   gap: theme.spacing(0.5),
   marginRight: theme.spacing(0.5)
 }))
 
+const MainAction = styled('div')(({ theme }) => ({
+  display: 'flex',
+  marginLeft: theme.spacing(1)
+}))
+
 /**
  * The cell at the end of a row: its menu, and before it the quick actions
- * shown on hover. Its column is wide enough for both.
+ * shown on hover, or always with `shown`, then the main action of the row
+ * after it. Its column is wide enough for all. A narrow table only keeps the
+ * menu, which must offer them too.
  */
 export function MenuCell({
   actions,
+  shown = false,
+  mainAction,
   children
 }: {
   actions?: ReactNode
+  shown?: boolean
+  mainAction?: ReactNode
   children: ReactNode
 }): ReactElement {
+  const quick = shown
+    ? 'data-table-hover-actions data-table-shown-actions'
+    : 'data-table-hover-actions'
   return (
     <TableCell padding="none" align="right">
       <div className="u-flex u-flex-items-center u-flex-justify-end">
         {actions !== undefined && (
-          <Actions className="data-table-hover-actions">{actions}</Actions>
+          <Actions className={quick}>{actions}</Actions>
         )}
         {children}
+        {mainAction !== undefined && (
+          <MainAction className={quick}>{mainAction}</MainAction>
+        )}
       </div>
     </TableCell>
   )
