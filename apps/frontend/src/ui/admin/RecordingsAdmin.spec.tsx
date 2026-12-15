@@ -26,16 +26,10 @@ describe('RecordingsAdmin', () => {
     })
     renderRoute('/admin/recordings', { api })
     const rows = await screen.findAllByTestId('recording-row')
-    expect(
-      rows.map(row =>
-        within(row)
-          .getAllByRole('cell')
-          .slice(0, 2)
-          .map(cell => cell.textContent)
-      )
-    ).toEqual([
-      ['Kickoff3 participants', 'Weekly'],
-      ['Demo3 participants', 'Sprint review']
+    expect(rows).toHaveLength(2)
+    expect(names()).toEqual([
+      'KickoffWeekly · 3 participants',
+      'DemoSprint review · 3 participants'
     ])
   })
 
@@ -51,7 +45,7 @@ describe('RecordingsAdmin', () => {
     const search = await screen.findByLabelText('Search recordings')
     fireEvent.change(search, { target: { value: 'dem' } })
     await waitFor(() => {
-      expect(names()).toEqual(['Demo3 participants'])
+      expect(names()).toEqual(['DemoWeekly · 3 participants'])
     })
     fireEvent.change(search, { target: { value: 'budget' } })
     expect(
