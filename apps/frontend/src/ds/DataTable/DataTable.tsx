@@ -38,7 +38,7 @@ export interface DataTableColumn<Id extends string = string> {
   maxWidth?: string
   /** Hidden when the table is narrow (a phone), as Drive keeps only names */
   wideOnly?: boolean
-  /** Its width when the table is narrow, the hover actions then hidden */
+  /** Its width when the table is narrow, the quick actions then hidden */
   narrowWidth?: string
   sortable?: boolean
 }
@@ -77,7 +77,7 @@ const narrowSx = (columns: DataTableColumn[]): Record<string, unknown> => {
   return {
     [NARROW]: {
       ...rules,
-      '& .data-table-hover-actions': { display: 'none !important' }
+      '& .data-table-quick-actions': { display: 'none' }
     }
   }
 }
@@ -156,9 +156,7 @@ export function DataTable<Id extends string>({
 }
 
 const Row = styled(TableRow)({
-  '& .data-table-hover-actions:not(.data-table-shown-actions)': {
-    display: 'none'
-  },
+  '& .data-table-hover-actions': { display: 'none' },
   '@media (hover: hover)': {
     '&:hover, &:focus-within': {
       '& .data-table-hover-actions': { display: 'flex' }
@@ -169,7 +167,7 @@ const Row = styled(TableRow)({
 })
 
 /**
- * A row. The actions of its MenuCell show on hover, or when the keyboard
+ * A row. The actions of its HoverCell show on hover, or when the keyboard
  * reaches the row, as in Twake Mail. A touch screen has no hover: the row
  * must offer these actions elsewhere, such as in its menu.
  *
@@ -209,6 +207,7 @@ export { TableCell as DataTableCell }
 const Actions = styled('div')(({ theme }) => ({
   display: 'flex',
   alignItems: 'center',
+  justifyContent: 'flex-end',
   gap: theme.spacing(0.5),
   marginRight: theme.spacing(0.5)
 }))
@@ -218,35 +217,40 @@ const MainAction = styled('div')(({ theme }) => ({
   marginLeft: theme.spacing(1)
 }))
 
+/** The actions of a row shown on hover, in a column of their own */
+export function HoverCell({ children }: { children: ReactNode }): ReactElement {
+  return (
+    <TableCell padding="none" align="right">
+      <Actions className="data-table-hover-actions">{children}</Actions>
+    </TableCell>
+  )
+}
+
 /**
- * The cell at the end of a row: its menu, and before it the quick actions
- * shown on hover, or always with `shown`, then the main action of the row
- * after it. Its column is wide enough for all. A narrow table only keeps the
+ * The cell at the end of a row: its menu, between its quick actions and its
+ * main one. Its column is wide enough for all. A narrow table only keeps the
  * menu, which must offer them too.
  */
 export function MenuCell({
   actions,
-  shown = false,
   mainAction,
   children
 }: {
   actions?: ReactNode
-  shown?: boolean
   mainAction?: ReactNode
   children: ReactNode
 }): ReactElement {
-  const quick = shown
-    ? 'data-table-hover-actions data-table-shown-actions'
-    : 'data-table-hover-actions'
   return (
     <TableCell padding="none" align="right">
       <div className="u-flex u-flex-items-center u-flex-justify-end">
         {actions !== undefined && (
-          <Actions className={quick}>{actions}</Actions>
+          <Actions className="data-table-quick-actions">{actions}</Actions>
         )}
         {children}
         {mainAction !== undefined && (
-          <MainAction className={quick}>{mainAction}</MainAction>
+          <MainAction className="data-table-quick-actions">
+            {mainAction}
+          </MainAction>
         )}
       </div>
     </TableCell>
