@@ -202,7 +202,7 @@ function RecordingRow({
         </>
       )}
       {editable && (
-        <DataTableCell>
+        <DataTableCell align="right">
           <Chip
             variant="outlined"
             label={visibility}
@@ -313,7 +313,9 @@ export function RecordingList({
             id: 'visibility' as const,
             wideOnly: true,
             label: t('recordings.visibility'),
-            width: '11rem'
+            width: '11rem',
+            // Next to the menu, however long its label is
+            align: 'right' as const
           }
         ]
       : []),
