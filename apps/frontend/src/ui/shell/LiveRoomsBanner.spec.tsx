@@ -20,8 +20,8 @@ describe('LiveRoomsBanner', () => {
     renderRoute('/', { api })
     const banners = await screen.findAllByTestId('live-room')
     expect(banners.map(banner => banner.textContent)).toEqual([
-      expect.stringContaining('Weekly is in progress · 12 participants'),
-      expect.stringContaining('Design review is in progress · 3 participants')
+      expect.stringMatching(/Weekly.*12 participants/),
+      expect.stringMatching(/Design review.*3 participants/)
     ])
   })
 
@@ -39,7 +39,7 @@ describe('LiveRoomsBanner', () => {
     const api = fakeWebinarApi({ rooms: [sharedLive] })
     renderRoute('/recordings', { api })
     expect(await screen.findByTestId('live-room')).toHaveTextContent(
-      'Design review is in progress'
+      'Design review'
     )
   })
 

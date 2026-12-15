@@ -1,23 +1,9 @@
 // Upstream to twake-ui: yes, with Twake Mail's, whose Preferences these are
-// reduced from: groups under a `body2` heading, one row per option (its icon
-// in a rounded tile on a desktop, its label in `body1`, what it does in
-// `caption` `text.secondary`, its control at the end), 24 px between groups.
-import { Icon, type IconProps } from '@linagora/twake-icons'
-import {
-  Avatar,
-  Box,
-  Switch,
-  Typography,
-  radius,
-  useMediaQuery,
-  useTheme
-} from '@linagora/twake-mui'
+// reduced from: groups under a `body2` heading, one row per option (its label
+// in `body1`, what it does in `caption` `text.secondary`, its control at the
+// end), 24 px between groups.
+import { Box, Switch, Typography } from '@linagora/twake-mui'
 import { useId, type ReactElement, type ReactNode } from 'react'
-
-// The tile of Mail's Preferences. The glyph is common.white: the contrast
-// text of primary turns dark in dark mode
-const ICON_TILE_COLOR = 'var(--twake-palette-border-main)'
-const ICON_TILE_TEXT_COLOR = 'var(--twake-palette-common-white)'
 
 export interface SettingsOptionGroupProps {
   title: string
@@ -51,8 +37,6 @@ export interface SettingsOptionProps {
   'data-testid'?: string
   /** Under the description, e.g. that the organization set it */
   note?: string | undefined
-  /** Before the text, on a desktop only: a phone keeps the room for the text */
-  icon?: IconProps['icon']
   disabled?: boolean
   /**
    * The control at the end, given the ids of the title and the description,
@@ -61,18 +45,15 @@ export interface SettingsOptionProps {
   control: (ids: { titleId: string; descriptionId: string }) => ReactNode
 }
 
-/** An option of the settings, one row: icon, title and description, control */
+/** An option of the settings, one row: title and description, control */
 export function SettingsOption({
   title,
   description,
   note,
-  icon,
   disabled = false,
   control,
   'data-testid': testId
 }: SettingsOptionProps): ReactElement {
-  const theme = useTheme()
-  const desktop = useMediaQuery(theme.breakpoints.up('lg'))
   const titleId = useId()
   const descriptionId = useId()
   return (
@@ -82,23 +63,11 @@ export function SettingsOption({
         alignItems: 'center',
         flexWrap: 'wrap',
         gap: 2,
-        maxWidth: 720,
-        py: '12px'
+        px: 2,
+        py: '14px'
       }}
       data-testid={testId}
     >
-      {icon !== undefined && desktop && (
-        <Avatar
-          variant="rounded"
-          size="m"
-          color={ICON_TILE_COLOR}
-          textColor={ICON_TILE_TEXT_COLOR}
-          sx={{ borderRadius: radius.lg }}
-          aria-hidden="true"
-        >
-          <Icon icon={icon} />
-        </Avatar>
-      )}
       <Box sx={{ flex: 1, minWidth: '12rem' }}>
         <Typography
           id={titleId}

@@ -4,9 +4,10 @@ import {
   sortedRooms,
   initials,
   isHidden,
-  isInScope,
   isSettingOn,
+  liveRooms,
   matchingRooms,
+  passesFilter,
   presentationPreview,
   ROOM_SETTING_NAMES,
   switchedSetting,
@@ -45,11 +46,33 @@ const configuration = (
   ...overrides
 })
 
-describe('isInScope', () => {
-  it('lists the shared rooms apart from the others', () => {
-    expect(isInScope(room({ access: 'shared' }), 'shared')).toBe(true)
-    expect(isInScope(room({ access: 'shared' }), 'mine')).toBe(false)
-    expect(isInScope(room({ access: 'admin' }), 'mine')).toBe(true)
+describe('passesFilter', () => {
+  it('tells the shared rooms from the others, which are mine', () => {
+    const shared = room({ access: 'shared' })
+    const administered = room({ access: 'admin' })
+    expect(passesFilter(shared, 'shared')).toBe(true)
+    expect(passesFilter(shared, 'mine')).toBe(false)
+    expect(passesFilter(administered, 'mine')).toBe(true)
+    expect(passesFilter(shared, 'all')).toBe(true)
+  })
+})
+
+describe('liveRooms', () => {
+  it('keeps the last four rooms started, the latest first', () => {
+    const started = [1, 2, 3, 4, 5].map(day =>
+      room({
+        name: `Day ${String(day)}`,
+        online: true,
+        lastSession: `2026-12-0${String(day)}T10:00:00.000Z`
+      })
+    )
+    const idle = room({ lastSession: '2026-12-09T10:00:00.000Z' })
+    expect(liveRooms([idle, ...started]).map(each => each.name)).toEqual([
+      'Day 5',
+      'Day 4',
+      'Day 3',
+      'Day 2'
+    ])
   })
 })
 

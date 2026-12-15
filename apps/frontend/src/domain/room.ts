@@ -72,8 +72,30 @@ export interface RoomDetails extends Room {
 /** The rooms of the person, or the ones shared with them */
 export type RoomScope = 'mine' | 'shared'
 
-export const isInScope = (room: Room, scope: RoomScope): boolean =>
-  (room.access === 'shared') === (scope === 'shared')
+export const scopeOf = (room: Pick<Room, 'access'>): RoomScope =>
+  room.access === 'shared' ? 'shared' : 'mine'
+
+/** Which rooms the list shows */
+export const ROOM_FILTERS = ['all', 'mine', 'shared'] as const
+
+export type RoomFilter = (typeof ROOM_FILTERS)[number]
+
+export const isRoomFilter = (value: string | null): value is RoomFilter =>
+  (ROOM_FILTERS as readonly (string | null)[]).includes(value)
+
+export const passesFilter = (room: Room, filter: RoomFilter): boolean =>
+  filter === 'all' || scopeOf(room) === filter
+
+/** How many rooms in progress the banners show */
+const LIVE_ROOMS_MAX = 4
+
+/** The rooms in progress to show above the views: the last started ones */
+export function liveRooms<T extends Room>(rooms: readonly T[]): T[] {
+  return rooms
+    .filter(room => room.online)
+    .sort((a, b) => Date.parse(roomDate(b)) - Date.parse(roomDate(a)))
+    .slice(0, LIVE_ROOMS_MAX)
+}
 
 /** The rooms whose name holds the search, in any case */
 export function matchingRooms<T extends Room>(

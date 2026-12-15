@@ -41,6 +41,26 @@ export function formatShortDate(
   ).format(date)
 }
 
+/**
+ * The date of a session in a sentence: "today, 10:20", "yesterday", then the
+ * short date.
+ */
+export function formatSessionDate(
+  value: string,
+  lang: string,
+  now: Date = new Date()
+): string {
+  const date = new Date(value)
+  const yesterday = new Date(now)
+  yesterday.setDate(now.getDate() - 1)
+  const day = new Intl.RelativeTimeFormat(lang, { numeric: 'auto' })
+  if (date.toDateString() === now.toDateString())
+    return `${day.format(0, 'day')}, ${formatShortDate(value, lang, now)}`
+  if (date.toDateString() === yesterday.toDateString())
+    return day.format(-1, 'day')
+  return formatShortDate(value, lang, now)
+}
+
 /** A file size in kB or MB, as file managers show it */
 export function formatFileSize(bytes: number, lang: string): string {
   const mega = bytes >= 1_000_000

@@ -17,50 +17,49 @@ import {
   Typography
 } from '@linagora/twake-mui'
 import { useState, type ReactElement } from 'react'
-import { useNavigate } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 
 import {
-  isInScope,
+  isRoomFilter,
   matchingRooms,
+  passesFilter,
+  ROOM_FILTERS,
+  scopeOf,
   sortedRooms,
   type Room,
-  type RoomScope,
   type RoomSortKey
 } from '@/domain/room'
-import { PlayIcon } from '@/ds/PlayIcon/PlayIcon'
-import { ListPane } from '@/ds/AppFrame/AppFrame'
+import { ListPane, PageColumn } from '@/ds/AppFrame/AppFrame'
 import {
-  NAME_MAX_WIDTH,
   DataTable,
   DataTableCell,
   DataTableRow,
   MenuCell,
-  type DataTableColumn,
-  type DataTableSort
+  type DataTableColumn
 } from '@/ds/DataTable/DataTable'
+import { FilterChips } from '@/ds/FilterChips/FilterChips'
+import { IconAvatar } from '@/ds/IconAvatar/IconAvatar'
+import { SessionIcon } from '@/ds/SessionIcon/SessionIcon'
+import { SoftButton } from '@/ds/SoftButton/SoftButton'
+import { SortMenu } from '@/ds/SortMenu/SortMenu'
 import { useLang, useT } from '@/ui/i18n/useI18n'
 import { useRooms } from '@/ui/queries/rooms'
-import { roomPath } from '@/ui/rooms/sections'
 import { useCopyLink } from '@/ui/rooms/roomLink'
-import { ShortDate } from '@/ui/shell/ShortDate'
 import { RoomMenu } from '@/ui/rooms/RoomMenu'
+import { RoomStatus } from '@/ui/rooms/RoomStatus'
+import { roomPath, roomsPath } from '@/ui/rooms/sections'
 import { useStartRoom } from '@/ui/rooms/useStartRoom'
-import { ListSearch } from '@/ui/shell/ListSearch'
+import { ListHeader } from '@/ui/shell/ListHeader'
 import { useNewRoom } from '@/ui/shell/Shell'
 import { useDocumentTitle } from '@/ui/useDocumentTitle'
 
-/** A room of the list: its name, its last session, and its actions. */
-function RoomRow({
-  room,
-  scope
-}: {
-  room: Room
-  scope: RoomScope
-}): ReactElement {
+/** A room of the list: its name, what it is at, and its actions. */
+function RoomRow({ room }: { room: Room }): ReactElement {
   const t = useT()
   const navigate = useNavigate()
   const { start, pending } = useStartRoom()
   const copyLink = useCopyLink()
+  const scope = scopeOf(room)
   const startLabel = room.online ? t('rooms.join') : t('rooms.start')
   return (
     <DataTableRow
@@ -69,14 +68,20 @@ function RoomRow({
       onOpen={() => void navigate(roomPath(scope, room.friendlyId))}
     >
       <DataTableCell>
-        <div className="u-flex u-flex-items-center">
-          <Icon className="u-mr-1 u-flex-shrink-0" icon={Peoples} />
+        <div className="u-flex u-flex-items-center u-pv-half">
+          <IconAvatar className="u-mr-1" icon={Peoples} />
           <div className="u-ellipsis">
-            <Typography variant="body1" noWrap>
+            <Typography variant="body2" color="textPrimary" noWrap>
               {room.name}
             </Typography>
-            {room.access === 'shared' && (
-              <Typography variant="caption" color="textSecondary" noWrap>
+            <RoomStatus room={room} />
+            {scope === 'shared' && (
+              <Typography
+                variant="caption"
+                color="textSecondary"
+                component="p"
+                noWrap
+              >
                 {t('rooms.sharedBy', {
                   name: room.owner.name ?? room.owner.email
                 })}
@@ -85,160 +90,164 @@ function RoomRow({
           </div>
         </div>
       </DataTableCell>
-      <DataTableCell>
-        <div className="u-flex u-flex-items-center">
-          {room.online && (
-            <Chip size="small" color="success" label={t('rooms.online')} />
-          )}
-          {!room.online &&
-            (room.lastSession ? (
-              <ShortDate value={room.lastSession} />
-            ) : (
-              <ShortDate
-                value={room.createdAt}
-                format={date => t('rooms.created', { date })}
-              />
-            ))}
-        </div>
+      <DataTableCell padding="none" align="right">
+        {room.online && (
+          <Chip
+            square
+            size="small"
+            color="success"
+            label={t('rooms.online')}
+            className="u-mr-half"
+          />
+        )}
       </DataTableCell>
       <MenuCell
+        shown
         actions={
-          <>
-            <Tooltip title={startLabel}>
-              <IconButton
-                size="small"
-                data-testid="start-meeting"
-                disabled={pending}
-                aria-label={`${startLabel} ${room.name}`}
-                onClick={() => {
-                  start(room.friendlyId)
-                }}
-              >
-                <Icon icon={PlayIcon} />
-              </IconButton>
-            </Tooltip>
-            <Tooltip title={t('rooms.copy')}>
-              <IconButton
-                size="small"
-                aria-label={`${t('rooms.copy')} ${room.name}`}
-                onClick={() => {
-                  copyLink(room.friendlyId)
-                }}
-              >
-                <Icon icon={Link} />
-              </IconButton>
-            </Tooltip>
-          </>
+          <Tooltip title={t('rooms.copy')}>
+            <IconButton
+              size="medium"
+              aria-label={`${t('rooms.copy')} ${room.name}`}
+              onClick={() => {
+                copyLink(room.friendlyId)
+              }}
+            >
+              <Icon icon={Link} />
+            </IconButton>
+          </Tooltip>
+        }
+        mainAction={
+          <SoftButton
+            variant="text"
+            data-testid="start-meeting"
+            disabled={pending}
+            startIcon={<SessionIcon />}
+            aria-label={`${startLabel} ${room.name}`}
+            onClick={() => {
+              start(room.friendlyId)
+            }}
+          >
+            {startLabel}
+          </SoftButton>
         }
       >
-        <RoomMenu room={room} scope={scope} />
+        <RoomMenu room={room} inRow />
       </MenuCell>
     </DataTableRow>
   )
 }
 
-function RoomList({ scope }: { scope: RoomScope }): ReactElement {
-  const t = useT()
-  const newRoom = useNewRoom()
-  const lang = useLang()
-  const [search, setSearch] = useState('')
-  // As in Twake Drive, the latest first
-  const [sort, setSort] = useState<DataTableSort<RoomSortKey>>({
-    by: 'lastSession',
-    direction: 'desc'
-  })
-  const columns: DataTableColumn<RoomSortKey | 'menu'>[] = [
-    {
-      id: 'name',
-      label: t('rooms.columns.name'),
-      sortable: true,
-      maxWidth: NAME_MAX_WIDTH
-    },
-    {
-      id: 'lastSession',
-      narrowWidth: '9rem',
-      label: t('rooms.columns.lastSession'),
-      width: '16rem',
-      sortable: true
-    },
-    // The menu, and the start and copy buttons on hover
-    { id: 'menu', width: '8rem', narrowWidth: '3.5rem' }
-  ]
-  const title = scope === 'mine' ? t('rooms.title') : t('rooms.sharedTitle')
-  const rooms = useRooms()
-  const inScope = (rooms.data ?? []).filter(room => isInScope(room, scope))
-  const shown = sortedRooms(matchingRooms(inScope, search), sort, lang)
-  const renderRows = (list: Room[]) =>
-    list.map(room => <RoomRow key={room.id} room={room} scope={scope} />)
-  return (
-    <>
-      <ListSearch
-        label={t('rooms.search')}
-        value={search}
-        onChange={setSearch}
-      />
-      <div className="u-flex u-flex-items-center u-flex-wrap u-mb-1">
-        <Typography
-          variant="h3"
-          component="h1"
-          className="u-flex-grow-1 u-mr-1"
-        >
-          {title}
-        </Typography>
-      </div>
-      {rooms.isPending && <ListSkeleton count={4} />}
-      {rooms.isError && (
-        <Alert severity="error" role="alert">
-          {t('app.error')}
-        </Alert>
-      )}
-      {rooms.data && inScope.length === 0 && (
-        <Empty
-          iconLook="tile"
-          icon={scope === 'mine' ? Peoples : Sharings}
-          title={
-            scope === 'mine'
-              ? t('rooms.emptyTitle')
-              : t('rooms.sharedEmptyTitle')
-          }
-          text={scope === 'mine' ? t('rooms.empty') : t('rooms.sharedEmpty')}
-        >
-          {scope === 'mine' && (
-            <Button
-              variant="contained"
-              className="u-mt-1"
-              startIcon={<Icon icon={Plus} />}
-              onClick={newRoom}
-            >
-              {t('rooms.new')}
-            </Button>
-          )}
-        </Empty>
-      )}
-      {rooms.data && inScope.length > 0 && shown.length === 0 && (
-        <Empty iconLook="tile" icon={Magnifier} title={t('rooms.noMatch')} />
-      )}
-      {shown.length > 0 && (
-        <DataTable
-          columns={columns}
-          sort={sort}
-          onSortChange={next => {
-            if (next.by !== 'menu') setSort({ ...next, by: next.by })
-          }}
-        >
-          {renderRows(shown)}
-        </DataTable>
-      )}
-    </>
-  )
+/** The sorts of the list, as `key-direction` */
+const SORTS = [
+  'lastSession-desc',
+  'lastSession-asc',
+  'name-asc',
+  'name-desc'
+] as const
+
+type Sort = (typeof SORTS)[number]
+
+const SORT_OF: Record<Sort, { by: RoomSortKey; direction: 'asc' | 'desc' }> = {
+  'lastSession-desc': { by: 'lastSession', direction: 'desc' },
+  'lastSession-asc': { by: 'lastSession', direction: 'asc' },
+  'name-asc': { by: 'name', direction: 'asc' },
+  'name-desc': { by: 'name', direction: 'desc' }
 }
 
-export function RoomsScreen({ scope }: { scope: RoomScope }): ReactElement {
+/** Every room of the person, their own and those shared with them */
+export function RoomsScreen(): ReactElement {
   const t = useT()
-  useDocumentTitle(scope === 'mine' ? t('rooms.title') : t('rooms.sharedTitle'))
+  const lang = useLang()
+  const newRoom = useNewRoom()
+  const navigate = useNavigate()
+  const [params] = useSearchParams()
+  const [search, setSearch] = useState('')
+  // As in Twake Drive, the latest first
+  const [sort, setSort] = useState<Sort>('lastSession-desc')
+  const asked = params.get('show')
+  const filter = isRoomFilter(asked) ? asked : 'all'
+  const rooms = useRooms()
+  const listed = (rooms.data ?? []).filter(room => passesFilter(room, filter))
+  const shown = sortedRooms(matchingRooms(listed, search), SORT_OF[sort], lang)
+  const columns: DataTableColumn<'name' | 'state' | 'menu'>[] = [
+    { id: 'name', label: t('rooms.columns.name') },
+    { id: 'state', width: '7rem', narrowWidth: '6rem' },
+    { id: 'menu', width: '14rem', narrowWidth: '3.5rem' }
+  ]
+  useDocumentTitle(t('rooms.title'))
   return (
     <ListPane>
-      <RoomList scope={scope} />
+      <PageColumn>
+        <ListHeader
+          title={t('rooms.title')}
+          searchLabel={t('rooms.search')}
+          search={search}
+          onSearch={setSearch}
+        />
+        <div className="u-flex u-flex-items-center u-flex-wrap u-flex-justify-between u-mb-1">
+          <FilterChips
+            label={t('rooms.filter')}
+            options={ROOM_FILTERS.map(value => ({
+              value,
+              label: t(`rooms.filters.${value}`)
+            }))}
+            value={filter}
+            onChange={value =>
+              void navigate(roomsPath(value), { replace: true })
+            }
+          />
+          <SortMenu
+            label={t('rooms.sort')}
+            options={SORTS.map(value => ({
+              value,
+              label: t(`rooms.sorts.${value}`)
+            }))}
+            value={sort}
+            onChange={setSort}
+          />
+        </div>
+        {rooms.isPending && <ListSkeleton count={4} />}
+        {rooms.isError && (
+          <Alert severity="error" role="alert">
+            {t('app.error')}
+          </Alert>
+        )}
+        {rooms.data && listed.length === 0 && (
+          <Empty
+            iconLook="tile"
+            icon={filter === 'shared' ? Sharings : Peoples}
+            title={
+              filter === 'shared'
+                ? t('rooms.sharedEmptyTitle')
+                : t('rooms.emptyTitle')
+            }
+            text={
+              filter === 'shared' ? t('rooms.sharedEmpty') : t('rooms.empty')
+            }
+          >
+            {filter !== 'shared' && (
+              <Button
+                variant="contained"
+                className="u-mt-1"
+                startIcon={<Icon icon={Plus} />}
+                onClick={newRoom}
+              >
+                {t('rooms.new')}
+              </Button>
+            )}
+          </Empty>
+        )}
+        {listed.length > 0 && shown.length === 0 && (
+          <Empty iconLook="tile" icon={Magnifier} title={t('rooms.noMatch')} />
+        )}
+        {shown.length > 0 && (
+          <DataTable columns={columns} hideHeader>
+            {shown.map(room => (
+              <RoomRow key={room.id} room={room} />
+            ))}
+          </DataTable>
+        )}
+      </PageColumn>
     </ListPane>
   )
 }

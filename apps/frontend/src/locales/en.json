@@ -5,27 +5,24 @@
     "error": "Something went wrong. Try again.",
     "signIn": "Sign in",
     "notFound": "This page does not exist.",
-    "back": "Back to my rooms"
+    "back": "Back to the rooms"
   },
   "common": {
     "cancel": "Cancel",
     "close": "Close",
     "delete": "Delete",
-    "remove": "Remove",
     "rename": "Rename",
     "moreActions": "More actions for %{name}",
     "save": "Save"
   },
   "nav": {
     "label": "Webinar navigation",
-    "rooms": "My rooms",
-    "shared": "Shared with me",
+    "rooms": "Rooms",
     "recordings": "Recordings",
     "admin": "Administration"
   },
   "rooms": {
-    "title": "My rooms",
-    "sharedTitle": "Shared with me",
+    "title": "Rooms",
     "new": "New room",
     "name": "Room name",
     "create": "Create",
@@ -48,7 +45,28 @@
       "lastSession": "Last session",
       "owner": "Owner"
     },
-    "created": "Created %{date}"
+    "created": "Created %{date}",
+    "copyShort": "Copy",
+    "lastSession": "Last session %{date}",
+    "filter": "Filter the rooms",
+    "filters": {
+      "all": "All",
+      "mine": "Mine",
+      "shared": "Shared with me"
+    },
+    "sort": "Sort",
+    "sorts": {
+      "lastSession-desc": "Latest session first",
+      "lastSession-asc": "Oldest session first",
+      "name-asc": "Name, A to Z",
+      "name-desc": "Name, Z to A"
+    },
+    "ready": {
+      "title": "Your room is ready",
+      "hint": "Share this link with people you want in the room.",
+      "done": "Done",
+      "join": "Join now"
+    }
   },
   "room": {
     "detail": "Room",
@@ -59,41 +77,43 @@
     "processing": "%{smart_count} recording processing |||| %{smart_count} recordings processing",
     "blocked": "Your organization cannot start meetings at the moment.",
     "back": "Back to %{list}",
-    "tabs": {
-      "general": "General",
-      "settings": "Settings",
+    "tabsLabel": "Sections of %{name}",
+    "views": {
+      "general": "Overview",
+      "settings": "Room settings",
       "recordings": "Recordings"
-    },
-    "tabsLabel": "Sections of %{name}"
+    }
   },
   "settings": {
-    "record": "Allow room to be recorded",
-    "muteOnStart": "Mute users when they join",
-    "guestPolicy": "Require moderator approval before joining",
-    "glAnyoneCanStart": "Allow any user to start this meeting",
-    "glAnyoneJoinAsModerator": "All users join as moderators",
-    "glRequireAuthentication": "Require users to be signed in before joining",
-    "glViewerAccessCode": "Access code for viewers",
-    "glModeratorAccessCode": "Access code for moderators",
+    "record": "Allow recording",
+    "muteOnStart": "Mute people when they join",
+    "guestPolicy": "Ask to join",
+    "glAnyoneCanStart": "Let anyone start the session",
+    "glAnyoneJoinAsModerator": "Everyone joins as moderator",
+    "glRequireAuthentication": "Require sign-in",
+    "glViewerAccessCode": "Participant access code",
+    "glModeratorAccessCode": "Moderator access code",
     "forced": "Set by your organization",
     "regenerate": "New code",
     "copyCode": "Copy the code",
     "codeCopied": "Code copied",
     "groups": {
       "access": "Access",
-      "meeting": "During the meeting",
+      "meeting": "During the session",
       "recording": "Recording"
     },
     "descriptions": {
-      "glRequireAuthentication": "Guests sign in with their Twake account before they join.",
-      "guestPolicy": "A moderator lets each participant in from the waiting room.",
+      "glRequireAuthentication": "Guests sign in with a Twake account before joining.",
+      "guestPolicy": "A moderator lets each person in from the waiting room.",
       "glViewerAccessCode": "Participants type this code to join.",
-      "glModeratorAccessCode": "Whoever types this code joins as a moderator.",
+      "glModeratorAccessCode": "Anyone with this code joins as a moderator.",
       "muteOnStart": "Microphones are off when participants arrive.",
-      "glAnyoneCanStart": "The meeting starts with the first participant, without you.",
-      "glAnyoneJoinAsModerator": "Every participant can share, record and manage the others.",
-      "record": "Moderators can record the meeting. Participants are told and must accept."
-    }
+      "glAnyoneCanStart": "It starts with the first person, even if you are not there.",
+      "glAnyoneJoinAsModerator": "All participants can share, record and manage others.",
+      "record": "Moderators can record. Participants are notified and must accept."
+    },
+    "addCode": "Add code",
+    "removeCode": "Remove the code"
   },
   "share": {
     "open": "Share",
@@ -127,8 +147,9 @@
     "next": "Next page",
     "position": "%{page} / %{pages}",
     "slides": "%{smart_count} page |||| %{smart_count} pages",
-    "details": "%{size} · %{date}",
-    "replace": "Replace"
+    "details": "%{size} · Added %{date}",
+    "replace": "Replace",
+    "ready": "Ready to share when the session starts."
   },
   "recordings": {
     "title": "Recordings",
@@ -227,7 +248,14 @@
     }
   },
   "liveRooms": {
-    "label": "Rooms in progress",
-    "inProgress": "%{name} is in progress"
+    "label": "Rooms in progress"
+  },
+  "people": {
+    "title": "People",
+    "count": "%{smart_count} person has access to this room |||| %{smart_count} people have access to this room",
+    "manage": "Manage",
+    "owner": "Owner",
+    "member": "Shared with them",
+    "you": "%{name} (you)"
   }
 }

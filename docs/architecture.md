@@ -84,14 +84,16 @@ placeholders and plural forms). The join and public recordings pages need no
 login: they try a silent sign-in and fall back to a guest form.
 
 The screens follow the other Twake apps rather than Greenlight: the twake-mui
-`Layout` with a `Sidebar` (a bottom navigation on mobile), "New room" at the
-top of it (a floating button on mobile), the rooms and recordings as tables
-sorted from their headers, as in Twake Drive, whose rows show their main
-actions on hover and keep all of them in a menu, a room on its own page
-(`/rooms/:id`: its presentation, then its settings), and the administration
-sections under its sidebar entry. Screens use twake-mui components and
-twake-css classes only; what twake-mui lacks lives in `src/ds/`, listed in
-[twake-mui gaps](twake-mui-gaps.md).
+`Layout` with a `Sidebar` (a bottom navigation on mobile), "Create" at the
+top of it (a floating button on mobile), one list of rooms with filters
+(`/`, `/?show=mine`, `/?show=shared`), the recordings as a table sorted from
+its headers, as in Twake Drive. A room has its own page (`/rooms/:id`: its
+link, its presentation and its people, then its recordings) and one for its
+settings (`/rooms/:id/settings`); a room shared with the user has the first
+under `/shared/:id`. The last four rooms in progress stay above every view.
+The administration has its sections under its sidebar entry. Screens use
+twake-mui components and twake-css classes only; what twake-mui lacks lives
+in `src/ds/`, listed in [twake-mui gaps](twake-mui-gaps.md).
 
 ### Layers
 

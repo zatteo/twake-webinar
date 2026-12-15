@@ -1,4 +1,4 @@
-import { Gear, Home, Icon, Plus, Sharings, Videos } from '@linagora/twake-icons'
+import { Gear, Icon, Peoples, Plus, Videos } from '@linagora/twake-icons'
 import {
   Alert,
   CircularProgress,
@@ -47,7 +47,7 @@ export const useNewRoom = () => useContext(NewRoomContext)
 interface Entry {
   to: string
   key: string
-  icon: typeof Home
+  icon: typeof Peoples
   match: (path: string) => boolean
   admin?: boolean
 }
@@ -56,14 +56,9 @@ const ENTRIES: Entry[] = [
   {
     to: '/',
     key: 'nav.rooms',
-    icon: Home,
-    match: path => path === '/' || path.startsWith('/rooms/')
-  },
-  {
-    to: '/shared',
-    key: 'nav.shared',
-    icon: Sharings,
-    match: path => path.startsWith('/shared')
+    icon: Peoples,
+    match: path =>
+      path === '/' || path.startsWith('/rooms/') || path.startsWith('/shared/')
   },
   {
     to: '/recordings',
@@ -140,14 +135,7 @@ export function Shell(): ReactElement {
   }
   return (
     <NewRoomContext.Provider value={openNewRoom}>
-      <AppFrame
-        top={
-          <>
-            <PlatformBar />
-            <LiveRoomsBanner />
-          </>
-        }
-      >
+      <AppFrame top={<PlatformBar />}>
         <Layout withTopBar={false}>
           <Sidebar aria-label={t('nav.label')}>
             <DesktopOnly className="u-ph-1 u-pt-1">
@@ -156,7 +144,7 @@ export function Shell(): ReactElement {
                 startIcon={<Icon icon={Plus} size={12} />}
                 onClick={openNewRoom}
               >
-                {t('rooms.new')}
+                {t('rooms.create')}
               </SidebarButton>
             </DesktopOnly>
             <Nav>
@@ -184,6 +172,7 @@ export function Shell(): ReactElement {
           </Sidebar>
           <Main>
             <Content role={undefined}>
+              <LiveRoomsBanner />
               <ViewRoot ref={content} tabIndex={-1}>
                 {me.isPending ? (
                   <CircularProgress
@@ -206,7 +195,7 @@ export function Shell(): ReactElement {
         <FabSlot>
           <ExtendableFab
             color="primary"
-            label={t('rooms.new')}
+            label={t('rooms.create')}
             icon={Plus}
             onClick={openNewRoom}
           />

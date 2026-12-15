@@ -3,24 +3,170 @@ import {
   Button,
   Dialog,
   DialogActions,
+  DialogCloseButton,
   DialogContent,
   DialogTitle,
-  TextField
+  TextField,
+  Typography
 } from '@linagora/twake-mui'
 import {
+  useEffect,
   useId,
   useRef,
   useState,
-  type SubmitEvent,
-  type ReactElement
+  type ReactElement,
+  type RefObject,
+  type SubmitEvent
 } from 'react'
 import { useNavigate } from 'react-router'
 
 import { ApiError } from '@/application/api'
+import type { Room } from '@/domain/room'
+import { LinkField } from '@/ds/LinkField/LinkField'
+import { RoomPicture } from '@/ds/RoomPicture/RoomPicture'
 import { useT } from '@/ui/i18n/useI18n'
 import { useMe } from '@/ui/queries/account'
 import { useCreateRoom } from '@/ui/queries/rooms'
+import { joinLink, useCopyLink } from '@/ui/rooms/roomLink'
+import { roomPath } from '@/ui/rooms/sections'
+import { useStartRoom } from '@/ui/rooms/useStartRoom'
 
+/** Asks the name of the room, which has no link before it has one */
+function NameStep({
+  titleId,
+  input,
+  onCreated,
+  onClose
+}: {
+  titleId: string
+  input: RefObject<HTMLInputElement | null>
+  onCreated: (room: Room) => void
+  onClose: () => void
+}): ReactElement {
+  const t = useT()
+  const me = useMe()
+  const [name, setName] = useState('')
+  const create = useCreateRoom(onCreated)
+  const submit = (event: SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (name.trim()) create.mutate(name)
+  }
+  const limitReached =
+    create.error instanceof ApiError && create.error.code === 'room_limit'
+  return (
+    <form onSubmit={submit}>
+      <DialogTitle id={titleId}>{t('rooms.new')}</DialogTitle>
+      <DialogContent>
+        <TextField
+          inputRef={input}
+          fullWidth
+          margin="dense"
+          label={t('rooms.name')}
+          value={name}
+          onChange={event => {
+            setName(event.target.value)
+          }}
+          slotProps={{ htmlInput: { maxLength: 255 } }}
+        />
+        {limitReached && (
+          <Alert severity="warning" className="u-mt-1">
+            {t('rooms.limit', { count: me.data?.limits.roomLimit ?? 0 })}
+          </Alert>
+        )}
+        {create.isError && !limitReached && (
+          <Alert severity="error" role="alert" className="u-mt-1">
+            {t('app.error')}
+          </Alert>
+        )}
+      </DialogContent>
+      <DialogActions>
+        <Button variant="outlined" onClick={onClose}>
+          {t('common.cancel')}
+        </Button>
+        <Button
+          type="submit"
+          variant="contained"
+          disabled={!name.trim() || create.isPending}
+        >
+          {t('rooms.create')}
+        </Button>
+      </DialogActions>
+    </form>
+  )
+}
+
+/** Gives the link of the room just created, and its session to join */
+function ReadyStep({
+  titleId,
+  room,
+  onDone
+}: {
+  titleId: string
+  room: Room
+  onDone: () => void
+}): ReactElement {
+  const t = useT()
+  const copyLink = useCopyLink()
+  const { start, pending } = useStartRoom()
+  const joinButton = useRef<HTMLButtonElement>(null)
+  // The button just pressed is gone: the focus stays in the dialog
+  useEffect(() => {
+    joinButton.current?.focus()
+  }, [])
+  return (
+    <>
+      <DialogContent className="u-flex u-flex-column u-flex-items-center u-pt-2-half">
+        <RoomPicture />
+        <Typography
+          id={titleId}
+          variant="h3"
+          component="h2"
+          className="u-mv-1 u-ta-center"
+        >
+          {t('rooms.ready.title')}
+        </Typography>
+        <Typography className="u-mb-1 u-maw-100 u-ellipsis" noWrap>
+          {room.name}
+        </Typography>
+        <LinkField
+          href={joinLink(room.friendlyId)}
+          copyLabel={t('rooms.copyShort')}
+          copyName={t('rooms.copy')}
+          onCopy={() => {
+            copyLink(room.friendlyId)
+          }}
+        />
+        <Typography
+          variant="caption"
+          color="textSecondary"
+          className="u-mt-half"
+        >
+          {t('rooms.ready.hint')}
+        </Typography>
+      </DialogContent>
+      <DialogActions>
+        <Button variant="outlined" onClick={onDone}>
+          {t('rooms.ready.done')}
+        </Button>
+        <Button
+          variant="contained"
+          ref={joinButton}
+          disabled={pending}
+          onClick={() => {
+            start(room.friendlyId)
+          }}
+        >
+          {t('rooms.ready.join')}
+        </Button>
+      </DialogActions>
+    </>
+  )
+}
+
+/**
+ * Creates a room: its name, then its link. Closed once the room exists, it
+ * leaves on the page of the room.
+ */
 export function NewRoomDialog({
   open,
   onClose
@@ -29,68 +175,41 @@ export function NewRoomDialog({
   onClose: () => void
 }): ReactElement {
   const t = useT()
-  const me = useMe()
   const titleId = useId()
   const input = useRef<HTMLInputElement>(null)
   const navigate = useNavigate()
-  const [name, setName] = useState('')
-  const create = useCreateRoom(room => {
-    setName('')
+  const [created, setCreated] = useState<Room | null>(null)
+  const close = () => {
     onClose()
-    void navigate(`/rooms/${room.friendlyId}`)
-  })
-  const submit = (event: SubmitEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    if (name.trim()) create.mutate(name)
+    if (created) void navigate(roomPath('mine', created.friendlyId))
   }
-  const limitReached =
-    create.error instanceof ApiError && create.error.code === 'room_limit'
   return (
     <Dialog
       open={open}
-      onClose={onClose}
+      onClose={close}
       size="small"
       aria-labelledby={titleId}
-      slotProps={{ transition: { onEntered: () => input.current?.focus() } }}
+      slotProps={{
+        transition: {
+          onEntered: () => input.current?.focus(),
+          // The next room starts from its name
+          onExited: () => {
+            setCreated(null)
+          }
+        }
+      }}
     >
-      <form onSubmit={submit}>
-        <DialogTitle id={titleId}>{t('rooms.new')}</DialogTitle>
-        <DialogContent>
-          <TextField
-            inputRef={input}
-            fullWidth
-            margin="dense"
-            label={t('rooms.name')}
-            value={name}
-            onChange={event => {
-              setName(event.target.value)
-            }}
-            slotProps={{ htmlInput: { maxLength: 255 } }}
-          />
-          {limitReached && (
-            <Alert severity="warning" className="u-mt-1">
-              {t('rooms.limit', { count: me.data?.limits.roomLimit ?? 0 })}
-            </Alert>
-          )}
-          {create.isError && !limitReached && (
-            <Alert severity="error" role="alert" className="u-mt-1">
-              {t('app.error')}
-            </Alert>
-          )}
-        </DialogContent>
-        <DialogActions>
-          <Button variant="outlined" onClick={onClose}>
-            {t('common.cancel')}
-          </Button>
-          <Button
-            type="submit"
-            variant="contained"
-            disabled={!name.trim() || create.isPending}
-          >
-            {t('rooms.create')}
-          </Button>
-        </DialogActions>
-      </form>
+      <DialogCloseButton onClick={close} aria-label={t('common.close')} />
+      {created ? (
+        <ReadyStep titleId={titleId} room={created} onDone={close} />
+      ) : (
+        <NameStep
+          titleId={titleId}
+          input={input}
+          onCreated={setCreated}
+          onClose={close}
+        />
+      )}
     </Dialog>
   )
 }

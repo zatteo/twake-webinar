@@ -35,8 +35,7 @@ describe('AdminScreen', () => {
     expect(await title()).toHaveTextContent('Site settings')
     // The entry of the administration, then its four sections
     expect(entries()).toEqual([
-      'My rooms',
-      'Shared with me',
+      'Rooms',
       'Recordings',
       'Administration',
       'Rooms',
@@ -53,9 +52,9 @@ describe('AdminScreen', () => {
 
   it('sends a member back to their rooms, with no way in', async () => {
     renderRoute('/admin/settings', { api: fakeWebinarApi() })
-    expect(await title()).toHaveTextContent('My rooms')
+    expect(await title()).toHaveTextContent('Rooms')
     expect(screen.queryByText('Site settings')).toBe(null)
     expect(screen.queryByRole('button', { name: 'Save' })).toBe(null)
-    expect(entries()).toEqual(['My rooms', 'Shared with me', 'Recordings'])
+    expect(entries()).toEqual(['Rooms', 'Recordings'])
   })
 })

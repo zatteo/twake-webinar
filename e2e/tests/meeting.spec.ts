@@ -90,10 +90,7 @@ test(
     const room = await context.newPage()
     await room.goto('/')
     await expect(roomRow(room, name)).toContainText('In progress')
-    await expect(liveRoom(room, name)).toContainText(
-      `${name} is in progress · 2 participants`
-    )
-    await roomRow(room, name).hover()
+    await expect(liveRoom(room, name)).toContainText('2 participants')
     await expect(startButton(room, name)).toHaveAccessibleName(`Join ${name}`)
 
     // Ending it calls meeting_ended: BBB sends everyone back to the app
@@ -102,7 +99,6 @@ test(
       await expect(who).toHaveURL(new RegExp(`/rooms/${friendlyId}/join$`))
     expect((await bbbRoom(friendlyId)).meetings).toEqual([])
     await room.reload()
-    await roomRow(room, name).hover()
     await expect(startButton(room, name)).toHaveAccessibleName(`Start ${name}`)
     await expect(liveRoom(room, name)).toHaveCount(0)
   }
@@ -129,7 +125,7 @@ test('a colleague joins a shared room in progress from the banner', async ({
   const colleague = await signedIn(browser, 'user2')
   await colleague.page.getByRole('link', { name: 'Recordings' }).click()
   const banner = liveRoom(colleague.page, name)
-  await expect(banner).toContainText(`${name} is in progress`)
+  await expect(banner).toContainText(name)
   await banner.getByRole('button', { name: `Join ${name}` }).click()
   await expectInMeeting(colleague.page)
 })

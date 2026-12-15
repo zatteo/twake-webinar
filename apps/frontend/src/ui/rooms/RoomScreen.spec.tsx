@@ -23,24 +23,25 @@ const shared = aRoom({
 })
 
 describe('RoomScreen', () => {
-  it('opens on its general tab: its name and its presentation', async () => {
+  it('opens on its overview: its link, its presentation and its people', async () => {
     renderRoute(`/rooms/${weekly.friendlyId}`, {
       api: fakeWebinarApi({ rooms: [weekly] })
     })
     expect(await screen.findByTestId('room-panel-general')).toBeInTheDocument()
     expect(screen.getByTestId('room-title')).toHaveTextContent('Weekly')
     expect(screen.getAllByRole('tab').map(tab => tab.textContent)).toEqual([
-      'General',
-      'Settings',
+      'Overview',
       'Recordings'
     ])
-    expect(screen.getByRole('tabpanel')).toHaveAccessibleName('General')
+    expect(screen.getByRole('tabpanel')).toHaveAccessibleName('Overview')
     expect(
       screen
         .getAllByRole('heading', { level: 2 })
         .map(heading => heading.textContent)
-    ).toEqual(['Room name', 'Presentation'])
-    expect(screen.getByTestId('room-name')).toHaveTextContent('Weekly')
+    ).toEqual(['Presentation', 'People'])
+    expect(screen.getByTestId('room-link')).toHaveTextContent(
+      `/rooms/${weekly.friendlyId}/join`
+    )
     // Whatever the tab, the meeting starts from the top of the page
     expect(screen.getByTestId('room-start')).toHaveTextContent('Start')
     expect(screen.getByRole('button', { name: 'Copy link' })).toBeEnabled()
@@ -50,8 +51,8 @@ describe('RoomScreen', () => {
   })
 
   // Opens a menu then a confirmation: slow when the whole suite runs
-  it('shares and deletes the room from the menu of its page', async () => {
-    renderRoute(`/rooms/${weekly.friendlyId}/settings`, {
+  it('deletes the room from the menu of its page', async () => {
+    renderRoute(`/rooms/${weekly.friendlyId}`, {
       api: fakeWebinarApi({ rooms: [weekly] })
     })
     fireEvent.click(
@@ -59,7 +60,8 @@ describe('RoomScreen', () => {
     )
     const items = await screen.findAllByRole('menuitem')
     expect(items.map(item => item.textContent)).toEqual([
-      'Share',
+      'Room settings',
+      'Rename',
       'Delete room'
     ])
     fireEvent.click(screen.getByRole('menuitem', { name: 'Delete room' }))
@@ -74,13 +76,16 @@ describe('RoomScreen', () => {
     ).toBeInTheDocument()
   }, 10_000)
 
-  it('says a meeting is in progress, on every tab', async () => {
+  it('says a session is in progress, in the settings too', async () => {
     const live = aRoom({ name: 'Live', online: true, participants: 3 })
     renderRoute(`/rooms/${live.friendlyId}/settings`, {
       api: fakeWebinarApi({ rooms: [live] })
     })
     expect(await screen.findByTestId('room-online')).toHaveTextContent(
-      'In progress3 participants'
+      'In progress'
+    )
+    expect(screen.getByTestId('room-detail')).toHaveTextContent(
+      '3 participants'
     )
     // And the meeting is joined, not started
     expect(screen.getByTestId('room-start')).toHaveTextContent('Join')
@@ -94,21 +99,22 @@ describe('RoomScreen', () => {
     expect(screen.queryByTestId('room-online')).toBeNull()
   })
 
-  it('renames the room from its general tab', async () => {
+  it('renames the room from the menu of its page', async () => {
     const api = fakeWebinarApi({ rooms: [weekly] })
     renderRoute(`/rooms/${weekly.friendlyId}`, { api })
-    fireEvent.click(await screen.findByRole('button', { name: 'Rename' }))
+    fireEvent.click(await screen.findByTestId('room-page-menu'))
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Rename' }))
     const field = within(await screen.findByRole('dialog')).getByLabelText(
       'Room name'
     )
     fireEvent.change(field, { target: { value: 'Monday' } })
     fireEvent.submit(field)
     await waitFor(() => {
-      expect(screen.getByTestId('room-name')).toHaveTextContent('Monday')
+      expect(screen.getByTestId('room-title')).toHaveTextContent('Monday')
     })
   })
 
-  it('groups the settings on their tab, as the Preferences of Twake Mail', async () => {
+  it('groups the settings on their page, which goes back to the room', async () => {
     renderRoute(`/rooms/${weekly.friendlyId}/settings`, {
       api: fakeWebinarApi({ rooms: [weekly] })
     })
@@ -117,13 +123,61 @@ describe('RoomScreen', () => {
       screen
         .getAllByRole('heading', { level: 2 })
         .map(heading => heading.textContent)
-    ).toEqual(['Access', 'During the meeting', 'Recording'])
+    ).toEqual(['Access', 'During the session', 'Recording'])
     expect(
-      screen.getByRole('switch', { name: 'Mute users when they join' })
+      screen.getByRole('switch', { name: 'Mute people when they join' })
     ).toHaveAccessibleDescription(
       'Microphones are off when participants arrive.'
     )
-    expect(screen.getByTestId('room-start')).toBeInTheDocument()
+    expect(screen.getByTestId('room-name')).toHaveTextContent('Weekly')
+    fireEvent.click(screen.getByRole('button', { name: 'Back to Weekly' }))
+    expect(await screen.findByTestId('room-panel-general')).toBeInTheDocument()
+  })
+
+  it('gives, changes and removes an access code', async () => {
+    renderRoute(`/rooms/${weekly.friendlyId}/settings`, {
+      api: fakeWebinarApi({ rooms: [weekly] })
+    })
+    const code = await screen.findByTestId('setting-glViewerAccessCode')
+    fireEvent.click(within(code).getByRole('button', { name: 'Add code' }))
+    expect(
+      await within(code).findByTestId('code-glViewerAccessCode')
+    ).toBeInTheDocument()
+    expect(within(code).getByRole('button', { name: 'New code' })).toBeEnabled()
+    fireEvent.click(
+      within(code).getByRole('button', { name: 'Remove the code' })
+    )
+    expect(
+      await within(code).findByRole('button', { name: 'Add code' })
+    ).toBeInTheDocument()
+  })
+
+  it('lists who has access to the room, and manages them', async () => {
+    const room = aRoom({
+      name: 'Weekly',
+      members: [{ userId: 'bob', email: 'bob@example.com', name: 'Bob Smith' }],
+      invites: ['erin@example.com']
+    })
+    renderRoute(`/rooms/${room.friendlyId}`, {
+      api: fakeWebinarApi({ rooms: [room] })
+    })
+    const people = within(await screen.findByTestId('room-people'))
+    await waitFor(() => {
+      expect(
+        people.getAllByRole('listitem').map(item => item.textContent)
+      ).toEqual([
+        'AMAlice Martin (you)Owner',
+        'BSBob Smithbob@example.com',
+        'EEerin@example.comGets access at their first sign-in'
+      ])
+    })
+    expect(
+      screen.getByText('3 people have access to this room')
+    ).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Manage' }))
+    expect(
+      await screen.findByRole('dialog', { name: 'Share "Weekly"' })
+    ).toBeInTheDocument()
   })
 
   it('moves between tabs by their links', async () => {
@@ -136,7 +190,7 @@ describe('RoomScreen', () => {
     ).toBeInTheDocument()
   })
 
-  it('opens an unknown tab on the general one', async () => {
+  it('opens an unknown view on the overview', async () => {
     renderRoute(`/rooms/${weekly.friendlyId}/nothing`, {
       api: fakeWebinarApi({ rooms: [weekly] })
     })
@@ -148,12 +202,12 @@ describe('RoomScreen', () => {
       api: fakeWebinarApi({ rooms: [weekly] })
     })
     fireEvent.click(
-      await screen.findByRole('button', { name: 'Back to My rooms' })
+      await screen.findByRole('button', { name: 'Back to Rooms' })
     )
     expect(await screen.findAllByTestId('room-row')).toHaveLength(1)
   })
 
-  it('gives a member of a shared room its general tab and its recordings', async () => {
+  it('gives a member of a shared room its overview and its recordings', async () => {
     renderRoute(`/rooms/${shared.friendlyId}`, {
       api: fakeWebinarApi({ rooms: [shared] })
     })
@@ -161,10 +215,11 @@ describe('RoomScreen', () => {
       await screen.findByRole('heading', { name: 'Presentation', level: 2 })
     ).toBeInTheDocument()
     expect(screen.getAllByRole('tab').map(tab => tab.textContent)).toEqual([
-      'General',
+      'Overview',
       'Recordings'
     ])
-    expect(screen.queryByRole('button', { name: 'Rename' })).toBeNull()
+    expect(screen.queryByTestId('room-page-menu')).toBeNull()
+    expect(screen.queryByTestId('room-people')).toBeNull()
   })
 
   it('shows a setting switched at once, the others still in use', async () => {
@@ -178,14 +233,14 @@ describe('RoomScreen', () => {
       }
     })
     const mute = await screen.findByRole('switch', {
-      name: 'Mute users when they join'
+      name: 'Mute people when they join'
     })
     fireEvent.click(mute)
     await waitFor(() => {
       expect(mute).toBeChecked()
     })
     expect(
-      screen.getByRole('switch', { name: 'Allow room to be recorded' })
+      screen.getByRole('switch', { name: 'Allow recording' })
     ).toBeEnabled()
     saved.resolve(null)
     await waitFor(async () => {
@@ -233,7 +288,7 @@ describe('RoomScreen', () => {
       name: 'Preview slides.pdf'
     })
     expect(await within(thumbnail).findByText('3 pages')).toBeInTheDocument()
-    expect(screen.getByText(/^2\.4 MB · /)).toBeInTheDocument()
+    expect(screen.getByText(/^2\.4 MB · Added /)).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Preview' }))
     const viewer = await screen.findByRole('dialog', { name: 'slides.pdf' })

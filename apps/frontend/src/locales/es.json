@@ -5,27 +5,24 @@
     "error": "Algo salió mal. Inténtalo de nuevo.",
     "signIn": "Iniciar sesión",
     "notFound": "Esta página no existe.",
-    "back": "Volver a mis salas"
+    "back": "Volver a las salas"
   },
   "common": {
     "cancel": "Cancelar",
     "close": "Cerrar",
     "delete": "Eliminar",
-    "remove": "Quitar",
     "rename": "Renombrar",
     "moreActions": "Más acciones para %{name}",
     "save": "Guardar"
   },
   "nav": {
     "label": "Navegación de Webinar",
-    "rooms": "Mis salas",
-    "shared": "Compartidas conmigo",
+    "rooms": "Salas",
     "recordings": "Grabaciones",
     "admin": "Administración"
   },
   "rooms": {
-    "title": "Mis salas",
-    "sharedTitle": "Compartidas conmigo",
+    "title": "Salas",
     "new": "Nueva sala",
     "name": "Nombre de la sala",
     "create": "Crear",
@@ -48,7 +45,28 @@
       "lastSession": "Última sesión",
       "owner": "Propietario"
     },
-    "created": "Creada el %{date}"
+    "created": "Creada: %{date}",
+    "copyShort": "Copiar",
+    "lastSession": "Última sesión: %{date}",
+    "filter": "Filtrar las salas",
+    "filters": {
+      "all": "Todas",
+      "mine": "Mías",
+      "shared": "Compartidas conmigo"
+    },
+    "sort": "Ordenar",
+    "sorts": {
+      "lastSession-desc": "Sesión más reciente",
+      "lastSession-asc": "Sesión más antigua",
+      "name-asc": "Nombre, de la A a la Z",
+      "name-desc": "Nombre, de la Z a la A"
+    },
+    "ready": {
+      "title": "Tu sala está lista",
+      "hint": "Comparte este enlace con las personas que quieras en la sala.",
+      "done": "Listo",
+      "join": "Unirse ahora"
+    }
   },
   "room": {
     "detail": "Sala",
@@ -59,41 +77,43 @@
     "processing": "%{smart_count} grabación en proceso |||| %{smart_count} grabaciones en proceso",
     "blocked": "Tu organización no puede iniciar reuniones por el momento.",
     "back": "Volver a %{list}",
-    "tabs": {
-      "general": "General",
-      "settings": "Ajustes",
+    "tabsLabel": "Secciones de %{name}",
+    "views": {
+      "general": "Resumen",
+      "settings": "Ajustes de la sala",
       "recordings": "Grabaciones"
-    },
-    "tabsLabel": "Secciones de %{name}"
+    }
   },
   "settings": {
-    "record": "Permitir grabar la sala",
-    "muteOnStart": "Silenciar a los usuarios al unirse",
-    "guestPolicy": "Requerir la aprobación de un moderador para unirse",
-    "glAnyoneCanStart": "Permitir que cualquier usuario inicie esta reunión",
-    "glAnyoneJoinAsModerator": "Todos los usuarios se unen como moderadores",
-    "glRequireAuthentication": "Requerir iniciar sesión para unirse",
-    "glViewerAccessCode": "Código de acceso para espectadores",
-    "glModeratorAccessCode": "Código de acceso para moderadores",
+    "record": "Permitir grabar",
+    "muteOnStart": "Silenciar a las personas al unirse",
+    "guestPolicy": "Solicitar unirse",
+    "glAnyoneCanStart": "Permitir que cualquiera inicie la sesión",
+    "glAnyoneJoinAsModerator": "Todos se unen como moderadores",
+    "glRequireAuthentication": "Requerir inicio de sesión",
+    "glViewerAccessCode": "Código de acceso de participantes",
+    "glModeratorAccessCode": "Código de acceso de moderadores",
     "forced": "Definido por tu organización",
     "regenerate": "Nuevo código",
     "copyCode": "Copiar el código",
     "codeCopied": "Código copiado",
     "groups": {
       "access": "Acceso",
-      "meeting": "Durante la reunión",
+      "meeting": "Durante la sesión",
       "recording": "Grabación"
     },
     "descriptions": {
-      "glRequireAuthentication": "Los invitados inician sesión con su cuenta de Twake antes de unirse.",
-      "guestPolicy": "Un moderador deja entrar a cada participante desde la sala de espera.",
+      "glRequireAuthentication": "Los invitados inician sesión con una cuenta de Twake antes de unirse.",
+      "guestPolicy": "Un moderador deja entrar a cada persona desde la sala de espera.",
       "glViewerAccessCode": "Los participantes escriben este código para unirse.",
-      "glModeratorAccessCode": "Quien escriba este código se une como moderador.",
+      "glModeratorAccessCode": "Quien tenga este código se une como moderador.",
       "muteOnStart": "Los micrófonos están apagados cuando llegan los participantes.",
-      "glAnyoneCanStart": "La reunión empieza con el primer participante, sin usted.",
-      "glAnyoneJoinAsModerator": "Cada participante puede compartir, grabar y gestionar a los demás.",
-      "record": "Los moderadores pueden grabar la reunión. Los participantes son informados y deben aceptar."
-    }
+      "glAnyoneCanStart": "Empieza con la primera persona, aunque no estés.",
+      "glAnyoneJoinAsModerator": "Todos los participantes pueden compartir, grabar y gestionar a los demás.",
+      "record": "Los moderadores pueden grabar. Se avisa a los participantes, que deben aceptar."
+    },
+    "addCode": "Añadir código",
+    "removeCode": "Quitar el código"
   },
   "share": {
     "open": "Compartir",
@@ -127,8 +147,9 @@
     "next": "Página siguiente",
     "position": "%{page} / %{pages}",
     "slides": "%{smart_count} página |||| %{smart_count} páginas",
-    "details": "%{size} · %{date}",
-    "replace": "Reemplazar"
+    "details": "%{size} · Añadido: %{date}",
+    "replace": "Reemplazar",
+    "ready": "Lista para compartir cuando empiece la sesión."
   },
   "recordings": {
     "title": "Grabaciones",
@@ -227,7 +248,14 @@
     }
   },
   "liveRooms": {
-    "label": "Salas en curso",
-    "inProgress": "%{name} está en curso"
+    "label": "Salas en curso"
+  },
+  "people": {
+    "title": "Personas",
+    "count": "%{smart_count} persona tiene acceso a esta sala |||| %{smart_count} personas tienen acceso a esta sala",
+    "manage": "Gestionar",
+    "owner": "Propietario",
+    "member": "Sala compartida",
+    "you": "%{name} (tú)"
   }
 }

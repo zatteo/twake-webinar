@@ -1,43 +1,47 @@
 import { Gear, InfoOutlined, Videos } from '@linagora/twake-icons'
 
-import type { RoomScope } from '@/domain/room'
+import type { RoomFilter, RoomScope } from '@/domain/room'
 
 /** The tabs of a room's page, in their order */
-export type RoomTab = 'general' | 'settings' | 'recordings'
+export const ROOM_TABS = ['general', 'recordings'] as const
 
-/**
- * The owner sees every tab. A member of a shared room sees its name, its
- * presentation and its recordings.
- */
-export const roomTabs = (scope: RoomScope): RoomTab[] =>
-  scope === 'shared'
-    ? ['general', 'recordings']
-    : ['general', 'settings', 'recordings']
+export type RoomTab = (typeof ROOM_TABS)[number]
+
+/** What has an address in a room: its tabs, and the page of its settings */
+export type RoomView = RoomTab | 'settings'
 
 export const isRoomTab = (value: string | undefined): value is RoomTab =>
-  value === 'general' || value === 'settings' || value === 'recordings'
+  (ROOM_TABS as readonly (string | undefined)[]).includes(value)
 
-/** The icon of each tab, in the tabs and in the menu of a room's row */
-export const ROOM_TAB_ICONS = {
+/**
+ * What the menu of a room opens. The settings are the owner's: a member of a
+ * shared room sees its presentation and its recordings.
+ */
+export const roomViews = (scope: RoomScope): RoomView[] =>
+  scope === 'shared' ? [...ROOM_TABS] : [...ROOM_TABS, 'settings']
+
+/** The icon of each view in the menu of a room */
+export const ROOM_VIEW_ICONS = {
   general: InfoOutlined,
   settings: Gear,
   recordings: Videos
 } as const
 
-/** The list a room belongs to, and where its page goes back to */
-export const ROOMS_HOME: Record<RoomScope, string> = {
-  mine: '/',
-  shared: '/shared'
-}
+/** The list of rooms, where the page of a room goes back to */
+export const ROOMS_HOME = '/'
+
+/** The list of rooms, on one of its filters */
+export const roomsPath = (filter: RoomFilter): string =>
+  filter === 'all' ? ROOMS_HOME : `${ROOMS_HOME}?show=${filter}`
 
 const BASE: Record<RoomScope, string> = { mine: '/rooms', shared: '/shared' }
 
-/** The page of a room, on its general tab unless another is given */
+/** The page of a room, on its overview unless another view is given */
 export const roomPath = (
   scope: RoomScope,
   friendlyId: string,
-  tab: RoomTab = 'general'
+  view: RoomView = 'general'
 ): string =>
-  tab === 'general'
+  view === 'general'
     ? `${BASE[scope]}/${friendlyId}`
-    : `${BASE[scope]}/${friendlyId}/${tab}`
+    : `${BASE[scope]}/${friendlyId}/${view}`

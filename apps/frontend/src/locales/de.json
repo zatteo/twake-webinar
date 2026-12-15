@@ -5,27 +5,24 @@
     "error": "Etwas ist schiefgelaufen. Versuchen Sie es erneut.",
     "signIn": "Anmelden",
     "notFound": "Diese Seite existiert nicht.",
-    "back": "Zurück zu meinen Räumen"
+    "back": "Zurück zu den Räumen"
   },
   "common": {
     "cancel": "Abbrechen",
     "close": "Schließen",
     "delete": "Löschen",
-    "remove": "Entfernen",
     "rename": "Umbenennen",
     "moreActions": "Weitere Aktionen für %{name}",
     "save": "Speichern"
   },
   "nav": {
     "label": "Webinar-Navigation",
-    "rooms": "Meine Räume",
-    "shared": "Mit mir geteilt",
+    "rooms": "Räume",
     "recordings": "Aufzeichnungen",
     "admin": "Verwaltung"
   },
   "rooms": {
-    "title": "Meine Räume",
-    "sharedTitle": "Mit mir geteilt",
+    "title": "Räume",
     "new": "Neuer Raum",
     "name": "Raumname",
     "create": "Erstellen",
@@ -48,7 +45,28 @@
       "lastSession": "Letzte Sitzung",
       "owner": "Eigentümer"
     },
-    "created": "Erstellt am %{date}"
+    "created": "Erstellt: %{date}",
+    "copyShort": "Kopieren",
+    "lastSession": "Letzte Sitzung: %{date}",
+    "filter": "Räume filtern",
+    "filters": {
+      "all": "Alle",
+      "mine": "Meine",
+      "shared": "Mit mir geteilt"
+    },
+    "sort": "Sortieren",
+    "sorts": {
+      "lastSession-desc": "Neueste Sitzung zuerst",
+      "lastSession-asc": "Älteste Sitzung zuerst",
+      "name-asc": "Name, A bis Z",
+      "name-desc": "Name, Z bis A"
+    },
+    "ready": {
+      "title": "Ihr Raum ist bereit",
+      "hint": "Teilen Sie diesen Link mit den Personen, die in den Raum kommen sollen.",
+      "done": "Fertig",
+      "join": "Jetzt beitreten"
+    }
   },
   "room": {
     "detail": "Raum",
@@ -59,21 +77,21 @@
     "processing": "%{smart_count} Aufzeichnung wird verarbeitet |||| %{smart_count} Aufzeichnungen werden verarbeitet",
     "blocked": "Ihre Organisation kann derzeit keine Meetings starten.",
     "back": "Zurück zu %{list}",
-    "tabs": {
-      "general": "Allgemein",
-      "settings": "Einstellungen",
+    "tabsLabel": "Bereiche von %{name}",
+    "views": {
+      "general": "Übersicht",
+      "settings": "Raumeinstellungen",
       "recordings": "Aufzeichnungen"
-    },
-    "tabsLabel": "Bereiche von %{name}"
+    }
   },
   "settings": {
-    "record": "Aufzeichnung des Raums erlauben",
-    "muteOnStart": "Teilnehmer beim Beitritt stummschalten",
-    "guestPolicy": "Vor dem Beitritt Freigabe durch einen Moderator verlangen",
-    "glAnyoneCanStart": "Jedem Benutzer erlauben, dieses Meeting zu starten",
-    "glAnyoneJoinAsModerator": "Alle Benutzer treten als Moderatoren bei",
-    "glRequireAuthentication": "Anmeldung vor dem Beitritt verlangen",
-    "glViewerAccessCode": "Zugangscode für Zuschauer",
+    "record": "Aufzeichnung erlauben",
+    "muteOnStart": "Personen beim Beitritt stummschalten",
+    "guestPolicy": "Beitritt anfragen",
+    "glAnyoneCanStart": "Jeder darf die Sitzung starten",
+    "glAnyoneJoinAsModerator": "Alle treten als Moderator bei",
+    "glRequireAuthentication": "Anmeldung verlangen",
+    "glViewerAccessCode": "Zugangscode für Teilnehmer",
     "glModeratorAccessCode": "Zugangscode für Moderatoren",
     "forced": "Von Ihrer Organisation festgelegt",
     "regenerate": "Neuer Code",
@@ -81,19 +99,21 @@
     "codeCopied": "Code kopiert",
     "groups": {
       "access": "Zugang",
-      "meeting": "Während der Besprechung",
+      "meeting": "Während der Sitzung",
       "recording": "Aufzeichnung"
     },
     "descriptions": {
-      "glRequireAuthentication": "Gäste melden sich mit ihrem Twake-Konto an, bevor sie beitreten.",
-      "guestPolicy": "Ein Moderator lässt jeden Teilnehmer aus dem Warteraum herein.",
+      "glRequireAuthentication": "Gäste melden sich vor dem Beitritt mit einem Twake-Konto an.",
+      "guestPolicy": "Ein Moderator lässt jede Person aus dem Warteraum herein.",
       "glViewerAccessCode": "Teilnehmer geben diesen Code ein, um beizutreten.",
-      "glModeratorAccessCode": "Wer diesen Code eingibt, tritt als Moderator bei.",
+      "glModeratorAccessCode": "Wer diesen Code hat, tritt als Moderator bei.",
       "muteOnStart": "Die Mikrofone sind beim Eintreten der Teilnehmer aus.",
-      "glAnyoneCanStart": "Die Besprechung beginnt mit dem ersten Teilnehmer, auch ohne Sie.",
-      "glAnyoneJoinAsModerator": "Alle Teilnehmer können teilen, aufzeichnen und die anderen verwalten.",
-      "record": "Moderatoren können die Besprechung aufzeichnen. Die Teilnehmer werden informiert und müssen zustimmen."
-    }
+      "glAnyoneCanStart": "Sie beginnt mit der ersten Person, auch wenn Sie nicht da sind.",
+      "glAnyoneJoinAsModerator": "Alle Teilnehmer können teilen, aufzeichnen und andere verwalten.",
+      "record": "Moderatoren können aufzeichnen. Die Teilnehmer werden informiert und müssen zustimmen."
+    },
+    "addCode": "Code hinzufügen",
+    "removeCode": "Code entfernen"
   },
   "share": {
     "open": "Teilen",
@@ -127,8 +147,9 @@
     "next": "Nächste Seite",
     "position": "%{page} / %{pages}",
     "slides": "%{smart_count} Seite |||| %{smart_count} Seiten",
-    "details": "%{size} · %{date}",
-    "replace": "Ersetzen"
+    "details": "%{size} · Hinzugefügt: %{date}",
+    "replace": "Ersetzen",
+    "ready": "Bereit zum Teilen, wenn die Sitzung beginnt."
   },
   "recordings": {
     "title": "Aufzeichnungen",
@@ -227,7 +248,14 @@
     }
   },
   "liveRooms": {
-    "label": "Laufende Räume",
-    "inProgress": "%{name} läuft gerade"
+    "label": "Laufende Räume"
+  },
+  "people": {
+    "title": "Personen",
+    "count": "%{smart_count} Person hat Zugriff auf diesen Raum |||| %{smart_count} Personen haben Zugriff auf diesen Raum",
+    "manage": "Verwalten",
+    "owner": "Eigentümer",
+    "member": "Mit dieser Person geteilt",
+    "you": "%{name} (Sie)"
   }
 }
