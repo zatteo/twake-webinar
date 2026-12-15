@@ -37,3 +37,12 @@ export const SearchBar = styled(MagnifierSearchBar)(({ theme }) => ({
     backgroundColor: theme.vars.palette.action.hover
   }
 }))
+
+/** The search beside the title of a list */
+export const HeaderSearchBar = styled(SearchBar)(({ theme }) => ({
+  '&&': {
+    width: 344,
+    boxShadow: 'none',
+    [theme.breakpoints.down('md')]: { width: '100%' }
+  }
+}))
