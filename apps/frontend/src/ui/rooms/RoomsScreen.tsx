@@ -14,11 +14,16 @@ import {
   Empty,
   IconButton,
   ListSkeleton,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableRow,
   Tooltip,
   Typography,
   useTheme
 } from '@linagora/twake-mui'
-import { useState, type ReactElement } from 'react'
+import { useState, type MouseEvent, type ReactElement } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 
 import {
@@ -32,13 +37,6 @@ import {
   type RoomSortKey
 } from '@/domain/room'
 import { ListPane } from '@/ds/AppFrame/AppFrame'
-import {
-  DataTable,
-  DataTableCell,
-  DataTableRow,
-  MenuCell,
-  type DataTableColumn
-} from '@/ds/DataTable/DataTable'
 import { SessionIcon } from '@/ds/SessionIcon/SessionIcon'
 import { SortMenu } from '@/ds/SortMenu/SortMenu'
 import { useLang, useT } from '@/ui/i18n/useI18n'
@@ -52,7 +50,24 @@ import { ListHeader } from '@/ui/shell/ListHeader'
 import { useNewRoom } from '@/ui/shell/Shell'
 import { useDocumentTitle } from '@/ui/useDocumentTitle'
 
-/** A room of the list: its name, what it is at, and its actions. */
+/** A double click opens a room: it selects no text */
+const keepSelection = (event: MouseEvent) => {
+  if (event.detail > 1) event.preventDefault()
+}
+
+/** On a button or a link of the row, or in its menu, rendered outside it */
+const isOnControl = (event: MouseEvent<HTMLElement>): boolean => {
+  const target = event.target as Element
+  return (
+    !event.currentTarget.contains(target) ||
+    target.closest('button, a, input, [role="menuitem"]') !== null
+  )
+}
+
+/**
+ * A room of the list: its name, what it is at, and its actions. A double
+ * click opens it, as a folder of Twake Drive, and so does its menu.
+ */
 function RoomRow({ room }: { room: Room }): ReactElement {
   const t = useT()
   const { palette } = useTheme().vars
@@ -62,12 +77,15 @@ function RoomRow({ room }: { room: Room }): ReactElement {
   const scope = scopeOf(room)
   const startLabel = room.online ? t('rooms.join') : t('rooms.start')
   return (
-    <DataTableRow
+    <TableRow
       hover
       data-testid="room-row"
-      onOpen={() => void navigate(roomPath(scope, room.friendlyId))}
+      onMouseDown={keepSelection}
+      onDoubleClick={event => {
+        if (!isOnControl(event)) void navigate(roomPath(scope, room.friendlyId))
+      }}
     >
-      <DataTableCell>
+      <TableCell className="u-w-100 u-maw-1">
         <div className="u-flex u-flex-items-center u-pv-half">
           <Avatar
             aria-hidden="true"
@@ -96,8 +114,8 @@ function RoomRow({ room }: { room: Room }): ReactElement {
             )}
           </div>
         </div>
-      </DataTableCell>
-      <DataTableCell padding="none" align="right">
+      </TableCell>
+      <TableCell padding="none" align="right">
         {room.online && (
           <Chip
             square
@@ -107,40 +125,41 @@ function RoomRow({ room }: { room: Room }): ReactElement {
             className="u-mr-half"
           />
         )}
-      </DataTableCell>
-      <MenuCell
-        actions={
-          <Tooltip title={t('rooms.copy')}>
-            <IconButton
-              size="medium"
-              aria-label={`${t('rooms.copy')} ${room.name}`}
+      </TableCell>
+      <TableCell padding="none" align="right">
+        <div className="u-flex u-flex-items-center u-flex-justify-end">
+          <div className="u-mr-half u-dn-s">
+            <Tooltip title={t('rooms.copy')}>
+              <IconButton
+                size="medium"
+                aria-label={`${t('rooms.copy')} ${room.name}`}
+                onClick={() => {
+                  copyLink(room.friendlyId)
+                }}
+              >
+                <Icon icon={Link} />
+              </IconButton>
+            </Tooltip>
+          </div>
+          <RoomMenu room={room} inRow />
+          <div className="u-ml-1 u-dn-s">
+            <Button
+              variant="ghost"
+              color="inherit"
+              data-testid="start-meeting"
+              disabled={pending}
+              startIcon={<SessionIcon />}
+              aria-label={`${startLabel} ${room.name}`}
               onClick={() => {
-                copyLink(room.friendlyId)
+                start(room.friendlyId)
               }}
             >
-              <Icon icon={Link} />
-            </IconButton>
-          </Tooltip>
-        }
-        mainAction={
-          <Button
-            variant="ghost"
-            color="inherit"
-            data-testid="start-meeting"
-            disabled={pending}
-            startIcon={<SessionIcon />}
-            aria-label={`${startLabel} ${room.name}`}
-            onClick={() => {
-              start(room.friendlyId)
-            }}
-          >
-            {startLabel}
-          </Button>
-        }
-      >
-        <RoomMenu room={room} inRow />
-      </MenuCell>
-    </DataTableRow>
+              {startLabel}
+            </Button>
+          </div>
+        </div>
+      </TableCell>
+    </TableRow>
   )
 }
 
@@ -176,11 +195,6 @@ export function RoomsScreen(): ReactElement {
   const rooms = useRooms()
   const listed = (rooms.data ?? []).filter(room => passesFilter(room, filter))
   const shown = sortedRooms(matchingRooms(listed, search), SORT_OF[sort], lang)
-  const columns: DataTableColumn<'name' | 'state' | 'menu'>[] = [
-    { id: 'name', label: t('rooms.columns.name') },
-    { id: 'state', width: '7rem', narrowWidth: '6rem' },
-    { id: 'menu', width: '14rem', narrowWidth: '3.5rem' }
-  ]
   useDocumentTitle(t('rooms.title'))
   return (
     <ListPane>
@@ -247,11 +261,20 @@ export function RoomsScreen(): ReactElement {
         <Empty iconLook="tile" icon={Magnifier} title={t('rooms.noMatch')} />
       )}
       {shown.length > 0 && (
-        <DataTable columns={columns} hideHeader>
-          {shown.map(room => (
-            <RoomRow key={room.id} room={room} />
-          ))}
-        </DataTable>
+        <Table>
+          <TableHead className="u-visuallyhidden">
+            <TableRow>
+              <TableCell>{t('rooms.columns.name')}</TableCell>
+              <TableCell />
+              <TableCell />
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {shown.map(room => (
+              <RoomRow key={room.id} room={room} />
+            ))}
+          </TableBody>
+        </Table>
       )}
     </ListPane>
   )

@@ -69,13 +69,13 @@ export function PlaybackButtons({
 }): ReactElement {
   const playback = usePlayback()
   return (
-    <div className="u-flex u-flex-wrap u-flex-justify-end u-flex-items-center">
+    <div className="u-flex u-flex-wrap-s u-flex-justify-end u-flex-items-center">
       {recording.formats.map((format, index) => (
         <Button
           key={format.type}
           variant="outlined"
           size="small"
-          className={index > 0 ? 'u-ml-half' : undefined}
+          className={index > 0 ? 'u-ellipsis u-ml-half' : 'u-ellipsis'}
           component="a"
           href={format.url}
           target="_blank"

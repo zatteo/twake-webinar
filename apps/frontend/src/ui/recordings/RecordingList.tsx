@@ -8,7 +8,18 @@ import {
   Trash,
   Videos
 } from '@linagora/twake-icons'
-import { Chip, Typography, useAlert } from '@linagora/twake-mui'
+import {
+  Chip,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableRow,
+  TableSortLabel,
+  Typography,
+  useAlert,
+  useBreakpoints
+} from '@linagora/twake-mui'
 import { useState, type ReactElement } from 'react'
 
 import {
@@ -19,15 +30,7 @@ import {
   type RecordingSortKey,
   type Visibility
 } from '@/domain/recording'
-import {
-  DataTable,
-  DataTableCell,
-  DataTableRow,
-  HoverCell,
-  MenuCell,
-  type DataTableColumn,
-  type DataTableSort
-} from '@/ds/DataTable/DataTable'
+import { HoverActions, HoverRow } from '@/ds/HoverActions/HoverActions'
 import { RowMenu, type RowMenuItem } from '@/ds/RowMenu/RowMenu'
 import { formatDate, useLang, useT } from '@/ui/i18n/useI18n'
 import { useChangeRecording, useDeleteRecording } from '@/ui/queries/recordings'
@@ -46,10 +49,17 @@ import { RenameDialog } from '@/ui/rooms/RenameDialog'
 import { ShortDate } from '@/ui/shell/ShortDate'
 import { useConfirmDelete } from '@/ui/shell/useConfirmDelete'
 
-type Column = RecordingSortKey | 'playbacks' | 'visibility' | 'menu'
+interface Sort {
+  by: RecordingSortKey
+  direction: 'asc' | 'desc'
+}
 
-const isSortKey = (column: Column): column is RecordingSortKey =>
-  column === 'name' || column === 'date' || column === 'length'
+// The name takes the width the other columns leave, and is cut if longer
+const NAME = 'u-w-100 u-maw-1'
+const DATE = 'u-pr-2 u-pr-half-s'
+const LENGTH = 'u-pr-2'
+const PLAYBACKS = 'u-pr-1'
+const VISIBILITY = 'u-pr-1'
 
 const open = (url: string) => {
   window.open(url, '_blank', 'noreferrer')
@@ -75,6 +85,8 @@ function RecordingRow({
   const t = useT()
   const lang = useLang()
   const { showAlert } = useAlert()
+  // A phone has no room for these columns: the menu has what they offer
+  const { isMobile } = useBreakpoints()
   const playback = usePlayback()
   const [opened, setOpened] = useState<'rename' | 'visibility' | null>(null)
   const close = () => {
@@ -172,8 +184,8 @@ function RecordingRow({
       : []
   ]
   return (
-    <DataTableRow hover data-testid="recording-row">
-      <DataTableCell>
+    <HoverRow hover data-testid="recording-row">
+      <TableCell className={NAME}>
         <div className="u-flex u-flex-items-center">
           <Icon className="u-mr-1 u-flex-shrink-0" icon={Videos} />
           <div className="u-ellipsis">
@@ -185,24 +197,28 @@ function RecordingRow({
             </Typography>
           </div>
         </div>
-      </DataTableCell>
-      {playbacks === 'hover' && (
-        <HoverCell>{hoverPlaybacks(recording, playback)}</HoverCell>
+      </TableCell>
+      {playbacks === 'hover' && !isMobile && (
+        <TableCell padding="none" className={PLAYBACKS}>
+          <HoverActions>{hoverPlaybacks(recording, playback)}</HoverActions>
+        </TableCell>
       )}
       {!compact && (
         <>
-          <DataTableCell>
+          <TableCell className={DATE}>
             <ShortDate value={recording.recordedAt} />
-          </DataTableCell>
-          <DataTableCell>
-            <Typography variant="body2" color="textSecondary" noWrap>
-              {length}
-            </Typography>
-          </DataTableCell>
+          </TableCell>
+          {!isMobile && (
+            <TableCell className={LENGTH}>
+              <Typography variant="body2" color="textSecondary" noWrap>
+                {length}
+              </Typography>
+            </TableCell>
+          )}
         </>
       )}
-      {editable && (
-        <DataTableCell>
+      {editable && !isMobile && (
+        <TableCell className={VISIBILITY}>
           <Chip
             variant="outlined"
             label={visibility}
@@ -214,9 +230,9 @@ function RecordingRow({
             }}
             data-testid="recording-visibility"
           />
-        </DataTableCell>
+        </TableCell>
       )}
-      <MenuCell>
+      <TableCell padding="none" align="right">
         {playbacks === 'buttons' && <PlaybackButtons recording={recording} />}
         {sections.some(section => section.length > 0) && (
           <RowMenu
@@ -247,8 +263,8 @@ function RecordingRow({
           }}
           onClose={close}
         />
-      </MenuCell>
-    </DataTableRow>
+      </TableCell>
+    </HoverRow>
   )
 }
 
@@ -275,76 +291,81 @@ export function RecordingList({
   const t = useT()
   const lang = useLang()
   const drive = useSaveToDrive(saveToDrive)
+  const { isMobile } = useBreakpoints()
   // The latest first
-  const [sort, setSort] = useState<DataTableSort<RecordingSortKey>>({
+  const [sort, setSort] = useState<Sort>({
     by: 'date',
     direction: 'desc'
   })
-  const columns: DataTableColumn<Column>[] = [
-    {
-      id: 'name',
-      label: t('recordings.columns.name'),
-      sortable: !compact
-    },
-    // Room for three: the presentation, the video and another format
-    ...(playbacks === 'hover'
-      ? [{ id: 'playbacks' as const, width: '7rem', wideOnly: true }]
-      : []),
-    ...(compact
-      ? []
-      : [
-          {
-            id: 'date' as const,
-            label: t('recordings.columns.date'),
-            sortable: true,
-            width: '7rem'
-          },
-          {
-            id: 'length' as const,
-            label: t('recordings.columns.length'),
-            sortable: true,
-            width: '6.5rem',
-            wideOnly: true
-          }
-        ]),
-    ...(editable
-      ? [
-          {
-            id: 'visibility' as const,
-            wideOnly: true,
-            label: t('recordings.visibility'),
-            fit: true
-          }
-        ]
-      : []),
-    // The menu, or the playback buttons
-    playbacks === 'hover'
-      ? { id: 'menu', width: '3.5rem' }
-      : { id: 'menu', width: '22rem', narrowWidth: '11rem' }
-  ]
+  const sortable = (by: RecordingSortKey, className: string) => {
+    const active = sort.by === by
+    return (
+      <TableCell
+        className={className}
+        sortDirection={active ? sort.direction : false}
+      >
+        <TableSortLabel
+          active={active}
+          direction={active ? sort.direction : 'asc'}
+          onClick={() => {
+            setSort({
+              by,
+              direction: active && sort.direction === 'asc' ? 'desc' : 'asc'
+            })
+          }}
+        >
+          {t(`recordings.columns.${by}`)}
+        </TableSortLabel>
+      </TableCell>
+    )
+  }
   return (
     <div data-testid="recordings-list">
-      <DataTable
-        columns={columns}
-        hideHeader={compact}
-        sort={sort}
-        onSortChange={({ by, direction }) => {
-          if (isSortKey(by)) setSort({ by, direction })
-        }}
-      >
-        {sortedRecordings(recordings, sort, lang).map(recording => (
-          <RecordingRow
-            key={recording.recordId}
-            recording={recording}
-            editable={editable}
-            allowed={allowed}
-            showRoom={showRoom}
-            compact={compact}
-            drive={drive}
-            playbacks={playbacks}
-          />
-        ))}
-      </DataTable>
+      <Table>
+        {compact ? (
+          <TableHead className="u-visuallyhidden">
+            <TableRow>
+              <TableCell>{t('recordings.columns.name')}</TableCell>
+              {playbacks === 'hover' && !isMobile && <TableCell />}
+              {editable && !isMobile && (
+                <TableCell>{t('recordings.visibility')}</TableCell>
+              )}
+              <TableCell />
+            </TableRow>
+          </TableHead>
+        ) : (
+          <TableHead>
+            <TableRow>
+              {sortable('name', NAME)}
+              {playbacks === 'hover' && !isMobile && (
+                <TableCell className={PLAYBACKS} />
+              )}
+              {sortable('date', DATE)}
+              {!isMobile && sortable('length', LENGTH)}
+              {editable && !isMobile && (
+                <TableCell className={VISIBILITY}>
+                  {t('recordings.visibility')}
+                </TableCell>
+              )}
+              <TableCell />
+            </TableRow>
+          </TableHead>
+        )}
+        <TableBody>
+          {sortedRecordings(recordings, sort, lang).map(recording => (
+            <RecordingRow
+              key={recording.recordId}
+              recording={recording}
+              editable={editable}
+              allowed={allowed}
+              showRoom={showRoom}
+              compact={compact}
+              drive={drive}
+              playbacks={playbacks}
+            />
+          ))}
+        </TableBody>
+      </Table>
       {/* The frames of the UPLOAD intents of Drive: no interface */}
       {drive.frames}
     </div>
