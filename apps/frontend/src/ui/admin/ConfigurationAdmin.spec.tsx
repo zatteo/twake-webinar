@@ -28,19 +28,19 @@ describe('ConfigurationAdmin', () => {
     expect(within(list).getAllByRole('listitem').map(textOf)).toEqual([
       'Allow recordingDisabled',
       'Mute people when they joinOptional, on by default',
-      'Require moderator approval before joiningOptional',
-      'Allow any user to start this meetingOptional',
-      'All users join as moderatorsOptional',
+      'Ask to joinOptional',
+      'Let anyone start the sessionOptional',
+      'Everyone joins as moderatorOptional',
       'Require sign-inAlways enabled',
-      'Access code for viewersOptional',
-      'Access code for moderatorsOptional'
+      'Participant access codeOptional',
+      'Moderator access codeOptional'
     ])
   })
 
   it('sets one room setting, at once, leaving the others', async () => {
     const { api, list } = await openConfiguration()
     const setting = within(list).getByRole('combobox', {
-      name: /Allow any user to start this meeting/
+      name: /Let anyone start the session/
     })
     fireEvent.mouseDown(setting)
     const options = await screen.findAllByRole('option')
