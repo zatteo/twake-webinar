@@ -172,7 +172,14 @@
       "length": "Durée"
     },
     "changeVisibility": "Modifier la visibilité",
-    "adminEmptyText": "Les enregistrements de toutes les salles de votre organisation apparaissent ici une fois traités par BBB."
+    "adminEmptyText": "Les enregistrements de toutes les salles de votre organisation apparaissent ici une fois traités par BBB.",
+    "who": {
+      "Published": "Toute personne qui a le lien peut le voir.",
+      "Unpublished": "Personne ne peut le voir.",
+      "Protected": "Le lien seul ne suffit pas pour le voir.",
+      "Public": "Toute personne qui a le lien peut le voir, et la page publique de la salle l’affiche.",
+      "Public/Protected": "La page publique de la salle l’affiche, mais le lien seul ne suffit pas pour le voir."
+    }
   },
   "join": {
     "pageTitle": "Rejoindre %{name}",

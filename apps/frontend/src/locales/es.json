@@ -172,7 +172,14 @@
       "length": "Duración"
     },
     "changeVisibility": "Cambiar la visibilidad",
-    "adminEmptyText": "Las grabaciones de todas las salas de su organización aparecen aquí una vez que BBB las ha procesado."
+    "adminEmptyText": "Las grabaciones de todas las salas de su organización aparecen aquí una vez que BBB las ha procesado.",
+    "who": {
+      "Published": "Cualquiera con el enlace puede verla.",
+      "Unpublished": "Nadie puede verla.",
+      "Protected": "El enlace por sí solo no basta para verla.",
+      "Public": "Cualquiera con el enlace puede verla, y la página pública de la sala la muestra.",
+      "Public/Protected": "La página pública de la sala la muestra, pero el enlace por sí solo no basta para verla."
+    }
   },
   "join": {
     "pageTitle": "Unirse a %{name}",

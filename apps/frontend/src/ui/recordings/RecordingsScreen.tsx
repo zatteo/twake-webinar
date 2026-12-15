@@ -4,22 +4,21 @@ import {
   Chip,
   CircularProgress,
   Empty,
-  ListSkeleton,
-  Typography
+  ListSkeleton
 } from '@linagora/twake-mui'
 import { useState, type ReactElement } from 'react'
 import { useSearchParams } from 'react-router'
 
 import { ApiError } from '@/application/api'
 import type { Recording } from '@/domain/recording'
-import { ListPane } from '@/ds/AppFrame/AppFrame'
+import { ListPane, PageColumn } from '@/ds/AppFrame/AppFrame'
 import { FilterSelect } from '@/ds/FilterSelect/FilterSelect'
 import { useT } from '@/ui/i18n/useI18n'
 import { useMe } from '@/ui/queries/account'
 import { useMyRecordings, useRoomRecordings } from '@/ui/queries/recordings'
 import { useRoom, useRooms } from '@/ui/queries/rooms'
 import { RecordingList } from '@/ui/recordings/RecordingList'
-import { ListSearch } from '@/ui/shell/ListSearch'
+import { ListHeader } from '@/ui/shell/ListHeader'
 import { useDocumentTitle } from '@/ui/useDocumentTitle'
 
 /** A list of recordings, its loading and empty states */
@@ -28,12 +27,14 @@ function Recordings({
   pending,
   failed,
   showRoom,
+  compact = false,
   emptyText
 }: {
   recordings: Recording[] | undefined
   pending: boolean
   failed: boolean
   showRoom: boolean
+  compact?: boolean
   /** Without it, an empty list shows nothing */
   emptyText: string | null
 }): ReactElement {
@@ -60,6 +61,7 @@ function Recordings({
           recordings={recordings}
           editable
           showRoom={showRoom}
+          compact={compact}
           saveToDrive
           allowed={me.data?.limits.allowedVisibilities ?? []}
         />
@@ -90,11 +92,14 @@ function AllRecordings({ q }: { q: string }): ReactElement {
 export function RoomRecordings({
   friendlyId,
   q,
-  processing
+  processing,
+  compact = false
 }: {
   friendlyId: string
   q: string
   processing: number
+  /** In the page of the room */
+  compact?: boolean
 }): ReactElement {
   const t = useT()
   const recordings = useRoomRecordings(friendlyId, processing > 0)
@@ -106,7 +111,8 @@ export function RoomRecordings({
       )}
       pending={recordings.isPending}
       failed={recordings.isError}
-      showRoom={false}
+      showRoom={!compact}
+      compact={compact}
       emptyText={
         q
           ? t('recordings.noMatch')
@@ -132,61 +138,59 @@ export function RecordingsScreen(): ReactElement {
   useDocumentTitle(t('recordings.title'))
   return (
     <ListPane>
-      <ListSearch label={t('recordings.search')} value={q} onChange={setQ} />
-      <div className="u-flex u-flex-items-center u-flex-wrap u-mb-1">
-        <Typography
-          variant="h3"
-          component="h1"
-          className="u-flex-grow-1 u-mr-1"
-        >
-          {t('recordings.title')}
-        </Typography>
-      </div>
-      <div className="u-flex u-flex-items-center u-flex-wrap u-mb-1">
-        <FilterSelect
-          label={t('recordings.room')}
-          icon={Peoples}
-          options={(rooms.data ?? []).map(each => ({
-            value: each.friendlyId,
-            label: each.name
-          }))}
-          value={friendlyId}
-          valueLabel={roomName}
-          onChange={value => {
-            setParams(value === null ? {} : { room: value })
-          }}
-          clearLabel={t('recordings.roomFilter', {
-            name: roomName ?? friendlyId ?? ''
-          })}
-          searchLabel={t('rooms.search')}
-          noOptionsText={t('rooms.noMatch')}
-          data-testid="room-filter"
+      <PageColumn>
+        <ListHeader
+          title={t('recordings.title')}
+          searchLabel={t('recordings.search')}
+          search={q}
+          onSearch={setQ}
         />
-        {processing > 0 && (
-          <Chip
-            className="u-ml-1"
-            variant="outlined"
-            icon={<CircularProgress size={14} />}
-            label={t('room.processing', { smart_count: processing })}
+        <div className="u-flex u-flex-items-center u-flex-wrap u-mb-1">
+          <FilterSelect
+            label={t('recordings.room')}
+            icon={Peoples}
+            options={(rooms.data ?? []).map(each => ({
+              value: each.friendlyId,
+              label: each.name
+            }))}
+            value={friendlyId}
+            valueLabel={roomName}
+            onChange={value => {
+              setParams(value === null ? {} : { room: value })
+            }}
+            clearLabel={t('recordings.roomFilter', {
+              name: roomName ?? friendlyId ?? ''
+            })}
+            searchLabel={t('rooms.search')}
+            noOptionsText={t('rooms.noMatch')}
+            data-testid="room-filter"
           />
+          {processing > 0 && (
+            <Chip
+              className="u-ml-1"
+              variant="outlined"
+              icon={<CircularProgress size={14} />}
+              label={t('room.processing', { smart_count: processing })}
+            />
+          )}
+        </div>
+        {friendlyId && room.isError ? (
+          <Alert severity="error" role="alert">
+            {room.error instanceof ApiError && room.error.status === 404
+              ? t('app.notFound')
+              : t('app.error')}
+          </Alert>
+        ) : friendlyId ? (
+          <RoomRecordings
+            key={friendlyId}
+            friendlyId={friendlyId}
+            q={q}
+            processing={processing}
+          />
+        ) : (
+          <AllRecordings q={q} />
         )}
-      </div>
-      {friendlyId && room.isError ? (
-        <Alert severity="error" role="alert">
-          {room.error instanceof ApiError && room.error.status === 404
-            ? t('app.notFound')
-            : t('app.error')}
-        </Alert>
-      ) : friendlyId ? (
-        <RoomRecordings
-          key={friendlyId}
-          friendlyId={friendlyId}
-          q={q}
-          processing={processing}
-        />
-      ) : (
-        <AllRecordings q={q} />
-      )}
+      </PageColumn>
     </ListPane>
   )
 }

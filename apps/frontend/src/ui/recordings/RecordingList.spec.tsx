@@ -154,6 +154,47 @@ describe('RecordingList', () => {
     })
   })
 
+  it('sorts the recordings by its headers, the latest first', async () => {
+    const recordings = [
+      aRecording({ name: 'Alpha', recordedAt: '2026-12-01T10:00:00Z' }),
+      aRecording({ name: 'Beta', recordedAt: '2026-12-08T10:00:00Z' })
+    ]
+    renderWithProviders(
+      <RecordingList recordings={recordings} editable={false} allowed={[]} />
+    )
+    const first = () => screen.getAllByTestId('recording-row')[0]?.textContent
+    await screen.findAllByTestId('recording-row')
+    expect(first()).toContain('Beta')
+    fireEvent.click(screen.getByRole('button', { name: 'Name' }))
+    expect(first()).toContain('Alpha')
+  })
+
+  it('copies the link of a recording anyone may watch, of no other', async () => {
+    const writeText = vi.fn(() => Promise.resolve())
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText },
+      configurable: true
+    })
+    const open = aRecording({ name: 'Weekly', visibility: 'Published' })
+    const closed = aRecording({ name: 'Retro', visibility: 'Unpublished' })
+    renderWithProviders(
+      <RecordingList recordings={[open, closed]} editable allowed={[]} />
+    )
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'More actions for Weekly' })
+    )
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Copy link' }))
+    expect(writeText).toHaveBeenCalledWith(open.formats[1]?.url)
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: 'More actions for Retro',
+        hidden: true
+      })
+    )
+    await screen.findByRole('menuitem', { name: 'Change visibility' })
+    expect(screen.queryByRole('menuitem', { name: 'Copy link' })).toBeNull()
+  })
+
   it('changes who may watch a recording from its menu', async () => {
     const recording = aRecording({ name: 'Weekly', visibility: 'Published' })
     const api = fakeWebinarApi({ recordings: [recording] })

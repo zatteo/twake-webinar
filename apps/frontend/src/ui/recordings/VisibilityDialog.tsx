@@ -3,11 +3,13 @@ import {
   Button,
   Dialog,
   DialogActions,
+  DialogCloseButton,
   DialogContent,
   DialogTitle,
   FormControlLabel,
   Radio,
-  RadioGroup
+  RadioGroup,
+  Typography
 } from '@linagora/twake-mui'
 import { useId, useState, type ReactElement, type SubmitEvent } from 'react'
 
@@ -62,6 +64,7 @@ export function VisibilityDialog({
       size="small"
       aria-labelledby={titleId}
     >
+      <DialogCloseButton onClick={onClose} aria-label={t('common.close')} />
       <form onSubmit={submit}>
         <DialogTitle id={titleId}>{t('recordings.visibility')}</DialogTitle>
         <DialogContent>
@@ -73,13 +76,29 @@ export function VisibilityDialog({
             }}
           >
             {visibilityChoices(allowed, current).map(choice => (
-              <FormControlLabel
-                key={choice}
-                value={choice}
-                control={<Radio />}
-                disabled={!allowed.includes(choice)}
-                label={t(`recordings.${choice}`)}
-              />
+              <div key={choice} className="u-mb-half">
+                <FormControlLabel
+                  value={choice}
+                  control={
+                    <Radio
+                      slotProps={{
+                        input: { 'aria-describedby': `${titleId}-${choice}` }
+                      }}
+                    />
+                  }
+                  disabled={!allowed.includes(choice)}
+                  label={t(`recordings.${choice}`)}
+                />
+                <Typography
+                  id={`${titleId}-${choice}`}
+                  variant="caption"
+                  component="p"
+                  color="textSecondary"
+                  className="u-mv-0 u-ml-2"
+                >
+                  {t(`recordings.who.${choice}`)}
+                </Typography>
+              </div>
             ))}
           </RadioGroup>
           {failed && (
