@@ -21,10 +21,10 @@ test('a room imported from Greenlight goes to its owner at sign-in, link unchang
   const { page } = await signedIn(browser, 'user3')
   const row = roomRow(page, 'Greenlight weekly')
   await expect(row).toBeVisible()
-  await moreAction(row, 'Settings')
+  await moreAction(row, 'Room settings')
   await expect(page).toHaveURL(new RegExp(`/rooms/${FRIENDLY_ID}/settings$`))
   await expect(page.getByTestId('code-glViewerAccessCode')).toHaveText('abc123')
-  await expect(settingSwitch(page, 'Mute users when they join')).toBeChecked()
+  await expect(settingSwitch(page, 'Mute people when they join')).toBeChecked()
 
   // Shared in Greenlight: shared here once user2 signs in
   const colleague = await signedIn(browser, 'user2')
