@@ -7,6 +7,7 @@ import {
   expectNoA11yViolations,
   guestPage,
   moreAction,
+  openRoomSettings,
   roomRow,
   signedIn,
   uniqueName
@@ -24,6 +25,8 @@ test('every screen passes the WCAG 2.1 AA checks of axe', async ({
   const friendlyId = await createRoom(page, name)
   await expectNoA11yViolations(page)
   await expect(page).toHaveTitle(`${name} - Twake Webinar`)
+  await openRoomSettings(page)
+  await expectNoA11yViolations(page)
 
   await closeRoom(page)
   await moreAction(roomRow(page, name), 'Share')
@@ -36,7 +39,7 @@ test('every screen passes the WCAG 2.1 AA checks of axe', async ({
   await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
 
   for (const path of [
-    '/shared',
+    '/?show=shared',
     '/recordings',
     '/admin/rooms',
     '/admin/recordings',
@@ -62,7 +65,9 @@ test('a room is created and opened with the keyboard only', async ({
 }) => {
   const { page } = await signedIn(browser, 'user1')
   const name = uniqueName('Keyboard')
-  const newRoom = page.getByRole('button', { name: 'New room' }).first()
+  const newRoom = page
+    .getByRole('button', { name: 'Create', exact: true })
+    .first()
   // From the top of the page, Tab reaches the button
   for (
     let step = 0;
@@ -77,6 +82,12 @@ test('a room is created and opened with the keyboard only', async ({
   await expect(page.getByRole('dialog').getByLabel('Room name')).toBeFocused()
   await page.keyboard.type(name)
   await page.keyboard.press('Enter')
+  // The link of the room, then its page
+  const ready = page.getByRole('dialog', { name: 'Your room is ready' })
+  await expect(ready.getByRole('button', { name: 'Join now' })).toBeFocused()
+  await expectNoA11yViolations(page)
+  await page.keyboard.press('Shift+Tab')
+  await page.keyboard.press('Enter')
   await expect(page.getByTestId('room-title')).toHaveText(name)
 
   // Its back button leads back to the list, where the room has its row
@@ -87,8 +98,8 @@ test('a room is created and opened with the keyboard only', async ({
   await expect(row).toBeVisible()
 
   // The menu of the row opens with the keyboard on its first action, the
-  // arrows reach the Settings tab past the meeting section and the General
-  // tab, which opens the room again
+  // arrows reach its settings past the meeting section and the two tabs of
+  // the room
   const menu = row.getByTestId('room-menu')
   await menu.focus()
   await page.keyboard.press('Enter')
@@ -99,9 +110,12 @@ test('a room is created and opened with the keyboard only', async ({
   await page.keyboard.press('ArrowDown')
   await page.keyboard.press('ArrowDown')
   await page.keyboard.press('ArrowDown')
-  await expect(page.getByRole('menuitem', { name: 'Settings' })).toBeFocused()
+  await page.keyboard.press('ArrowDown')
+  await expect(
+    page.getByRole('menuitem', { name: 'Room settings' })
+  ).toBeFocused()
   await page.keyboard.press('Enter')
-  await expect(page.getByTestId('room-title')).toHaveText(name)
+  await expect(page.getByTestId('room-name')).toHaveText(name)
 })
 
 test('the rooms page fits a phone screen, the navigation at the bottom', async ({
@@ -111,7 +125,9 @@ test('the rooms page fits a phone screen, the navigation at the bottom', async (
   await page.setViewportSize({ width: 390, height: 844 })
   await expect(page.getByRole('link', { name: 'Recordings' })).toBeVisible()
   // The sidebar button gives way to the floating one
-  await expect(page.getByRole('button', { name: 'New room' })).toHaveCount(1)
+  await expect(
+    page.getByRole('button', { name: 'Create', exact: true })
+  ).toHaveCount(1)
   const width = await page.evaluate(() => document.documentElement.scrollWidth)
   expect(width).toBeLessThanOrEqual(390)
   await expectNoA11yViolations(page)

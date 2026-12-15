@@ -11,25 +11,57 @@ const shared = aRoom({
   owner: { userId: 'bob', email: 'bob@example.com', name: 'Bob Smith' }
 })
 
+const names = () =>
+  screen.getAllByTestId('room-row').map(row => row.textContent)
+
 describe('RoomsScreen', () => {
-  it('lists the rooms of the person, and the shared ones apart', async () => {
+  it('lists every room, and filters the shared ones from the others', async () => {
     const api = fakeWebinarApi({ rooms: [weekly, shared] })
     renderRoute('/', { api })
     expect(
-      await screen.findByRole('heading', { name: 'My rooms', level: 1 })
+      await screen.findByRole('heading', { name: 'Rooms', level: 1 })
     ).toBeInTheDocument()
-    const rows = await screen.findAllByTestId('room-row')
-    expect(rows.map(row => row.textContent)).toEqual([
-      expect.stringContaining('Weekly')
+    expect(await screen.findAllByTestId('room-row')).toHaveLength(2)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Mine' }))
+    expect(names()).toEqual([expect.stringContaining('Weekly')])
+    expect(screen.getByRole('button', { name: 'Mine' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Shared with me' }))
+    expect(names()).toEqual([
+      expect.stringMatching(/Design review.*Shared by Bob Smith/)
     ])
   })
 
-  it('lists the rooms shared with the person under their page', async () => {
+  it('opens the former page of the shared rooms on their filter', async () => {
     const api = fakeWebinarApi({ rooms: [weekly, shared] })
     renderRoute('/shared', { api })
-    const [row] = await screen.findAllByTestId('room-row')
-    expect(row).toHaveTextContent('Design review')
-    expect(row).toHaveTextContent('Shared by Bob Smith')
+    await screen.findAllByTestId('room-row')
+    expect(names()).toEqual([expect.stringContaining('Design review')])
+  })
+
+  it('sorts the rooms as chosen in its menu', async () => {
+    const api = fakeWebinarApi({
+      rooms: [
+        aRoom({ name: 'Alpha', lastSession: '2026-12-01T10:00:00Z' }),
+        aRoom({ name: 'Beta', lastSession: '2026-12-08T10:00:00Z' })
+      ]
+    })
+    renderRoute('/', { api })
+    await screen.findAllByTestId('room-row')
+    expect(names()[0]).toContain('Beta')
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Sort: Latest session first' })
+    )
+    fireEvent.click(
+      await screen.findByRole('menuitemradio', { name: 'Name, A to Z' })
+    )
+    await waitFor(() => {
+      expect(names()[0]).toContain('Alpha')
+    })
   })
 
   it('opens the page of a room on a double click on its row, as Drive', async () => {
@@ -60,12 +92,11 @@ describe('RoomsScreen', () => {
     fireEvent.click(
       within(row).getByRole('button', { name: 'More actions for Weekly' })
     )
-    fireEvent.click(await screen.findByRole('menuitem', { name: 'Settings' }))
-    expect(await screen.findByTestId('room-settings')).toBeInTheDocument()
-    expect(screen.getByRole('tab', { name: 'Settings' })).toHaveAttribute(
-      'aria-selected',
-      'true'
+    fireEvent.click(
+      await screen.findByRole('menuitem', { name: 'Room settings' })
     )
+    expect(await screen.findByTestId('room-settings')).toBeInTheDocument()
+    expect(screen.getByTestId('room-title')).toHaveTextContent('Room settings')
   })
 
   it('offers the owner every action', async () => {
@@ -75,14 +106,16 @@ describe('RoomsScreen', () => {
       await screen.findByRole('button', { name: 'More actions for Weekly' })
     )
     const items = await screen.findAllByRole('menuitem')
-    expect(items.map(item => item.textContent)).toEqual(
-      expect.arrayContaining([
-        'Settings',
-        'Recordings',
-        'Rename',
-        'Delete room'
-      ])
-    )
+    expect(items.map(item => item.textContent)).toEqual([
+      'Start',
+      'Copy link',
+      'Overview',
+      'Recordings',
+      'Room settings',
+      'Share',
+      'Rename',
+      'Delete room'
+    ])
   })
 
   it('offers a member of a shared room to start it, copy its link and open the tabs of its page', async () => {
@@ -97,7 +130,7 @@ describe('RoomsScreen', () => {
     expect(items.map(item => item.textContent)).toEqual([
       'Start',
       'Copy link',
-      'General',
+      'Overview',
       'Recordings'
     ])
   })
@@ -109,11 +142,11 @@ describe('RoomsScreen', () => {
     ).toBeInTheDocument()
   })
 
-  it('creates a room and opens it', async () => {
+  it('creates a room, gives its link, then opens it', async () => {
     const api = fakeWebinarApi()
     renderRoute('/', { api })
     fireEvent.click(
-      (await screen.findAllByRole('button', { name: 'New room' }))[0] ??
+      (await screen.findAllByRole('button', { name: 'Create' }))[0] ??
         document.body
     )
     const dialog = await screen.findByRole('dialog')
@@ -121,6 +154,16 @@ describe('RoomsScreen', () => {
       target: { value: 'Retro' }
     })
     fireEvent.click(within(dialog).getByRole('button', { name: 'Create' }))
+    const ready = await screen.findByRole('dialog', {
+      name: 'Your room is ready'
+    })
+    expect(ready).toHaveTextContent(
+      `/rooms/${api.data.rooms[0]?.friendlyId ?? ''}/join`
+    )
+    expect(
+      within(ready).getByRole('button', { name: 'Join now' })
+    ).toHaveFocus()
+    fireEvent.click(within(ready).getByRole('button', { name: 'Done' }))
     await waitFor(() => {
       expect(screen.getByTestId('room-title')).toHaveTextContent('Retro')
     })

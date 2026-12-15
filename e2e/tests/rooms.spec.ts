@@ -12,7 +12,7 @@ import {
   guestPage,
   joinAudio,
   moreAction,
-  openRoomTab,
+  openRoomSettings,
   roomRow,
   settingSwitch,
   signedIn,
@@ -53,23 +53,20 @@ test('a room shared before the first sign-in reaches the colleague', async ({
   await dialog.getByRole('button', { name: 'Close' }).click()
 
   const colleague = await signedIn(browser, 'user2')
-  await colleague.page.getByRole('link', { name: 'Shared with me' }).click()
-  await expect(
-    colleague.page.getByRole('heading', { name: 'Shared with me', level: 1 })
-  ).toBeVisible()
+  await colleague.page.getByRole('button', { name: 'Shared with me' }).click()
+  await expect(colleague.page).toHaveURL(/\/\?show=shared$/)
   const row = roomRow(colleague.page, name)
   await expect(row).toContainText('Shared by User One')
   // A shared user may start and edit it, not share, rename or delete it
-  await row.hover()
   await expect(startButton(colleague.page, name)).toBeVisible()
   await row.getByRole('button', { name: /^More actions for/ }).click()
   await expect(colleague.page.getByRole('menuitem')).toHaveText([
     'Start',
     'Copy link',
-    'General',
+    'Overview',
     'Recordings'
   ])
-  await colleague.page.getByRole('menuitem', { name: 'General' }).click()
+  await colleague.page.getByRole('menuitem', { name: 'Overview' }).click()
   await expect(colleague.page).toHaveURL(new RegExp(`/shared/${friendlyId}$`))
   // Nor change its settings
   await expect(colleague.page.getByTestId('room-title')).toHaveText(name)
@@ -98,9 +95,9 @@ test('access codes and sign-in requirement guard the join page', async ({
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   const name = uniqueName('Guarded')
   const friendlyId = await createRoom(page, name)
-  await openRoomTab(page, 'Settings')
+  await openRoomSettings(page)
   const viewerCode = page.getByTestId('setting-glViewerAccessCode')
-  await viewerCode.getByRole('button', { name: 'New code' }).click()
+  await viewerCode.getByRole('button', { name: 'Add code' }).click()
   const code =
     (await page.getByTestId('code-glViewerAccessCode').textContent())?.trim() ??
     ''
@@ -111,7 +108,7 @@ test('access codes and sign-in requirement guard the join page', async ({
     page.getByRole('alert').filter({ hasText: 'Code copied' })
   ).toBeVisible()
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(code)
-  await toggle(page, 'Allow any user to start this meeting', true)
+  await toggle(page, 'Let anyone start the session', true)
 
   const guest = await guestPage(browser)
   await guest.goto(`/rooms/${friendlyId}/join`)
@@ -124,7 +121,7 @@ test('access codes and sign-in requirement guard the join page', async ({
   // Anyone may start it: the guest creates the meeting and goes in
   await expectInMeeting(guest)
 
-  await toggle(page, 'Require users to be signed in before joining', true)
+  await toggle(page, 'Require sign-in', true)
   const second = await guestPage(browser)
   await second.goto(`/rooms/${friendlyId}/join`)
   await second.getByLabel('Your name').fill('Late Guest')
@@ -154,12 +151,12 @@ async function prepareLecture(
   const name = uniqueName('Lecture')
   const friendlyId = await createRoom(page, name)
 
-  await openRoomTab(page, 'Settings')
-  await toggle(page, 'Mute users when they join', true)
+  await openRoomSettings(page)
+  await toggle(page, 'Mute people when they join', true)
   await page.reload()
-  await expect(settingSwitch(page, 'Mute users when they join')).toBeChecked()
+  await expect(settingSwitch(page, 'Mute people when they join')).toBeChecked()
 
-  await openRoomTab(page, 'General')
+  await page.getByRole('button', { name: `Back to ${name}` }).click()
   await page.getByTestId('presentation-input').setInputFiles({
     name: 'slides.pdf',
     mimeType: 'application/pdf',
@@ -243,7 +240,7 @@ test('a room opens on its page from the menu of its row only', async ({
   await expect(page.getByTestId('room-panel-general')).toBeVisible()
   await closeRoom(page)
 
-  // Settings opens it on its settings, the back button returns to the list
+  // Settings opens it on its settings, the back button returns to the room
   await editRoom(page, name)
   await expect(page).toHaveURL(/\/rooms\/[^/]+\/settings$/)
   await closeRoom(page)

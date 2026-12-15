@@ -1,6 +1,9 @@
+import { Icon, Link } from '@linagora/twake-icons'
 import {
   Alert,
+  Button,
   Dialog,
+  DialogActions,
   DialogCloseButton,
   DialogContent,
   DialogTitle,
@@ -19,6 +22,7 @@ import {
   useShareRoom,
   useUnshareRoom
 } from '@/ui/queries/rooms'
+import { useCopyLink } from '@/ui/rooms/roomLink'
 
 /** What a row of the members list stands for, given back on removal */
 type Access =
@@ -142,6 +146,7 @@ export function ShareDialog({
 }): ReactElement {
   const t = useT()
   const titleId = useId()
+  const copyLink = useCopyLink()
   return (
     <Dialog
       open={open}
@@ -153,13 +158,23 @@ export function ShareDialog({
       <DialogTitle id={titleId}>
         {t('share.title', { name: room.name })}
       </DialogTitle>
-      {/* No actions below: the content keeps a margin at the bottom */}
-      <DialogContent className="u-pb-1-half">
+      <DialogContent>
         <Typography variant="body2" color="textSecondary" className="u-mb-1">
           {t('share.description')}
         </Typography>
         <ShareMembers room={room} />
       </DialogContent>
+      <DialogActions>
+        <Button
+          variant="contained"
+          startIcon={<Icon icon={Link} />}
+          onClick={() => {
+            copyLink(room.friendlyId)
+          }}
+        >
+          {t('rooms.copy')}
+        </Button>
+      </DialogActions>
     </Dialog>
   )
 }

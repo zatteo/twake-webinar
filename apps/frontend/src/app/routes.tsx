@@ -7,6 +7,7 @@ import { PublicRecordingsScreen } from '@/ui/recordings/PublicRecordingsScreen'
 import { RecordingsScreen } from '@/ui/recordings/RecordingsScreen'
 import { RoomScreen } from '@/ui/rooms/RoomScreen'
 import { RoomsScreen } from '@/ui/rooms/RoomsScreen'
+import { roomsPath } from '@/ui/rooms/sections'
 import { NotFoundScreen } from '@/ui/shell/NotFoundScreen'
 import { Shell } from '@/ui/shell/Shell'
 
@@ -19,14 +20,18 @@ export function AppRoutes(): ReactElement {
         element={<PublicRecordingsScreen />}
       />
       <Route element={<Shell />}>
-        <Route path="/" element={<RoomsScreen scope="mine" />} />
-        <Route path="/shared" element={<RoomsScreen scope="shared" />} />
+        <Route path="/" element={<RoomsScreen />} />
+        {/* Its own list before the filters: the links to it still work */}
+        <Route
+          path="/shared"
+          element={<Navigate to={roomsPath('shared')} replace />}
+        />
         <Route
           path="/rooms/:friendlyId"
           element={<RoomScreen scope="mine" />}
         />
         <Route
-          path="/rooms/:friendlyId/:tab"
+          path="/rooms/:friendlyId/:view"
           element={<RoomScreen scope="mine" />}
         />
         <Route
@@ -34,7 +39,7 @@ export function AppRoutes(): ReactElement {
           element={<RoomScreen scope="shared" />}
         />
         <Route
-          path="/shared/:friendlyId/:tab"
+          path="/shared/:friendlyId/:view"
           element={<RoomScreen scope="shared" />}
         />
         <Route path="/recordings" element={<RecordingsScreen />} />

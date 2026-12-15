@@ -49,21 +49,19 @@ test('an organization admin sees its rooms and sets what members may change', as
 
   try {
     // Forced: members see it on, and cannot change it
-    await configure(page, 'Mute users when they join', 'Always enabled')
+    await configure(page, 'Mute people when they join', 'Always enabled')
     // Off: members do not see it at all
-    await configure(page, 'Allow room to be recorded', 'Disabled')
+    await configure(page, 'Allow recording', 'Disabled')
     await member.page.goto(`/rooms/${friendlyId}/settings`)
-    const mute = settingSwitch(member.page, 'Mute users when they join')
+    const mute = settingSwitch(member.page, 'Mute people when they join')
     await expect(mute).toBeChecked()
     await expect(mute).toBeDisabled()
     await expect(
       member.page.getByText('Set by your organization')
     ).toBeVisible()
-    await expect(
-      member.page.getByText('Allow room to be recorded')
-    ).toHaveCount(0)
+    await expect(member.page.getByText('Allow recording')).toHaveCount(0)
   } finally {
-    await configure(page, 'Mute users when they join', 'Optional')
-    await configure(page, 'Allow room to be recorded', 'Optional')
+    await configure(page, 'Mute people when they join', 'Optional')
+    await configure(page, 'Allow recording', 'Optional')
   }
 })

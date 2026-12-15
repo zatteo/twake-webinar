@@ -26,12 +26,12 @@ describe('ConfigurationAdmin', () => {
   it('says for each room setting whether members may change it', async () => {
     const { list } = await openConfiguration()
     expect(within(list).getAllByRole('listitem').map(textOf)).toEqual([
-      'Allow room to be recordedDisabled',
-      'Mute users when they joinOptional, on by default',
+      'Allow recordingDisabled',
+      'Mute people when they joinOptional, on by default',
       'Require moderator approval before joiningOptional',
       'Allow any user to start this meetingOptional',
       'All users join as moderatorsOptional',
-      'Require users to be signed in before joiningAlways enabled',
+      'Require sign-inAlways enabled',
       'Access code for viewersOptional',
       'Access code for moderatorsOptional'
     ])

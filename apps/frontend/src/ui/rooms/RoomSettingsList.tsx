@@ -1,14 +1,4 @@
-import {
-  Copy,
-  Hand,
-  Icon,
-  Key,
-  Lock,
-  Password,
-  Shield,
-  Sound,
-  Videos
-} from '@linagora/twake-icons'
+import { Copy, Cross, Icon, Refresh } from '@linagora/twake-icons'
 import {
   Alert,
   Button,
@@ -28,7 +18,6 @@ import {
   type RoomDetails,
   type RoomSettingName
 } from '@/domain/room'
-import { PlayIcon } from '@/ds/PlayIcon/PlayIcon'
 import {
   SettingsOption,
   SettingsOptionGroup,
@@ -39,7 +28,7 @@ import { useMe } from '@/ui/queries/account'
 import { useChangeSetting, useGenerateAccessCode } from '@/ui/queries/rooms'
 
 // As the Preferences of Twake Mail: the settings grouped by what they are
-// about, each with its icon and what it does
+// about, each with what it does
 const GROUPS: { key: string; names: RoomSettingName[] }[] = [
   {
     key: 'access',
@@ -56,17 +45,6 @@ const GROUPS: { key: string; names: RoomSettingName[] }[] = [
   },
   { key: 'recording', names: ['record'] }
 ]
-
-const ICONS: Record<RoomSettingName, typeof Lock> = {
-  glRequireAuthentication: Lock,
-  guestPolicy: Hand,
-  glViewerAccessCode: Key,
-  glModeratorAccessCode: Password,
-  muteOnStart: Sound,
-  glAnyoneCanStart: PlayIcon,
-  glAnyoneJoinAsModerator: Shield,
-  record: Videos
-}
 
 /** The settings of the room the organization leaves to its owner */
 export function RoomSettingsList({
@@ -86,6 +64,24 @@ export function RoomSettingsList({
     showAlert({ message: t('settings.codeCopied'), severity: 'success' })
   }
 
+  /** A button beside an access code, described by the name of the code */
+  const codeAction = (
+    label: string,
+    icon: typeof Copy,
+    titleId: string,
+    onClick: () => void
+  ): ReactElement => (
+    <Tooltip title={t(label)}>
+      <IconButton
+        aria-label={t(label)}
+        aria-describedby={titleId}
+        onClick={onClick}
+      >
+        <Icon icon={icon} />
+      </IconButton>
+    </Tooltip>
+  )
+
   const option = (name: RoomSettingName): ReactElement => {
     const forced = isForced(name, configuration)
     const value = room.settings[name]
@@ -93,7 +89,6 @@ export function RoomSettingsList({
       title: t(`settings.${name}`),
       description: t(`settings.descriptions.${name}`),
       note: forced ? t('settings.forced') : undefined,
-      icon: ICONS[name],
       'data-testid': `setting-${name}`
     }
     if (!isAccessCode(name)) {
@@ -115,46 +110,29 @@ export function RoomSettingsList({
         {...common}
         control={({ titleId }) => (
           <>
-            {value && (
+            {value ? (
               <>
-                <Chip label={value} data-testid={`code-${name}`} />
-                <Tooltip title={t('settings.copyCode')}>
-                  <IconButton
-                    size="small"
-                    className="u-mr-half"
-                    aria-label={t('settings.copyCode')}
-                    aria-describedby={titleId}
-                    onClick={() => {
-                      copyCode(value)
-                    }}
-                  >
-                    <Icon icon={Copy} />
-                  </IconButton>
-                </Tooltip>
+                <Chip square label={value} data-testid={`code-${name}`} />
+                {codeAction('settings.copyCode', Copy, titleId, () => {
+                  copyCode(value)
+                })}
+                {codeAction('settings.regenerate', Refresh, titleId, () => {
+                  generate.mutate(name)
+                })}
+                {!forced &&
+                  codeAction('settings.removeCode', Cross, titleId, () => {
+                    update.mutate({ name, value: '' })
+                  })}
               </>
-            )}
-            <Button
-              variant="outlined"
-              size="small"
-              onClick={() => {
-                generate.mutate(name)
-              }}
-              aria-describedby={titleId}
-            >
-              {t('settings.regenerate')}
-            </Button>
-            {value && !forced && (
+            ) : (
               <Button
                 variant="outlined"
-                size="small"
-                color="error"
-                className="u-ml-half"
                 onClick={() => {
-                  update.mutate({ name, value: '' })
+                  generate.mutate(name)
                 }}
                 aria-describedby={titleId}
               >
-                {t('common.remove')}
+                {t('settings.addCode')}
               </Button>
             )}
           </>

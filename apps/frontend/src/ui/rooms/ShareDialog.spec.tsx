@@ -21,13 +21,10 @@ const dan: Person = { userId: 'dan', email: 'dan@example.com', name: 'Dan Lee' }
 const sharedRoom = () =>
   aRoom({ name: 'Weekly', members: [bob], invites: ['erin@example.com'] })
 
-/** Opens the sharing of the room from the menu of its page */
+/** Opens the sharing of the room from its page */
 async function openShare(api: FakeWebinarApi, room: RoomDetails) {
   renderRoute(`/rooms/${room.friendlyId}`, { api })
-  fireEvent.click(
-    await screen.findByRole('button', { name: `More actions for ${room.name}` })
-  )
-  fireEvent.click(await screen.findByRole('menuitem', { name: 'Share' }))
+  fireEvent.click(await screen.findByRole('button', { name: 'Share' }))
   return screen.findByRole('dialog', { name: `Share "${room.name}"` })
 }
 

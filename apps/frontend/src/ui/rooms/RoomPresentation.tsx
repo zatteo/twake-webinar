@@ -33,6 +33,7 @@ import {
   type DocumentSource
 } from '@/ds/DocumentThumbnail/DocumentThumbnail'
 import { FramedDialog } from '@/ds/FramedDialog/FramedDialog'
+import { PageSection } from '@/ds/PageSection/PageSection'
 import {
   SlideViewer,
   type SlideViewerLabels
@@ -51,7 +52,6 @@ import {
   useRemovePresentation,
   useUploadPresentation
 } from '@/ui/queries/rooms'
-import { DetailSection } from '@/ui/rooms/DetailSection'
 
 const ACCEPTED = '.pdf,.ppt,.pptx,.odp,.png,.jpg,.jpeg'
 
@@ -317,7 +317,11 @@ export function RoomPresentation({
   // A member the room is shared with may change it too
   const editable = manage || room.access === 'shared'
   return (
-    <DetailSection title={t('presentation.title')}>
+    <PageSection
+      framed
+      title={t('presentation.title')}
+      description={room.presentation ? t('presentation.ready') : undefined}
+    >
       {!allowed ? (
         <Typography variant="body2" color="text.secondary">
           {t('presentation.disabled')}
@@ -387,6 +391,6 @@ export function RoomPresentation({
           {t('app.error')}
         </Alert>
       )}
-    </DetailSection>
+    </PageSection>
   )
 }

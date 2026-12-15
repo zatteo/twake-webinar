@@ -49,7 +49,7 @@ export async function signedIn(
   await page.goto('/')
   await signInOnPortal(page, user)
   await expect(
-    page.getByRole('heading', { name: 'My rooms', level: 1 })
+    page.getByRole('heading', { name: 'Rooms', level: 1 })
   ).toBeVisible()
   return { context, page }
 }
@@ -57,12 +57,19 @@ export async function signedIn(
 export const uniqueName = (prefix: string) =>
   `${prefix} ${Date.now().toString(36)}`
 
-/** Creates a room from the rooms page; its page opens. */
+/** Creates a room from the rooms page, then opens its page. */
 export async function createRoom(page: Page, name: string): Promise<string> {
   await page.goto('/')
-  await page.getByRole('button', { name: 'New room' }).first().click()
+  await page
+    .getByRole('button', { name: 'Create', exact: true })
+    .first()
+    .click()
   await page.getByRole('dialog').getByLabel('Room name').fill(name)
   await page.getByRole('dialog').getByRole('button', { name: 'Create' }).click()
+  await page
+    .getByRole('dialog', { name: 'Your room is ready' })
+    .getByRole('button', { name: 'Done' })
+    .click()
   await page.waitForURL(
     /\/rooms\/[a-z0-9]{3}-[a-z0-9]{3}-[a-z0-9]{3}-[a-z0-9]{3}$/
   )
@@ -74,21 +81,21 @@ export async function createRoom(page: Page, name: string): Promise<string> {
 export const roomRow = (page: Page, name: string): Locator =>
   page.getByTestId('room-row').filter({ hasText: name })
 
-/**
- * The button of a room row that starts its meeting, or joins it. It shows
- * on hover only: hover the row first (startMeeting does).
- */
+/** The button of a room row that starts its meeting, or joins it. */
 export const startButton = (page: Page, name: string): Locator =>
   roomRow(page, name).getByTestId('start-meeting')
 
 /** Starts the meeting of a room from its row, or joins it. */
 export async function startMeeting(page: Page, name: string): Promise<void> {
-  await roomRow(page, name).hover()
   await startButton(page, name).click()
 }
 
-/** Leaves the page of a room, back to the list. */
+/** Leaves the page of a room or of its settings, back to the list. */
 export async function closeRoom(page: Page): Promise<void> {
+  if (new URL(page.url()).pathname.endsWith('/settings')) {
+    await page.getByRole('button', { name: /^Back to/ }).click()
+    await expect(page.getByTestId('room-settings')).toHaveCount(0)
+  }
   await page.getByRole('button', { name: /^Back to/ }).click()
   await expect(page.getByTestId('room-detail')).toHaveCount(0)
 }
@@ -113,20 +120,18 @@ export async function moreAction(
   await page.getByRole('menuitem', { name: action }).click()
 }
 
-/** Opens the settings of a room from the menu of its row, on their tab. */
+/** Opens the settings of a room from the menu of its row. */
 export async function editRoom(page: Page, name: string): Promise<void> {
-  await moreAction(roomRow(page, name), 'Settings')
-  await expect(page.getByTestId('room-title')).toHaveText(name)
+  await moreAction(roomRow(page, name), 'Room settings')
+  await expect(page.getByTestId('room-name')).toHaveText(name)
   await expect(page.getByTestId('room-settings')).toBeVisible()
 }
 
-/** Shows a tab of the room page on screen: General, Settings, Recordings. */
-export async function openRoomTab(page: Page, tab: string): Promise<void> {
-  await page.getByRole('tab', { name: tab }).click()
-  await expect(page.getByRole('tab', { name: tab })).toHaveAttribute(
-    'aria-selected',
-    'true'
-  )
+/** Opens the settings of the room on screen, from the menu of its page. */
+export async function openRoomSettings(page: Page): Promise<void> {
+  await page.getByTestId('room-page-menu').click()
+  await page.getByRole('menuitem', { name: 'Room settings' }).click()
+  await expect(page.getByTestId('room-settings')).toBeVisible()
 }
 
 /** Opens the recordings tab of the room, from the menu of its row */

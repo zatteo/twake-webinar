@@ -5,27 +5,24 @@
     "error": "Đã xảy ra lỗi. Hãy thử lại.",
     "signIn": "Đăng nhập",
     "notFound": "Trang này không tồn tại.",
-    "back": "Quay lại phòng của tôi"
+    "back": "Quay lại danh sách phòng"
   },
   "common": {
     "cancel": "Hủy",
     "close": "Đóng",
     "delete": "Xóa",
-    "remove": "Gỡ bỏ",
     "rename": "Đổi tên",
     "moreActions": "Thêm thao tác cho %{name}",
     "save": "Lưu"
   },
   "nav": {
     "label": "Điều hướng Webinar",
-    "rooms": "Phòng của tôi",
-    "shared": "Được chia sẻ với tôi",
+    "rooms": "Phòng",
     "recordings": "Bản ghi",
     "admin": "Quản trị"
   },
   "rooms": {
-    "title": "Phòng của tôi",
-    "sharedTitle": "Được chia sẻ với tôi",
+    "title": "Phòng",
     "new": "Phòng mới",
     "name": "Tên phòng",
     "create": "Tạo",
@@ -48,7 +45,28 @@
       "lastSession": "Phiên gần nhất",
       "owner": "Chủ sở hữu"
     },
-    "created": "Tạo lúc %{date}"
+    "created": "Đã tạo: %{date}",
+    "copyShort": "Sao chép",
+    "lastSession": "Phiên gần nhất: %{date}",
+    "filter": "Lọc phòng",
+    "filters": {
+      "all": "Tất cả",
+      "mine": "Của tôi",
+      "shared": "Được chia sẻ với tôi"
+    },
+    "sort": "Sắp xếp",
+    "sorts": {
+      "lastSession-desc": "Phiên mới nhất trước",
+      "lastSession-asc": "Phiên cũ nhất trước",
+      "name-asc": "Tên, A đến Z",
+      "name-desc": "Tên, Z đến A"
+    },
+    "ready": {
+      "title": "Phòng của bạn đã sẵn sàng",
+      "hint": "Chia sẻ liên kết này với những người bạn muốn có trong phòng.",
+      "done": "Xong",
+      "join": "Tham gia ngay"
+    }
   },
   "room": {
     "detail": "Phòng",
@@ -59,21 +77,21 @@
     "processing": "%{smart_count} bản ghi đang được xử lý",
     "blocked": "Tổ chức của bạn hiện không thể bắt đầu cuộc họp.",
     "back": "Quay lại %{list}",
-    "tabs": {
-      "general": "Chung",
-      "settings": "Cài đặt",
+    "tabsLabel": "Các mục của %{name}",
+    "views": {
+      "general": "Tổng quan",
+      "settings": "Cài đặt phòng",
       "recordings": "Bản ghi"
-    },
-    "tabsLabel": "Các mục của %{name}"
+    }
   },
   "settings": {
-    "record": "Cho phép ghi lại phòng",
-    "muteOnStart": "Tắt tiếng người dùng khi họ tham gia",
-    "guestPolicy": "Yêu cầu người điều hành duyệt trước khi tham gia",
-    "glAnyoneCanStart": "Cho phép bất kỳ người dùng nào bắt đầu cuộc họp này",
-    "glAnyoneJoinAsModerator": "Tất cả người dùng tham gia với vai trò người điều hành",
-    "glRequireAuthentication": "Yêu cầu người dùng đăng nhập trước khi tham gia",
-    "glViewerAccessCode": "Mã truy cập cho người xem",
+    "record": "Cho phép ghi hình",
+    "muteOnStart": "Tắt tiếng khi mọi người tham gia",
+    "guestPolicy": "Xin tham gia",
+    "glAnyoneCanStart": "Cho phép mọi người bắt đầu phiên",
+    "glAnyoneJoinAsModerator": "Mọi người tham gia với vai trò người điều hành",
+    "glRequireAuthentication": "Yêu cầu đăng nhập",
+    "glViewerAccessCode": "Mã truy cập cho người tham gia",
     "glModeratorAccessCode": "Mã truy cập cho người điều hành",
     "forced": "Do tổ chức của bạn thiết lập",
     "regenerate": "Mã mới",
@@ -81,19 +99,21 @@
     "codeCopied": "Đã sao chép mã",
     "groups": {
       "access": "Truy cập",
-      "meeting": "Trong cuộc họp",
+      "meeting": "Trong phiên",
       "recording": "Ghi hình"
     },
     "descriptions": {
       "glRequireAuthentication": "Khách đăng nhập bằng tài khoản Twake trước khi tham gia.",
-      "guestPolicy": "Người điều phối cho từng người tham gia vào từ phòng chờ.",
+      "guestPolicy": "Người điều hành cho từng người vào từ phòng chờ.",
       "glViewerAccessCode": "Người tham gia nhập mã này để tham gia.",
-      "glModeratorAccessCode": "Ai nhập mã này sẽ tham gia với vai trò người điều phối.",
+      "glModeratorAccessCode": "Ai có mã này sẽ tham gia với vai trò người điều hành.",
       "muteOnStart": "Micrô bị tắt khi người tham gia vào phòng.",
-      "glAnyoneCanStart": "Cuộc họp bắt đầu với người tham gia đầu tiên, không cần bạn.",
+      "glAnyoneCanStart": "Phiên bắt đầu khi có người đầu tiên, kể cả khi bạn vắng mặt.",
       "glAnyoneJoinAsModerator": "Mọi người tham gia đều có thể chia sẻ, ghi hình và quản lý người khác.",
-      "record": "Người điều phối có thể ghi hình cuộc họp. Người tham gia được thông báo và phải đồng ý."
-    }
+      "record": "Người điều hành có thể ghi hình. Người tham gia được thông báo và phải đồng ý."
+    },
+    "addCode": "Thêm mã",
+    "removeCode": "Xoá mã"
   },
   "share": {
     "open": "Chia sẻ",
@@ -127,8 +147,9 @@
     "next": "Trang sau",
     "position": "%{page} / %{pages}",
     "slides": "%{smart_count} trang",
-    "details": "%{size} · %{date}",
-    "replace": "Thay thế"
+    "details": "%{size} · Đã thêm: %{date}",
+    "replace": "Thay thế",
+    "ready": "Sẵn sàng chia sẻ khi phiên bắt đầu."
   },
   "recordings": {
     "title": "Bản ghi",
@@ -227,7 +248,14 @@
     }
   },
   "liveRooms": {
-    "label": "Phòng đang diễn ra",
-    "inProgress": "%{name} đang diễn ra"
+    "label": "Phòng đang diễn ra"
+  },
+  "people": {
+    "title": "Mọi người",
+    "count": "%{smart_count} người có quyền truy cập phòng này",
+    "manage": "Quản lý",
+    "owner": "Chủ sở hữu",
+    "member": "Đã chia sẻ",
+    "you": "%{name} (bạn)"
   }
 }
