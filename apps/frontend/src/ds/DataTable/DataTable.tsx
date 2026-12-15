@@ -41,8 +41,8 @@ export interface DataTableColumn<Id extends string = string> {
   /** Its width when the table is narrow, the quick actions then hidden */
   narrowWidth?: string
   sortable?: boolean
-  /** Its header against the next column; its cells take the same `align` */
-  align?: 'right'
+  /** As wide as its longest cell: no space is lost after a short label */
+  fit?: boolean
 }
 
 export interface DataTableProps<Id extends string> {
@@ -85,6 +85,22 @@ const narrowSx = (columns: DataTableColumn[]): Record<string, unknown> => {
 }
 
 /**
+ * With a column to fit, the browser sizes the columns by their cells: the
+ * name then takes all the rest, and is cut where its text is too long.
+ */
+const fitSx = (columns: DataTableColumn[]): Record<string, unknown> => {
+  if (!columns.some(column => column.fit)) return {}
+  const rules: Record<string, unknown> = { tableLayout: 'auto' }
+  columns.forEach((column, index) => {
+    const cells = `& th:nth-of-type(${String(index + 1)}), & td:nth-of-type(${String(index + 1)})`
+    if (column.width)
+      rules[cells] = { boxSizing: 'border-box', minWidth: column.width }
+    else if (!column.fit) rules[cells] = { width: '100%', maxWidth: 0 }
+  })
+  return rules
+}
+
+/**
  * The style of each header cell. A capped name column takes the rest of the
  * width until it reaches its maxWidth; from there, the last column does.
  * Table cells ignore min() mixing lengths and percents: a container query
@@ -115,7 +131,7 @@ export function DataTable<Id extends string>({
   const sx = headSx(columns)
   return (
     <Frame>
-      <FixedTable sx={narrowSx(columns)}>
+      <FixedTable sx={[fitSx(columns), narrowSx(columns)]}>
         <TableHead sx={hideHeader ? HIDDEN_HEADER : undefined}>
           <TableRow>
             {columns.map((column, index) => {
@@ -124,7 +140,6 @@ export function DataTable<Id extends string>({
                 <TableCell
                   key={column.id}
                   sx={sx[index]}
-                  align={column.align}
                   padding={column.label === undefined ? 'none' : 'normal'}
                   sortDirection={active ? sort.direction : false}
                 >
