@@ -50,7 +50,7 @@ export const PageColumn = styled('div')({
   flexDirection: 'column',
   flex: '1 0 auto',
   width: '100%',
-  maxWidth: 760,
+  maxWidth: 1200,
   margin: '0 auto'
 })
 
