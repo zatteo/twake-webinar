@@ -172,7 +172,14 @@
       "length": "Dauer"
     },
     "changeVisibility": "Sichtbarkeit ändern",
-    "adminEmptyText": "Die Aufzeichnungen aller Räume Ihrer Organisation erscheinen hier, sobald BBB sie verarbeitet hat."
+    "adminEmptyText": "Die Aufzeichnungen aller Räume Ihrer Organisation erscheinen hier, sobald BBB sie verarbeitet hat.",
+    "who": {
+      "Published": "Jeder mit dem Link kann sie ansehen.",
+      "Unpublished": "Niemand kann sie ansehen.",
+      "Protected": "Der Link allein reicht nicht, um sie anzusehen.",
+      "Public": "Jeder mit dem Link kann sie ansehen, und die öffentliche Seite des Raums zeigt sie an.",
+      "Public/Protected": "Die öffentliche Seite des Raums zeigt sie an, aber der Link allein reicht nicht, um sie anzusehen."
+    }
   },
   "join": {
     "pageTitle": "%{name} beitreten",

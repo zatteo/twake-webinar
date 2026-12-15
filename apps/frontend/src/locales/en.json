@@ -172,7 +172,14 @@
       "length": "Length"
     },
     "changeVisibility": "Change visibility",
-    "adminEmptyText": "Recordings of every room of your organization show here once BBB has processed them."
+    "adminEmptyText": "Recordings of every room of your organization show here once BBB has processed them.",
+    "who": {
+      "Published": "Anyone with the link can watch it.",
+      "Unpublished": "Nobody can watch it.",
+      "Protected": "The link alone is not enough to watch it.",
+      "Public": "Anyone with the link can watch it, and the public page of the room lists it.",
+      "Public/Protected": "The public page of the room lists it, but the link alone is not enough to watch it."
+    }
   },
   "join": {
     "pageTitle": "Join %{name}",

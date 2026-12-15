@@ -172,7 +172,14 @@
       "length": "Thời lượng"
     },
     "changeVisibility": "Thay đổi chế độ hiển thị",
-    "adminEmptyText": "Bản ghi của mọi phòng trong tổ chức của bạn sẽ hiển thị ở đây sau khi BBB xử lý xong."
+    "adminEmptyText": "Bản ghi của mọi phòng trong tổ chức của bạn sẽ hiển thị ở đây sau khi BBB xử lý xong.",
+    "who": {
+      "Published": "Bất kỳ ai có liên kết đều xem được.",
+      "Unpublished": "Không ai xem được.",
+      "Protected": "Chỉ có liên kết thì chưa đủ để xem.",
+      "Public": "Bất kỳ ai có liên kết đều xem được, và trang công khai của phòng có liệt kê.",
+      "Public/Protected": "Trang công khai của phòng có liệt kê, nhưng chỉ có liên kết thì chưa đủ để xem."
+    }
   },
   "join": {
     "pageTitle": "Tham gia %{name}",

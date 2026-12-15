@@ -172,7 +172,14 @@
       "length": "Durata"
     },
     "changeVisibility": "Modifica la visibilità",
-    "adminEmptyText": "Le registrazioni di tutte le stanze della tua organizzazione appaiono qui una volta elaborate da BBB."
+    "adminEmptyText": "Le registrazioni di tutte le stanze della tua organizzazione appaiono qui una volta elaborate da BBB.",
+    "who": {
+      "Published": "Chiunque abbia il link può guardarla.",
+      "Unpublished": "Nessuno può guardarla.",
+      "Protected": "Il link da solo non basta per guardarla.",
+      "Public": "Chiunque abbia il link può guardarla, e la pagina pubblica della sala la mostra.",
+      "Public/Protected": "La pagina pubblica della sala la mostra, ma il link da solo non basta per guardarla."
+    }
   },
   "join": {
     "pageTitle": "Partecipa a %{name}",

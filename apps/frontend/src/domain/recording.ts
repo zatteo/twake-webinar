@@ -32,6 +32,42 @@ export const hasMp4 = (recording: Recording): boolean =>
   recording.visibility !== 'Unpublished' &&
   recording.formats.some(format => format.type === 'video')
 
+/**
+ * The address to send to watch a recording: its video, else the playback BBB
+ * always makes. None while BBB serves it to nobody, or behind a login.
+ */
+export function sharedPlayback(recording: Recording): string | null {
+  if (recording.visibility !== 'Published' && recording.visibility !== 'Public')
+    return null
+  const { formats } = recording
+  const main =
+    formats.find(format => format.type === 'video') ??
+    formats.find(format => format.type === 'presentation')
+  return main?.url ?? null
+}
+
+/** What a list of recordings sorts by */
+export type RecordingSortKey = 'name' | 'date' | 'length'
+
+/** Sorted by name in the order of the language, by date or by length */
+export function sortedRecordings(
+  recordings: readonly Recording[],
+  sort: { by: RecordingSortKey; direction: 'asc' | 'desc' },
+  lang: string
+): Recording[] {
+  const sign = sort.direction === 'asc' ? 1 : -1
+  const byName = new Intl.Collator(lang, { sensitivity: 'base' })
+  const compare: Record<
+    RecordingSortKey,
+    (a: Recording, b: Recording) => number
+  > = {
+    name: (a, b) => byName.compare(a.name, b.name),
+    date: (a, b) => Date.parse(a.recordedAt) - Date.parse(b.recordedAt),
+    length: (a, b) => a.lengthMinutes - b.lengthMinutes
+  }
+  return [...recordings].sort((a, b) => sign * compare[sort.by](a, b))
+}
+
 /** The visibilities a select offers: the allowed ones, and the current one */
 export const visibilityChoices = (
   allowed: readonly Visibility[],
