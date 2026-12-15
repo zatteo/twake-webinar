@@ -17,7 +17,7 @@ export function AdminScreen(): ReactElement {
       <Route path="recordings" element={<RecordingsAdmin />} />
       <Route path="settings" element={<SettingsAdmin />} />
       <Route path="configuration" element={<ConfigurationAdmin />} />
-      <Route path="*" element={<Navigate to="rooms" replace />} />
+      <Route path="*" element={<Navigate to="/admin/rooms" replace />} />
     </Routes>
   )
 }
