@@ -25,6 +25,11 @@ describe('AdminScreen', () => {
     })
   })
 
+  it('opens an unknown section on the rooms', async () => {
+    renderRoute('/admin/billing', { api: asAdmin() })
+    expect(await title()).toHaveTextContent('Rooms')
+  })
+
   it('moves between its sections from the sidebar', async () => {
     renderRoute('/admin/settings', { api: asAdmin() })
     expect(await title()).toHaveTextContent('Site settings')
