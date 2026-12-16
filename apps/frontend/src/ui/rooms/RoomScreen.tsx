@@ -29,10 +29,9 @@ import { RoomPresentation } from '@/ui/rooms/RoomPresentation'
 import { RoomSettingsList } from '@/ui/rooms/RoomSettingsList'
 import { RoomStatus } from '@/ui/rooms/RoomStatus'
 import {
-  isRoomTab,
-  ROOM_TABS,
   roomPath,
   ROOMS_HOME,
+  roomTabs,
   type RoomTab
 } from '@/ui/rooms/sections'
 import { ShareDialog } from '@/ui/rooms/ShareDialog'
@@ -79,12 +78,14 @@ function TabContent({
           />
         </>
       )
+    case 'settings':
+      return <RoomSettingsList room={room} />
   }
 }
 
 /**
- * Shares the room, starts or joins its session; its owner opens its
- * settings, renames and deletes it from the menu beside them.
+ * Shares the room, starts or joins its session; its owner renames and
+ * deletes it from the menu beside them.
  */
 function RoomActions({
   room,
@@ -156,7 +157,8 @@ function RoomTabs({
   )
   const counts: Record<RoomTab, number> = {
     general: 0,
-    recordings: recordings.data?.length ?? 0
+    recordings: recordings.data?.length ?? 0,
+    settings: 0
   }
   return (
     <>
@@ -177,7 +179,7 @@ function RoomTabs({
         value={tab}
         aria-label={t('room.tabsLabel', { name: room.name })}
       >
-        {ROOM_TABS.map(each => (
+        {roomTabs(scope).map(each => (
           <Tab
             key={each}
             value={each}
@@ -216,31 +218,26 @@ function RoomTabs({
   )
 }
 
-/** The back button, the title of the page, what the room is at, its actions */
+/** The way back to the list, the name of the room, what it is at, its actions */
 function RoomHeader({
   room,
   title,
-  back,
-  onShare,
-  showName = false
+  onShare
 }: {
   room: RoomDetails | undefined
   title: string
-  /** Where the back button goes, and what it says */
-  back: { to: string; label: string }
   onShare: () => void
-  /** Under a title that is not the name of the room */
-  showName?: boolean
 }): ReactElement {
   const t = useT()
   const navigate = useNavigate()
+  const back = t('room.back', { list: t('rooms.title') })
   return (
     <div className="u-flex u-flex-items-center u-flex-wrap u-mb-1">
-      <Tooltip title={back.label}>
+      <Tooltip title={back}>
         <IconButton
           className="u-mr-half"
-          aria-label={back.label}
-          onClick={() => void navigate(back.to)}
+          aria-label={back}
+          onClick={() => void navigate(ROOMS_HOME)}
         >
           <Icon icon={Previous} />
         </IconButton>
@@ -256,17 +253,6 @@ function RoomHeader({
         </Typography>
         {room && (
           <div className="u-flex u-flex-items-center">
-            {showName && (
-              <Typography
-                variant="caption"
-                color="textSecondary"
-                noWrap
-                className="u-mr-half"
-                data-testid="room-name"
-              >
-                {room.name}
-              </Typography>
-            )}
             {room.online && (
               <Chip
                 square
@@ -288,25 +274,24 @@ function RoomHeader({
 
 /**
  * The page of a room, opened by a double click on its row or from its menu:
- * its overview and its recordings, each in a tab with its own address, and
- * the page of its settings. Each change is saved at once.
+ * its overview, its recordings and its settings, each in a tab with its own
+ * address. Each change is saved at once.
  */
 export function RoomScreen({ scope }: { scope: RoomScope }): ReactElement {
   const t = useT()
   const { friendlyId = '', view = 'general' } = useParams()
   const room = useRoom(friendlyId)
   const [sharing, setSharing] = useState(false)
-  const inSettings = view === 'settings' && scope === 'mine'
   const name = room.data?.name ?? t('room.detail')
-  const settings = t('room.views.settings')
-  useDocumentTitle(inSettings ? `${settings} - ${name}` : name)
+  useDocumentTitle(name)
 
   // A room shared with the user has its own address, without settings
   if (scope === 'mine' && room.data?.access === 'shared') {
     return <Navigate to={roomPath('shared', friendlyId)} replace />
   }
-  // A view the user cannot see, or none of the room: its overview
-  if (!inSettings && !isRoomTab(view)) {
+  // A tab the user cannot see, or none of the room: its overview
+  const tab = roomTabs(scope).find(each => each === view)
+  if (tab === undefined) {
     return <Navigate to={roomPath(scope, friendlyId)} replace />
   }
   const share = () => {
@@ -314,29 +299,9 @@ export function RoomScreen({ scope }: { scope: RoomScope }): ReactElement {
   }
   return (
     <ListPane data-testid="room-detail">
-      <RoomHeader
-        room={room.data}
-        title={inSettings ? settings : name}
-        back={
-          inSettings
-            ? {
-                to: roomPath(scope, friendlyId),
-                label: t('room.back', { list: name })
-              }
-            : {
-                to: ROOMS_HOME,
-                label: t('room.back', { list: t('rooms.title') })
-              }
-        }
-        onShare={share}
-        showName={inSettings}
-      />
+      <RoomHeader room={room.data} title={name} onShare={share} />
       {room.isSuccess ? (
-        inSettings || !isRoomTab(view) ? (
-          <RoomSettingsList room={room.data} />
-        ) : (
-          <RoomTabs room={room.data} scope={scope} tab={view} onShare={share} />
-        )
+        <RoomTabs room={room.data} scope={scope} tab={tab} onShare={share} />
       ) : room.isPending ? (
         <CircularProgress aria-label={t('app.loading')} />
       ) : (

@@ -156,7 +156,7 @@ async function prepareLecture(
   await page.reload()
   await expect(settingSwitch(page, 'Mute people when they join')).toBeChecked()
 
-  await page.getByRole('button', { name: `Back to ${name}` }).click()
+  await page.getByRole('tab', { name: 'Overview' }).click()
   await page.getByTestId('presentation-input').setInputFiles({
     name: 'slides.pdf',
     mimeType: 'application/pdf',
@@ -240,7 +240,7 @@ test('a room opens on its page from the menu of its row only', async ({
   await expect(page.getByTestId('room-panel-general')).toBeVisible()
   await closeRoom(page)
 
-  // Settings opens it on its settings, the back button returns to the room
+  // Settings opens it on that tab, the back button returns to the list
   await editRoom(page, name)
   await expect(page).toHaveURL(/\/rooms\/[^/]+\/settings$/)
   await closeRoom(page)

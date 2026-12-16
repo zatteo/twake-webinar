@@ -80,7 +80,7 @@
     "tabsLabel": "Sections of %{name}",
     "views": {
       "general": "Overview",
-      "settings": "Room settings",
+      "settings": "Settings",
       "recordings": "Recordings"
     }
   },

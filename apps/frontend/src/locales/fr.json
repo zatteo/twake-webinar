@@ -80,7 +80,7 @@
     "tabsLabel": "Rubriques de %{name}",
     "views": {
       "general": "Aperçu",
-      "settings": "Paramètres de la salle",
+      "settings": "Paramètres",
       "recordings": "Enregistrements"
     }
   },

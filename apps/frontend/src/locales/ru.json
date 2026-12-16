@@ -80,7 +80,7 @@
     "tabsLabel": "Разделы %{name}",
     "views": {
       "general": "Обзор",
-      "settings": "Настройки комнаты",
+      "settings": "Настройки",
       "recordings": "Записи"
     }
   },

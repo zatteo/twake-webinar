@@ -80,7 +80,7 @@
     "tabsLabel": "Bereiche von %{name}",
     "views": {
       "general": "Übersicht",
-      "settings": "Raumeinstellungen",
+      "settings": "Einstellungen",
       "recordings": "Aufzeichnungen"
     }
   },
