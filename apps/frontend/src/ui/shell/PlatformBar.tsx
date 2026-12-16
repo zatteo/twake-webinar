@@ -10,10 +10,13 @@ import { useSession } from '@/ui/session/SessionProvider'
  * from its fallback; a sign-in button for a guest.
  */
 export function PlatformBar({
-  search
+  search,
+  right
 }: {
   /** The search of the app, in the middle of the bar */
   search?: ReactNode
+  /** What the app adds on the right of the bar, before the apps and the account */
+  right?: ReactNode
 }): ReactElement {
   const t = useT()
   const { user, sdk, signIn, signOut } = useSession()
@@ -33,7 +36,7 @@ export function PlatformBar({
       fallback={fallback}
       slots={
         user
-          ? { search }
+          ? { search, right }
           : {
               right: (
                 <Button onClick={() => void signIn()}>{t('app.signIn')}</Button>

@@ -1,16 +1,15 @@
-import { FeedbackButton, getFeedbackLabels } from '@linagora/twake-feedback'
-import { useColorScheme, useMediaQuery, useTheme } from '@linagora/twake-mui'
+import { FeedbackBarButton, getFeedbackLabels } from '@linagora/twake-feedback'
+import { useColorScheme } from '@linagora/twake-mui'
 import { useCallback, useEffect, type ReactElement } from 'react'
 
 import type { FeedbackWidget } from '@/application/reporting'
 import { useLang } from '@/ui/i18n/useI18n'
 import { useReporting } from '@/ui/reporting/ReportingProvider'
 
-// Room for the bottom navigation of phones (64px) and the floating button
-// above it (56px and its edge)
-const PHONE_BOTTOM_ROOM = 136
-
-/** The draggable feedback button, when feedback is on. Mounted by the shell. */
+/**
+ * The feedback button of the Twake apps, when feedback is on: an icon button
+ * made for the right of the top bar.
+ */
 export function AppFeedback(): ReactElement | null {
   const { feedback } = useReporting()
 
@@ -19,8 +18,6 @@ export function AppFeedback(): ReactElement | null {
 
 function Button({ feedback }: { feedback: FeedbackWidget }): ReactElement {
   const lang = useLang()
-  const theme = useTheme()
-  const mobile = useMediaQuery(theme.breakpoints.down('lg'))
   const { colorScheme = 'system' } = useColorScheme()
   // The feedback form knows light and dark only: high contrast is light
   const formScheme = colorScheme === 'contrast' ? 'light' : colorScheme
@@ -35,11 +32,5 @@ function Button({ feedback }: { feedback: FeedbackWidget }): ReactElement {
     [feedback, lang]
   )
 
-  return (
-    <FeedbackButton
-      attach={attach}
-      storageKey="twake-webinar"
-      bottomOffset={mobile ? PHONE_BOTTOM_ROOM : 0}
-    />
-  )
+  return <FeedbackBarButton attach={attach} />
 }

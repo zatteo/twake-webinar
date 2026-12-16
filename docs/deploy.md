@@ -64,9 +64,10 @@ workplace stacks the bar talks to).
 
 `SENTRY_DSN` turns on error reporting to Sentry, with `SENTRY_ENVIRONMENT`;
 the origin of the DSN joins `connect-src`. `SENTRY_FEEDBACK_ENABLED=true`
-adds the feedback button. Without a DSN nothing leaves the browser. A
-`frontend-vX.Y.Z` release uploads the source maps to the `twake-webinar`
-Sentry project when the repository has a `SENTRY_AUTH_TOKEN` secret.
+adds the feedback button to the top bar. Without a DSN nothing leaves the
+browser. A `frontend-vX.Y.Z` release uploads the source maps to the
+`twake-webinar` Sentry project when the repository has a `SENTRY_AUTH_TOKEN`
+secret.
 
 ## Upgrading from twake-bbb
 

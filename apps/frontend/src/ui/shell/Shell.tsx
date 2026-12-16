@@ -131,7 +131,9 @@ export function Shell(): ReactElement {
   }
   return (
     <NewRoomContext.Provider value={openNewRoom}>
-      <AppFrame top={<PlatformBar search={<GlobalSearch />} />}>
+      <AppFrame
+        top={<PlatformBar search={<GlobalSearch />} right={<AppFeedback />} />}
+      >
         <Layout withTopBar={false}>
           <Sidebar aria-label={t('nav.label')}>
             {!mobile && (
@@ -207,7 +209,6 @@ export function Shell(): ReactElement {
           setCreating(false)
         }}
       />
-      <AppFeedback />
     </NewRoomContext.Provider>
   )
 }
