@@ -1,12 +1,13 @@
 import {
   Alert,
+  Avatar,
   Button,
   Card,
   CardContent,
   Checkbox,
   CircularProgress,
   FormControlLabel,
-  Link,
+  Stack,
   TextField,
   Typography
 } from '@linagora/twake-mui'
@@ -21,8 +22,10 @@ import { Link as RouterLink, useParams } from 'react-router'
 
 import { ApiError } from '@/application/api'
 import type { JoinRefusal } from '@/application/rooms'
+import { initials } from '@/domain/room'
 import { AppLogo } from '@/ds/AppLogo/AppLogo'
 import { GuestFrame } from '@/ds/GuestFrame/GuestFrame'
+import { RoomPicture } from '@/ds/RoomPicture/RoomPicture'
 import { useT } from '@/ui/i18n/useI18n'
 import { useJoinMeeting, usePublicRoom } from '@/ui/queries/rooms'
 import { useWebinarApi } from '@/ui/api/WebinarApiProvider'
@@ -107,11 +110,9 @@ export function JoinScreen(): ReactElement {
             )
           })}
     >
-      {room.isPending && (
-        <CircularProgress className="u-mt-3" aria-label={t('app.loading')} />
-      )}
+      {room.isPending && <CircularProgress aria-label={t('app.loading')} />}
       {room.isError && (
-        <Alert severity="error" role="alert" className="u-mt-3">
+        <Alert severity="error" role="alert">
           {room.error instanceof ApiError && room.error.status === 404
             ? t('app.notFound')
             : t('app.error')}
@@ -119,134 +120,150 @@ export function JoinScreen(): ReactElement {
       )}
       {data && (
         <Card elevation={0} className="u-w-100">
-          <CardContent>
-            <form onSubmit={submit} className="u-flex u-flex-column">
-              <Typography variant="body2" color="text.secondary">
-                {t('join.title')}
-              </Typography>
-              <Typography
-                variant="h3"
-                component="h1"
-                className="u-mv-half u-breakword"
-                data-testid="room-name"
-              >
-                {data.name}
-              </Typography>
-              {data.ownerName && (
-                <Typography color="text.secondary" className="u-mb-1">
-                  {t('join.owner', { name: data.ownerName })}
-                </Typography>
-              )}
-              {user ? (
-                <Typography className="u-mb-1">
-                  {t('join.signedInAs', {
-                    name: user.name ?? user.email ?? ''
-                  })}
-                </Typography>
-              ) : (
-                <TextField
-                  required
-                  margin="dense"
-                  label={t('join.name')}
-                  value={name}
-                  onChange={event => {
-                    setName(event.target.value)
-                  }}
-                  disabled={waiting}
-                  autoComplete="name"
-                  slotProps={{ htmlInput: { maxLength: 100 } }}
-                />
-              )}
-              {(data.viewerAccessCode || data.moderatorAccessCode) &&
-                !data.canStart && (
+          <CardContent className="u-pt-2">
+            <form onSubmit={submit}>
+              <Stack spacing={3}>
+                <Stack spacing={3} className="u-flex-items-center u-ta-center">
+                  <RoomPicture size={64} brand />
+                  <Stack spacing={0.5} className="u-flex-items-center">
+                    <Typography variant="body2" color="text.secondary">
+                      {t('join.title')}
+                    </Typography>
+                    <Typography
+                      variant="h3"
+                      component="h1"
+                      className="u-breakword"
+                      data-testid="room-name"
+                    >
+                      {data.name}
+                    </Typography>
+                    {data.ownerName && (
+                      <Stack
+                        direction="row"
+                        spacing={1}
+                        className="u-flex-items-center"
+                        data-testid="room-host"
+                      >
+                        <Avatar size="s" aria-hidden="true">
+                          {initials({ name: data.ownerName, email: '' })}
+                        </Avatar>
+                        <Typography variant="caption" color="text.secondary">
+                          {t('join.owner', { name: data.ownerName })}
+                        </Typography>
+                      </Stack>
+                    )}
+                  </Stack>
+                </Stack>
+                {user ? (
+                  <Typography variant="body2" className="u-ta-center">
+                    {t('join.signedInAs', {
+                      name: user.name ?? user.email ?? ''
+                    })}
+                  </Typography>
+                ) : (
                   <TextField
-                    margin="dense"
-                    label={t('join.accessCode')}
-                    value={accessCode}
+                    required
+                    label={t('join.name')}
+                    value={name}
                     onChange={event => {
-                      setAccessCode(event.target.value)
+                      setName(event.target.value)
                     }}
                     disabled={waiting}
-                    helperText={
-                      data.moderatorAccessCode
-                        ? t('join.moderatorCodeHint')
-                        : undefined
-                    }
+                    autoComplete="name"
+                    slotProps={{ htmlInput: { maxLength: 100 } }}
                   />
                 )}
-              {data.record && !data.canStart && (
-                <FormControlLabel
-                  className="u-mt-half"
-                  control={
-                    <Checkbox
-                      checked={consent}
+                {(data.viewerAccessCode || data.moderatorAccessCode) &&
+                  !data.canStart && (
+                    <TextField
+                      label={t('join.accessCode')}
+                      value={accessCode}
                       onChange={event => {
-                        setConsent(event.target.checked)
+                        setAccessCode(event.target.value)
                       }}
                       disabled={waiting}
+                      helperText={
+                        data.moderatorAccessCode
+                          ? t('join.moderatorCodeHint')
+                          : undefined
+                      }
                     />
-                  }
-                  label={t('join.consent')}
-                />
-              )}
-              {refusal && (
-                <Alert severity="warning" role="alert" className="u-mt-1">
-                  {t(refusal)}
-                </Alert>
-              )}
-              {refusal === 'join.authRequired' && !user && (
-                <Button
-                  variant="ghost"
-                  color="secondary"
-                  className="u-mt-half"
-                  onClick={() => void signIn()}
-                >
-                  {t('app.signIn')}
-                </Button>
-              )}
-              {join.isError && (
-                <Alert severity="error" role="alert" className="u-mt-1">
-                  {t('app.error')}
-                </Alert>
-              )}
-              {waiting ? (
-                <Alert
-                  severity="info"
-                  icon={<CircularProgress size={18} />}
-                  role="status"
-                  className="u-mt-1"
-                  data-testid="waiting"
-                >
-                  {t('join.waiting')}
-                </Alert>
-              ) : (
-                <Button
-                  type="submit"
-                  variant="contained"
-                  size="large"
-                  className="u-mt-1"
-                  disabled={join.isPending || (!user && !name.trim())}
-                >
-                  {t('join.join')}
-                </Button>
-              )}
-              <div className="u-flex u-flex-wrap u-mt-1">
-                {data.canStart && (
-                  <Link
-                    component={RouterLink}
-                    to={`/rooms/${data.friendlyId}`}
-                    className="u-mr-1"
-                  >
-                    {t('join.manage')}
-                  </Link>
+                  )}
+                {data.record && !data.canStart && (
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        checked={consent}
+                        onChange={event => {
+                          setConsent(event.target.checked)
+                        }}
+                        disabled={waiting}
+                      />
+                    }
+                    label={t('join.consent')}
+                  />
                 )}
-                <Link
-                  component={RouterLink}
-                  to={`/rooms/${data.friendlyId}/public_recordings`}
-                >
-                  {t('join.recordings')}
-                </Link>
-              </div>
+                {refusal && (
+                  <Alert severity="warning" role="alert">
+                    {t(refusal)}
+                  </Alert>
+                )}
+                {refusal === 'join.authRequired' && !user && (
+                  <Button
+                    variant="ghost"
+                    color="secondary"
+                    onClick={() => void signIn()}
+                  >
+                    {t('app.signIn')}
+                  </Button>
+                )}
+                {join.isError && (
+                  <Alert severity="error" role="alert">
+                    {t('app.error')}
+                  </Alert>
+                )}
+                <Stack spacing={2}>
+                  {waiting ? (
+                    <Alert
+                      severity="info"
+                      icon={<CircularProgress size={18} />}
+                      role="status"
+                      data-testid="waiting"
+                    >
+                      {t('join.waiting')}
+                    </Alert>
+                  ) : (
+                    <Button
+                      type="submit"
+                      variant="contained"
+                      size="large"
+                      disabled={join.isPending || (!user && !name.trim())}
+                    >
+                      {t('join.join')}
+                    </Button>
+                  )}
+                  <Stack>
+                    {data.canStart && (
+                      <Button
+                        variant="text"
+                        size="large"
+                        component={RouterLink}
+                        to={`/rooms/${data.friendlyId}`}
+                      >
+                        {t('join.manage')}
+                      </Button>
+                    )}
+                    <Button
+                      variant="text"
+                      size="large"
+                      component={RouterLink}
+                      to={`/rooms/${data.friendlyId}/public_recordings`}
+                    >
+                      {t('join.recordings')}
+                    </Button>
+                  </Stack>
+                </Stack>
+              </Stack>
             </form>
           </CardContent>
         </Card>
