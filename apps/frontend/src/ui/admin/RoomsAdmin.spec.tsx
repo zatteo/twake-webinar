@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
+import { ApiError } from '@/application/api'
 import { aMe, aRoom, fakeWebinarApi } from '@/testing/fakeWebinarApi'
 import { renderRoute } from '@/testing/renderWithProviders'
 
@@ -85,5 +86,23 @@ describe('RoomsAdmin', () => {
       ])
     })
     expect(api.data.rooms.map(room => room.name)).toEqual(['Weekly', 'Idle'])
+  })
+
+  it('says so when a room could not be deleted, and keeps it', async () => {
+    const { api } = organization()
+    api.deleteRoom = () => Promise.reject(new ApiError(500, 'server_error'))
+    renderRoute('/admin/rooms', { api })
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'More actions for Retro' })
+    )
+    fireEvent.click(
+      await screen.findByRole('menuitem', { name: 'Delete room' })
+    )
+    const dialog = await screen.findByRole('dialog')
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Delete' }))
+    expect(
+      await screen.findByText('Something went wrong. Try again.')
+    ).toBeInTheDocument()
+    expect(rows()).toHaveLength(3)
   })
 })

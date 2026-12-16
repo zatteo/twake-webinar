@@ -16,6 +16,7 @@ import type {
 } from '@/domain/room'
 import { useWebinarApi } from '@/ui/api/WebinarApiProvider'
 import { keys } from '@/ui/queries/keys'
+import { useFailureAlert } from '@/ui/shell/useFailureAlert'
 
 export function useAdminRooms(query: string): UseQueryResult<Room[]> {
   const api = useWebinarApi()
@@ -74,6 +75,7 @@ export function useConfigureRoomSetting(): UseMutationResult<
   const client = useQueryClient()
   return useMutation({
     mutationFn: ({ name, value }) => api.configureRoomSetting(name, value),
+    onError: useFailureAlert(),
     onSettled: () => client.invalidateQueries()
   })
 }

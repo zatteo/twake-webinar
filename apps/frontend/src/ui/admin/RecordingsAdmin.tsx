@@ -19,6 +19,7 @@ export function RecordingsAdmin(): ReactElement {
       search={
         <ListSearch label={t('recordings.search')} value={q} onChange={setQ} />
       }
+      failed={recordings.isError}
     >
       {recordings.isPending && <ListSkeleton count={4} />}
       {recordings.data?.length === 0 && (
