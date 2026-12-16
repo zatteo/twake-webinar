@@ -5,17 +5,10 @@ import {
   FileTypePdf,
   FileTypeSlide,
   Icon,
-  Sync,
   Trash
 } from '@linagora/twake-icons'
-import {
-  Alert,
-  Button,
-  IconButton,
-  Tooltip,
-  Typography
-} from '@linagora/twake-mui'
-import { useEffect, useState, type ReactElement } from 'react'
+import { Button, IconButton, Tooltip, Typography } from '@linagora/twake-mui'
+import { useEffect, useState, type ReactElement, type ReactNode } from 'react'
 
 import {
   presentationPreview,
@@ -38,12 +31,7 @@ import {
   useLang,
   useT
 } from '@/ui/i18n/useI18n'
-import {
-  usePresentationFile,
-  useRemovePresentation,
-  useUploadPresentation
-} from '@/ui/queries/rooms'
-import { UploadButton } from '@/ui/rooms/UploadButton'
+import { usePresentationFile, useRemovePresentation } from '@/ui/queries/rooms'
 
 /** What the browser may draw of the file, from its name, before reading it */
 function previewOfName(filename: string): PresentationPreview | null {
@@ -89,15 +77,18 @@ function sourceOf(
 export function PresentationCard({
   room,
   presentation,
-  manage
+  replace
 }: {
   room: RoomDetails
   presentation: PresentationFile
-  manage: boolean
+  /**
+   * The buttons that replace it, shown with the one that removes it to who
+   * may change it. Null for the others.
+   */
+  replace: ReactNode
 }): ReactElement {
   const t = useT()
   const lang = useLang()
-  const upload = useUploadPresentation(room.friendlyId)
   const remove = useRemovePresentation(room.friendlyId)
   const [viewing, setViewing] = useState(false)
   const { filename } = presentation
@@ -174,16 +165,9 @@ export function PresentationCard({
           >
             {t('presentation.preview')}
           </Button>
-          {manage && (
+          {replace !== null && (
             <>
-              <UploadButton
-                label={t('presentation.replace')}
-                icon={Sync}
-                loading={upload.isPending}
-                onFile={chosen => {
-                  upload.mutate(chosen)
-                }}
-              />
+              {replace}
               <Tooltip title={t('presentation.remove')}>
                 <IconButton
                   size="small"
@@ -198,11 +182,6 @@ export function PresentationCard({
             </>
           )}
         </div>
-        {upload.isError && (
-          <Alert severity="error" role="alert" className="u-mt-half">
-            {t('app.error')}
-          </Alert>
-        )}
       </div>
       {viewing && (
         <SlideViewer

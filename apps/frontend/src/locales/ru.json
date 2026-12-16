@@ -148,7 +148,6 @@
     "position": "%{page} / %{pages}",
     "slides": "%{smart_count} страница |||| %{smart_count} страницы |||| %{smart_count} страниц",
     "details": "%{size} · Добавлено: %{date}",
-    "replace": "Заменить",
     "ready": "Будет готова к показу, когда начнётся сеанс."
   },
   "recordings": {
