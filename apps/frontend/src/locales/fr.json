@@ -18,8 +18,7 @@
   "nav": {
     "label": "Navigation de Webinar",
     "rooms": "Salles",
-    "recordings": "Enregistrements",
-    "admin": "Administration"
+    "recordings": "Enregistrements"
   },
   "rooms": {
     "title": "Salles",
@@ -30,20 +29,15 @@
     "empty": "Une salle garde le même lien d'une session à l'autre, ses réglages et ses enregistrements.",
     "sharedEmptyTitle": "Aucune salle partagée avec vous",
     "sharedEmpty": "Les salles que vos collègues partagent avec vous s'affichent ici.",
-    "search": "Rechercher une salle",
-    "noMatch": "Aucune salle ne correspond à votre recherche.",
     "sharedBy": "Partagée par %{name}",
     "online": "En cours",
-    "noSession": "Aucune session pour l'instant",
     "start": "Démarrer",
     "join": "Rejoindre",
     "copy": "Copier le lien",
     "copied": "Lien copié",
     "limit": "Vous avez atteint la limite de %{count} salles.",
     "columns": {
-      "name": "Nom",
-      "lastSession": "Dernière session",
-      "owner": "Propriétaire"
+      "name": "Nom"
     },
     "created": "Créée : %{date}",
     "copyShort": "Copier",
@@ -157,7 +151,6 @@
     "openFormat": "Ouvrir %{format}",
     "emptyTitle": "Aucun enregistrement pour l'instant",
     "emptyText": "Les enregistrements de vos réunions s'affichent ici une fois traités par BBB.",
-    "noMatch": "Aucun enregistrement ne correspond à votre recherche.",
     "roomEmptyText": "Les enregistrements de cette salle apparaissent ici une fois traités par BBB.",
     "name": "Nom",
     "minutes": "%{count} min",
@@ -168,7 +161,6 @@
     "deleteConfirm": "Supprimer cet enregistrement ? C'est définitif.",
     "public": "Enregistrements publics de %{name}",
     "publicEmpty": "Cette salle n'a aucun enregistrement public.",
-    "search": "Rechercher un enregistrement",
     "Published": "Publié",
     "Unpublished": "Non publié",
     "Protected": "Protégé",
@@ -190,7 +182,6 @@
       "length": "Durée"
     },
     "changeVisibility": "Modifier la visibilité",
-    "adminEmptyText": "Les enregistrements de toutes les salles de votre organisation apparaissent ici une fois traités par BBB.",
     "who": {
       "Published": "Toute personne qui a le lien peut le voir.",
       "Unpublished": "Personne ne peut le voir.",
@@ -217,32 +208,6 @@
     "signedInAs": "Connecté en tant que %{name}",
     "manage": "Gérer cette salle",
     "recordings": "Enregistrements publics"
-  },
-  "admin": {
-    "title": "Administration",
-    "tabs": {
-      "rooms": "Salles",
-      "recordings": "Enregistrements",
-      "settings": "Réglages du site",
-      "configuration": "Configuration des salles"
-    },
-    "save": "Enregistrer",
-    "saved": "Enregistré",
-    "features": "Fonctionnalités",
-    "shareRooms": "Autoriser le partage des salles",
-    "presentationUpload": "Autoriser l'import de présentations",
-    "canRecord": "Autoriser l'enregistrement",
-    "roomLimit": "Salles par personne (vide : pas de limite)",
-    "recordings": "Enregistrements",
-    "defaultVisibility": "Visibilité par défaut des enregistrements",
-    "allowedVisibilities": "Visibilités que les membres peuvent choisir",
-    "configurationHelp": "Pour chaque réglage de salle, choisissez si les membres peuvent le modifier.",
-    "configuration": {
-      "true": "Toujours activé",
-      "false": "Désactivé",
-      "optional": "Au choix",
-      "default_enabled": "Au choix, activé par défaut"
-    }
   },
   "liveRooms": {
     "label": "Salles en cours",

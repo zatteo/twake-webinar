@@ -1,7 +1,6 @@
 import type { ReactElement } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
 
-import { AdminScreen } from '@/ui/admin/AdminScreen'
 import { JoinScreen } from '@/ui/join/JoinScreen'
 import { PublicRecordingsScreen } from '@/ui/recordings/PublicRecordingsScreen'
 import { RecordingsScreen } from '@/ui/recordings/RecordingsScreen'
@@ -43,7 +42,6 @@ export function AppRoutes(): ReactElement {
           element={<RoomScreen scope="shared" />}
         />
         <Route path="/recordings" element={<RecordingsScreen />} />
-        <Route path="/admin/*" element={<AdminScreen />} />
         <Route path="/auth/callback" element={<Navigate to="/" replace />} />
         <Route path="*" element={<NotFoundScreen />} />
       </Route>

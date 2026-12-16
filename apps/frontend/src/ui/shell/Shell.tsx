@@ -1,4 +1,4 @@
-import { Gear, Icon, Peoples, Plus, Videos } from '@linagora/twake-icons'
+import { Icon, Peoples, Plus, Videos } from '@linagora/twake-icons'
 import {
   Alert,
   CircularProgress,
@@ -27,7 +27,6 @@ import {
 import { Outlet, useLocation, useNavigate } from 'react-router'
 
 import { AppFrame, FabSlot, ViewRoot } from '@/ds/AppFrame/AppFrame'
-import { ADMIN_SECTIONS } from '@/ui/admin/sections'
 import { useT } from '@/ui/i18n/useI18n'
 import { useMe } from '@/ui/queries/account'
 import { NewRoomDialog } from '@/ui/rooms/NewRoomDialog'
@@ -45,7 +44,6 @@ interface Entry {
   key: string
   icon: typeof Peoples
   match: (path: string) => boolean
-  admin?: boolean
 }
 
 const ENTRIES: Entry[] = [
@@ -61,13 +59,6 @@ const ENTRIES: Entry[] = [
     key: 'nav.recordings',
     icon: Videos,
     match: path => path.startsWith('/recordings')
-  },
-  {
-    to: '/admin/rooms',
-    key: 'nav.admin',
-    icon: Gear,
-    match: path => path.startsWith('/admin'),
-    admin: true
   }
 ]
 
@@ -75,18 +66,16 @@ function NavEntry({
   to,
   selected,
   icon,
-  label,
-  variant = 'primary'
+  label
 }: {
   to: string
   selected: boolean
-  icon?: Entry['icon']
+  icon: Entry['icon']
   label: string
-  variant?: 'primary' | 'secondary'
 }): ReactElement {
   const navigate = useNavigate()
   return (
-    <NavItem variant={variant} selected={selected}>
+    <NavItem selected={selected}>
       <NavLink
         role="link"
         selected={selected}
@@ -94,7 +83,7 @@ function NavEntry({
         data-href={to}
         onClick={() => void navigate(to)}
       >
-        {icon && <NavIcon icon={icon} />}
+        <NavIcon icon={icon} />
         <NavText>{label}</NavText>
       </NavLink>
     </NavItem>
@@ -125,7 +114,6 @@ export function Shell(): ReactElement {
     if (!kept) content.current?.focus()
   }, [pathname])
 
-  const entries = ENTRIES.filter(entry => !entry.admin || me.data?.isAdmin)
   const openNewRoom = () => {
     setCreating(true)
   }
@@ -148,7 +136,7 @@ export function Shell(): ReactElement {
               </div>
             )}
             <Nav>
-              {entries.map(entry => (
+              {ENTRIES.map(entry => (
                 <NavEntry
                   key={entry.to}
                   to={entry.to}
@@ -157,17 +145,6 @@ export function Shell(): ReactElement {
                   label={t(entry.key)}
                 />
               ))}
-              {!mobile &&
-                pathname.startsWith('/admin') &&
-                ADMIN_SECTIONS.map(section => (
-                  <NavEntry
-                    key={section}
-                    variant="secondary"
-                    to={`/admin/${section}`}
-                    selected={pathname.startsWith(`/admin/${section}`)}
-                    label={t(`admin.tabs.${section}`)}
-                  />
-                ))}
             </Nav>
           </Sidebar>
           <Main>
@@ -191,16 +168,14 @@ export function Shell(): ReactElement {
           </Main>
         </Layout>
       </AppFrame>
-      {!pathname.startsWith('/admin') && (
-        <FabSlot>
-          <ExtendableFab
-            color="primary"
-            label={t('rooms.create')}
-            icon={Plus}
-            onClick={openNewRoom}
-          />
-        </FabSlot>
-      )}
+      <FabSlot>
+        <ExtendableFab
+          color="primary"
+          label={t('rooms.create')}
+          icon={Plus}
+          onClick={openNewRoom}
+        />
+      </FabSlot>
       <NewRoomDialog
         open={creating}
         onClose={() => {

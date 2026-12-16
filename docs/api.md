@@ -53,6 +53,11 @@ shapes are the zod schemas of `packages/api-contract`.
 
 ## Administration (organization admins and owners)
 
+Webinar has no screen for these routes: the Twake admin app calls them with
+the access token of the admin, whose audience must hold `OIDC_AUDIENCE`. It
+also deletes rooms and recordings and changes recordings with the routes
+above, which let the admins of the organization in.
+
 | Route                                                      |                                                                   |
 | ---------------------------------------------------------- | ----------------------------------------------------------------- |
 | `GET /api/admin/rooms?q=`                                  | All rooms of the organization                                     |

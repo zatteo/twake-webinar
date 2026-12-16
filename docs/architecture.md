@@ -91,9 +91,10 @@ its headers, as in Twake Drive. A room has its own page (`/rooms/:id`: its
 link, its presentation and its people, then its recordings) and one for its
 settings (`/rooms/:id/settings`); a room shared with the user has the first
 under `/shared/:id`. The last four rooms in progress stay above every view.
-The administration has its sections under its sidebar entry. Screens use
-twake-mui components and twake-css classes only; what twake-mui lacks lives
-in `src/ds/`, listed in [twake-mui gaps](twake-mui-gaps.md).
+Organizations are administered from the Twake admin app, which calls
+`/api/admin/*` ([API](api.md)). Screens use twake-mui components and twake-css
+classes only; what twake-mui lacks lives in `src/ds/`, listed in [twake-mui
+gaps](twake-mui-gaps.md).
 
 ### Layers
 
@@ -118,8 +119,8 @@ flowchart LR
   settings a room shows, the switch value of a setting, the file name of a
   recording in Drive). No framework, no other layer.
 - `application/` holds the types the screens work with and the ports:
-  `WebinarApi` (the backend: `AccountApi`, `RoomsApi`, `RecordingsApi`,
-  `AdminApi`), `SessionService` (the SSO), `Drive` (Twake Drive on the
+  `WebinarApi` (the backend: `AccountApi`, `RoomsApi`, `RecordingsApi`),
+  `SessionService` (the SSO), `Drive` (Twake Drive on the
   Workplace), and `ApiError`. No framework.
 - `adapters/http/` implements `WebinarApi`. It is the only place that knows
   the wire format: it imports `@twake-webinar/api-contract` and zod, checks its
@@ -133,7 +134,7 @@ flowchart LR
 - `app/` puts the providers together (`AppProviders`), the routes and the
   query client.
 - `ui/` holds the screens and hooks, one folder per area (`rooms`, `join`,
-  `recordings`, `admin`, `shell`). It reaches the backend only through
+  `recordings`, `shell`). It reaches the backend only through
   `useWebinarApi()`, the session through `useSession()` and Drive through
   `useDrive()`, whose providers `app/` gives the adapters to. Its queries and
   mutations live in `ui/queries/`, and every query key in `ui/queries/keys.ts`.

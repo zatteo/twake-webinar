@@ -96,7 +96,7 @@ export async function closeRoom(page: Page): Promise<void> {
   await expect(page.getByTestId('room-detail')).toHaveCount(0)
 }
 
-/** A switch of the room settings (or of the administration), by its label. */
+/** A switch of the room settings, by its label. */
 export function settingSwitch(page: Page, label: string): Locator {
   return page
     .getByRole('switch', { name: label })

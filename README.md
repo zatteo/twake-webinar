@@ -2,7 +2,7 @@
 
 The Twake front end of [BigBlueButton](https://bigbluebutton.org), in place of
 Greenlight: rooms with a permanent link, meetings, recordings, sharing within
-an organization, and an administration per organization. It speaks to BBB
+an organization, and an administration API per organization. It speaks to BBB
 exactly as Greenlight does, so rooms and recordings move between the two.
 
 | Folder                  | What                                                            |

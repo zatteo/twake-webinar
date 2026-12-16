@@ -18,8 +18,7 @@
   "nav": {
     "label": "Webinar-Navigation",
     "rooms": "Räume",
-    "recordings": "Aufzeichnungen",
-    "admin": "Verwaltung"
+    "recordings": "Aufzeichnungen"
   },
   "rooms": {
     "title": "Räume",
@@ -30,20 +29,15 @@
     "empty": "Ein Raum behält für jede Sitzung denselben Link, dieselben Einstellungen und dieselben Aufzeichnungen.",
     "sharedEmptyTitle": "Kein Raum mit Ihnen geteilt",
     "sharedEmpty": "Räume, die Kollegen mit Ihnen teilen, erscheinen hier.",
-    "search": "Räume durchsuchen",
-    "noMatch": "Kein Raum entspricht Ihrer Suche.",
     "sharedBy": "Geteilt von %{name}",
     "online": "Läuft",
-    "noSession": "Noch keine Sitzung",
     "start": "Starten",
     "join": "Beitreten",
     "copy": "Link kopieren",
     "copied": "Link kopiert",
     "limit": "Sie haben das Limit von %{count} Räumen erreicht.",
     "columns": {
-      "name": "Name",
-      "lastSession": "Letzte Sitzung",
-      "owner": "Eigentümer"
+      "name": "Name"
     },
     "created": "Erstellt: %{date}",
     "copyShort": "Kopieren",
@@ -157,7 +151,6 @@
     "openFormat": "%{format} öffnen",
     "emptyTitle": "Noch keine Aufzeichnung",
     "emptyText": "Aufzeichnungen Ihrer Meetings erscheinen hier, sobald BBB sie verarbeitet hat.",
-    "noMatch": "Keine Aufzeichnung entspricht Ihrer Suche.",
     "roomEmptyText": "Die Aufzeichnungen dieses Raums erscheinen hier, sobald BBB sie verarbeitet hat.",
     "name": "Name",
     "minutes": "%{count} Min.",
@@ -168,7 +161,6 @@
     "deleteConfirm": "Diese Aufzeichnung löschen? Dies kann nicht rückgängig gemacht werden.",
     "public": "Öffentliche Aufzeichnungen von %{name}",
     "publicEmpty": "Dieser Raum hat keine öffentliche Aufzeichnung.",
-    "search": "Aufzeichnungen durchsuchen",
     "Published": "Veröffentlicht",
     "Unpublished": "Nicht veröffentlicht",
     "Protected": "Geschützt",
@@ -190,7 +182,6 @@
       "length": "Dauer"
     },
     "changeVisibility": "Sichtbarkeit ändern",
-    "adminEmptyText": "Die Aufzeichnungen aller Räume Ihrer Organisation erscheinen hier, sobald BBB sie verarbeitet hat.",
     "who": {
       "Published": "Jeder mit dem Link kann sie ansehen.",
       "Unpublished": "Niemand kann sie ansehen.",
@@ -217,32 +208,6 @@
     "signedInAs": "Angemeldet als %{name}",
     "manage": "Diesen Raum verwalten",
     "recordings": "Öffentliche Aufzeichnungen"
-  },
-  "admin": {
-    "title": "Verwaltung",
-    "tabs": {
-      "rooms": "Räume",
-      "recordings": "Aufzeichnungen",
-      "settings": "Website-Einstellungen",
-      "configuration": "Raumkonfiguration"
-    },
-    "save": "Speichern",
-    "saved": "Gespeichert",
-    "features": "Funktionen",
-    "shareRooms": "Benutzern das Teilen von Räumen erlauben",
-    "presentationUpload": "Benutzern das Hochladen von Präsentationen erlauben",
-    "canRecord": "Aufzeichnung erlauben",
-    "roomLimit": "Räume pro Benutzer (leer: unbegrenzt)",
-    "recordings": "Aufzeichnungen",
-    "defaultVisibility": "Standardsichtbarkeit von Aufzeichnungen",
-    "allowedVisibilities": "Sichtbarkeiten, die Benutzer wählen dürfen",
-    "configurationHelp": "Legen Sie für jede Raumeinstellung fest, ob Mitglieder sie ändern dürfen.",
-    "configuration": {
-      "true": "Immer aktiviert",
-      "false": "Deaktiviert",
-      "optional": "Optional",
-      "default_enabled": "Optional, standardmäßig aktiviert"
-    }
   },
   "liveRooms": {
     "label": "Laufende Räume",

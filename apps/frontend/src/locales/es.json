@@ -18,8 +18,7 @@
   "nav": {
     "label": "Navegación de Webinar",
     "rooms": "Salas",
-    "recordings": "Grabaciones",
-    "admin": "Administración"
+    "recordings": "Grabaciones"
   },
   "rooms": {
     "title": "Salas",
@@ -30,20 +29,15 @@
     "empty": "Una sala mantiene el mismo enlace para todas las sesiones, con su configuración y sus grabaciones.",
     "sharedEmptyTitle": "Ninguna sala compartida contigo",
     "sharedEmpty": "Las salas que tus compañeros compartan contigo aparecerán aquí.",
-    "search": "Buscar salas",
-    "noMatch": "Ninguna sala coincide con tu búsqueda.",
     "sharedBy": "Compartida por %{name}",
     "online": "En curso",
-    "noSession": "Aún no hay sesiones",
     "start": "Iniciar",
     "join": "Unirse",
     "copy": "Copiar enlace",
     "copied": "Enlace copiado",
     "limit": "Has alcanzado el límite de %{count} salas.",
     "columns": {
-      "name": "Nombre",
-      "lastSession": "Última sesión",
-      "owner": "Propietario"
+      "name": "Nombre"
     },
     "created": "Creada: %{date}",
     "copyShort": "Copiar",
@@ -157,7 +151,6 @@
     "openFormat": "Abrir %{format}",
     "emptyTitle": "Aún no hay grabaciones",
     "emptyText": "Las grabaciones de tus reuniones aparecerán aquí cuando BBB las haya procesado.",
-    "noMatch": "Ninguna grabación coincide con tu búsqueda.",
     "roomEmptyText": "Las grabaciones de esta sala aparecen aquí cuando BBB las ha procesado.",
     "name": "Nombre",
     "minutes": "%{count} min",
@@ -168,7 +161,6 @@
     "deleteConfirm": "¿Eliminar esta grabación? Esta acción no se puede deshacer.",
     "public": "Grabaciones públicas de %{name}",
     "publicEmpty": "Esta sala no tiene grabaciones públicas.",
-    "search": "Buscar grabaciones",
     "Published": "Publicada",
     "Unpublished": "No publicada",
     "Protected": "Protegida",
@@ -190,7 +182,6 @@
       "length": "Duración"
     },
     "changeVisibility": "Cambiar la visibilidad",
-    "adminEmptyText": "Las grabaciones de todas las salas de su organización aparecen aquí una vez que BBB las ha procesado.",
     "who": {
       "Published": "Cualquiera con el enlace puede verla.",
       "Unpublished": "Nadie puede verla.",
@@ -217,32 +208,6 @@
     "signedInAs": "Sesión iniciada como %{name}",
     "manage": "Gestionar esta sala",
     "recordings": "Grabaciones públicas"
-  },
-  "admin": {
-    "title": "Administración",
-    "tabs": {
-      "rooms": "Salas",
-      "recordings": "Grabaciones",
-      "settings": "Ajustes del sitio",
-      "configuration": "Configuración de salas"
-    },
-    "save": "Guardar",
-    "saved": "Guardado",
-    "features": "Funciones",
-    "shareRooms": "Permitir a los usuarios compartir salas",
-    "presentationUpload": "Permitir a los usuarios subir presentaciones",
-    "canRecord": "Permitir grabar",
-    "roomLimit": "Salas por usuario (vacío: sin límite)",
-    "recordings": "Grabaciones",
-    "defaultVisibility": "Visibilidad predeterminada de las grabaciones",
-    "allowedVisibilities": "Visibilidades que los usuarios pueden elegir",
-    "configurationHelp": "Para cada ajuste de sala, elige si los miembros pueden cambiarlo.",
-    "configuration": {
-      "true": "Siempre activado",
-      "false": "Desactivado",
-      "optional": "Opcional",
-      "default_enabled": "Opcional, activado por defecto"
-    }
   },
   "liveRooms": {
     "label": "Salas en curso",

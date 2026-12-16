@@ -267,50 +267,6 @@ export function httpWebinarApi(
         schemas.recordingFile,
         'GET',
         route`/recordings/${recordId}/file`
-      ),
-
-    adminRooms: async query =>
-      (
-        await parsed(
-          'admin rooms',
-          schemas.rooms,
-          'GET',
-          `/admin/rooms${search(query)}`
-        )
-      ).rooms,
-    adminRecordings: async query =>
-      (
-        await parsed(
-          'admin recordings',
-          schemas.recordings,
-          'GET',
-          `/admin/recordings${search(query)}`
-        )
-      ).recordings,
-    organizationSettings: () =>
-      parsed(
-        'organization settings',
-        schemas.organizationSettings,
-        'GET',
-        '/admin/settings'
-      ),
-    saveOrganizationSettings: settings =>
-      call(
-        'PUT',
-        '/admin/settings',
-        settings satisfies Body<'organizationSettingsSchema'>
-      ),
-    roomConfiguration: () =>
-      parsed(
-        'room configuration',
-        schemas.roomConfiguration,
-        'GET',
-        '/admin/room-configuration'
-      ),
-    configureRoomSetting: (name, value) =>
-      call('PUT', '/admin/room-configuration', {
-        name,
-        value
-      } satisfies Body<'roomConfigurationBody'>)
+      )
   }
 }
