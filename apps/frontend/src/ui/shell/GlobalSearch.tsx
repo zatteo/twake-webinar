@@ -1,4 +1,3 @@
-import { Peoples, Videos } from '@linagora/twake-icons'
 import { Autocomplete, SearchBar, Typography } from '@linagora/twake-mui'
 import { useState, type ReactElement } from 'react'
 import { useNavigate } from 'react-router'
@@ -132,7 +131,7 @@ export function GlobalSearch(): ReactElement {
       )}
       renderOption={({ key, ...props }, result) => (
         <li key={key} {...props} data-testid="search-result">
-          <RowIcon icon={result.kind === 'room' ? Peoples : Videos} />
+          <RowIcon kind={result.kind} />
           <div className="u-ellipsis">
             <Typography variant="body2" color="textPrimary" noWrap>
               {nameOf(result)}
