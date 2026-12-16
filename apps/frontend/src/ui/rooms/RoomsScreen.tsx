@@ -1,11 +1,4 @@
-import {
-  Icon,
-  Link,
-  Magnifier,
-  Peoples,
-  Plus,
-  Sharings
-} from '@linagora/twake-icons'
+import { Icon, Link, Peoples, Plus, Sharings } from '@linagora/twake-icons'
 import {
   Alert,
   Avatar,
@@ -28,7 +21,6 @@ import { useNavigate, useSearchParams } from 'react-router'
 
 import {
   isRoomFilter,
-  matchingRooms,
   passesFilter,
   ROOM_FILTERS,
   scopeOf,
@@ -46,7 +38,7 @@ import { RoomMenu } from '@/ui/rooms/RoomMenu'
 import { RoomStatus } from '@/ui/rooms/RoomStatus'
 import { roomPath, roomsPath } from '@/ui/rooms/sections'
 import { useStartRoom } from '@/ui/rooms/useStartRoom'
-import { ListHeader } from '@/ui/shell/ListHeader'
+import { ListTitle } from '@/ui/shell/ListTitle'
 import { useNewRoom } from '@/ui/shell/Shell'
 import { useDocumentTitle } from '@/ui/useDocumentTitle'
 
@@ -187,23 +179,17 @@ export function RoomsScreen(): ReactElement {
   const newRoom = useNewRoom()
   const navigate = useNavigate()
   const [params] = useSearchParams()
-  const [search, setSearch] = useState('')
   // As in Twake Drive, the latest first
   const [sort, setSort] = useState<Sort>('lastSession-desc')
   const asked = params.get('show')
   const filter = isRoomFilter(asked) ? asked : 'all'
   const rooms = useRooms()
   const listed = (rooms.data ?? []).filter(room => passesFilter(room, filter))
-  const shown = sortedRooms(matchingRooms(listed, search), SORT_OF[sort], lang)
+  const shown = sortedRooms(listed, SORT_OF[sort], lang)
   useDocumentTitle(t('rooms.title'))
   return (
     <ListPane>
-      <ListHeader
-        title={t('rooms.title')}
-        searchLabel={t('rooms.search')}
-        search={search}
-        onSearch={setSearch}
-      />
+      <ListTitle>{t('rooms.title')}</ListTitle>
       <div className="u-flex u-flex-items-center u-flex-wrap u-flex-justify-between u-mb-1">
         <div role="group" aria-label={t('rooms.filter')}>
           {ROOM_FILTERS.map(value => (
@@ -256,9 +242,6 @@ export function RoomsScreen(): ReactElement {
             </Button>
           )}
         </Empty>
-      )}
-      {listed.length > 0 && shown.length === 0 && (
-        <Empty iconLook="tile" icon={Magnifier} title={t('rooms.noMatch')} />
       )}
       {shown.length > 0 && (
         <Table>

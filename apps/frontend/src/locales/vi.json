@@ -255,5 +255,9 @@
     "owner": "Chủ sở hữu",
     "member": "Đã chia sẻ",
     "you": "%{name} (bạn)"
+  },
+  "search": {
+    "label": "Tìm phòng và bản ghi",
+    "noMatch": "Không có phòng hay bản ghi nào khớp với tìm kiếm của bạn."
   }
 }
