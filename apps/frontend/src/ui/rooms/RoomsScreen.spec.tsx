@@ -39,9 +39,10 @@ describe('RoomsScreen', () => {
   it('draws the icon of a room on a round background', async () => {
     renderRoute('/', { api: fakeWebinarApi({ rooms: [weekly] }) })
     const row = await screen.findByTestId('room-row')
-    expect(within(row).getByTestId('row-icon')).toHaveStyle({
-      borderRadius: '50%'
-    })
+    const icon = within(row).getByTestId('row-icon')
+    expect(icon).toHaveStyle({ borderRadius: '50%' })
+    // In the size the avatar gives it
+    expect(icon.querySelector('svg')).not.toHaveClass('u-w-1')
   })
 
   it('draws the button that starts a room in grey', async () => {

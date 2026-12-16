@@ -54,9 +54,11 @@ describe('RecordingList', () => {
       />
     )
     const row = await screen.findByTestId('recording-row')
-    expect(within(row).getByTestId('row-icon')).toHaveStyle({
-      borderRadius: '50%'
-    })
+    const icon = within(row).getByTestId('row-icon')
+    expect(icon).toHaveStyle({ borderRadius: '50%' })
+    // Its drawing fills its box, the one of a room does not: in 16px instead
+    // of 20px, the two look the same size
+    expect(icon.querySelector('svg')).toHaveClass('u-w-1', 'u-h-1')
   })
 
   it('names its playbacks by what they show, on hover and in the menu', async () => {

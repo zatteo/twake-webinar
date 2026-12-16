@@ -5,8 +5,7 @@ import {
   Icon,
   Link,
   Pen,
-  Trash,
-  Videos
+  Trash
 } from '@linagora/twake-icons'
 import {
   Chip,
@@ -188,7 +187,7 @@ function RecordingRow({
     <HoverRow hover data-testid="recording-row">
       <TableCell className={NAME}>
         <div className="u-flex u-flex-items-center">
-          <RowIcon icon={Videos} />
+          <RowIcon kind="recording" />
           <div className="u-ellipsis">
             <Typography variant="body1" color="textPrimary" noWrap>
               {recording.name}

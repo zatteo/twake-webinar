@@ -77,7 +77,7 @@ function RoomRow({ room }: { room: Room }): ReactElement {
     >
       <TableCell className="u-w-100 u-maw-1">
         <div className="u-flex u-flex-items-center u-pv-half">
-          <RowIcon icon={Peoples} />
+          <RowIcon kind="room" />
           <div className="u-ellipsis">
             <Typography variant="body2" color="textPrimary" noWrap>
               {room.name}
