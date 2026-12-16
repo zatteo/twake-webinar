@@ -21,7 +21,7 @@ import {
   pendingMigrations
 } from './infra/db.ts'
 import { startErrorReporting } from './infra/errorReporting.ts'
-import { startPoller } from './modules/meetings/meetings.ts'
+import { startPoller } from './modules/meetings/lifecycle.ts'
 import { rooms } from './modules/rooms/schema.ts'
 import { revokedSessions } from './modules/session/schema.ts'
 import { createStatusHub } from './status.ts'

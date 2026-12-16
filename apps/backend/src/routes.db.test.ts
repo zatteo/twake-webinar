@@ -29,7 +29,7 @@ import {
   type Presentation
 } from './infra/bbb.ts'
 import { connect } from './infra/db.ts'
-import { pollMeetings } from './modules/meetings/meetings.ts'
+import { pollMeetings } from './modules/meetings/lifecycle.ts'
 import { createStatusHub } from './status.ts'
 import { testDatabaseUrl } from './testDatabase.ts'
 
