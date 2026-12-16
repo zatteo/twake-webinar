@@ -1,7 +1,7 @@
-// The frame of a screen people open from a link, guests first: the wallpaper
-// of Twake Home behind (its colour, and its picture at a quarter of its
-// strength), the bar of the app or a corner for one action at the top, the
-// content centred in a narrow column, and a foot.
+// The frame of a screen people open from a link, guests first: a pastel
+// wallpaper behind, in the light theme only, the bar of the app or a corner
+// for one action at the top, the content centred in a narrow column, and a
+// foot.
 import { styled } from '@linagora/twake-mui'
 import type { ReactElement, ReactNode } from 'react'
 
@@ -9,8 +9,11 @@ const Root = styled('div')(({ theme }) => ({
   position: 'relative',
   height: '100%',
   overflowY: 'auto',
-  backgroundColor: '#E9F4FF',
-  ...theme.applyStyles('dark', { backgroundColor: '#142536' }),
+  // The colour the picture ends on, while it loads
+  backgroundColor: '#DDEAFF',
+  ...theme.applyStyles('dark', {
+    backgroundColor: theme.vars.palette.background.default
+  }),
   ...theme.applyStyles('contrast', {
     backgroundColor: theme.vars.palette.background.default
   })
@@ -21,8 +24,8 @@ const Picture = styled('img')(({ theme }) => ({
   inset: 0,
   width: '100%',
   height: '100%',
-  opacity: 0.24,
   pointerEvents: 'none',
+  ...theme.applyStyles('dark', { display: 'none' }),
   ...theme.applyStyles('contrast', { display: 'none' })
 }))
 
