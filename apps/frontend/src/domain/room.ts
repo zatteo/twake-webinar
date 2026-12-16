@@ -171,16 +171,16 @@ export const PRESENTATION_TYPES = [
 export const PRESENTATION_MAX_BYTES = 30 * 1024 * 1024
 
 /** What the list of rooms sorts by */
-export type RoomSortKey = 'name' | 'lastSession'
+export type RoomSortKey = 'name' | 'lastSession' | 'createdAt'
 
-/** The date a room sorts by: its last session, else its creation */
+/** The date a room sorts by, by its sessions: the last one, else its creation */
 export const roomDate = (room: Room): string =>
   room.lastSession ?? room.createdAt
 
 /**
  * The rooms in progress first, then the others; each sorted by name, in the
- * order of the language, or by date: that of their last session, else of
- * their creation for a room never started.
+ * order of the language, or by date: that of their creation, or that of
+ * their last session, else of their creation for a room never started.
  */
 export function sortedRooms<T extends Room>(
   rooms: readonly T[],
@@ -189,13 +189,14 @@ export function sortedRooms<T extends Room>(
 ): T[] {
   const sign = sort.direction === 'asc' ? 1 : -1
   const byName = new Intl.Collator(lang, { sensitivity: 'base' })
+  const date = (room: Room): number =>
+    Date.parse(sort.by === 'createdAt' ? room.createdAt : roomDate(room))
   return [...rooms].sort(
     (a, b) =>
       Number(b.online) - Number(a.online) ||
       (sort.by === 'name'
         ? sign * byName.compare(a.name, b.name)
-        : sign * (Date.parse(roomDate(a)) - Date.parse(roomDate(b))) ||
-          byName.compare(a.name, b.name))
+        : sign * (date(a) - date(b)) || byName.compare(a.name, b.name))
   )
 }
 
