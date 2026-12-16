@@ -137,6 +137,8 @@ export function Shell(): ReactElement {
               <div className="u-ph-1 u-pt-1">
                 <Button
                   fullWidth
+                  // The corners of the same button in Twake Drive
+                  className="u-bdrs-6"
                   startIcon={<Icon icon={Plus} size={12} />}
                   onClick={openNewRoom}
                 >
