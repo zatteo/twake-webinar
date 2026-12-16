@@ -4,7 +4,7 @@
 // Upstream candidate: twake-mui's Main reserves room for a top bar drawn by
 // cozy-bar, not for a Twake bar in the page flow.
 import { SIDEBAR_MOBILE_HEIGHT, styled } from '@linagora/twake-mui'
-import type { ReactElement, ReactNode } from 'react'
+import type { ComponentProps, ReactElement, ReactNode } from 'react'
 
 const Root = styled('div')({
   display: 'flex',
@@ -56,11 +56,7 @@ export const ViewRoot = styled('div')({
   '&:focus': { outline: 'none' }
 })
 
-/**
- * A list view that scrolls inside the content. A column, so that an empty
- * state takes the room left under the title and centres in it.
- */
-export const ListPane = styled('div')(({ theme }) => ({
+const ListScroller = styled('div')(({ theme }) => ({
   display: 'flex',
   flexDirection: 'column',
   flex: '1 1 auto',
@@ -69,3 +65,28 @@ export const ListPane = styled('div')(({ theme }) => ({
   padding: theme.spacing(3, 4),
   [theme.breakpoints.down('lg')]: { padding: theme.spacing(2) }
 }))
+
+const ListColumn = styled('div')({
+  display: 'flex',
+  flexDirection: 'column',
+  flex: '1 0 auto',
+  width: '100%',
+  maxWidth: 1080,
+  marginLeft: 0
+})
+
+/**
+ * A list view that scrolls inside the content, over its whole width. What it
+ * shows stays in a column of 1080px on the left: a column, so that an empty
+ * state takes the room left under the title and centres in it.
+ */
+export function ListPane({
+  children,
+  ...props
+}: ComponentProps<typeof ListScroller>): ReactElement {
+  return (
+    <ListScroller {...props}>
+      <ListColumn>{children}</ListColumn>
+    </ListScroller>
+  )
+}
