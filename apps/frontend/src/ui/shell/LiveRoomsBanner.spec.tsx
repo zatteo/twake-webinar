@@ -56,15 +56,71 @@ describe('LiveRoomsBanner', () => {
     const banner = await screen.findByTestId('live-room')
     const line = within(banner).getByTestId('live-room-line')
     expect(line).toHaveTextContent(/^Weekly/)
-    // Nothing is drawn beside the line: its items share one centre and one gap
+    // Nothing but the cross is drawn beside the line: its items share one
+    // centre and one gap
+    const cross = within(banner).getByRole('button', { name: 'Hide Weekly' })
     const drawn = [...banner.querySelectorAll('svg, button')]
-    expect(drawn.filter(item => !line.contains(item))).toEqual([])
+    expect(
+      drawn.filter(item => !line.contains(item) && !cross.contains(item))
+    ).toEqual([])
     expect(line).toContainElement(
       within(banner).getByRole('button', { name: 'Copy link Weekly' })
     )
     expect(line).toContainElement(
       within(banner).getByRole('button', { name: 'Join Weekly' })
     )
+  })
+
+  it('hides the banner of a room from its cross, and keeps the others', async () => {
+    const api = fakeWebinarApi({ rooms: [live, sharedLive] })
+    renderRoute('/', { api })
+    const cross = await screen.findByRole('button', { name: 'Hide Weekly' })
+    // Not "Close", which would read as ending the meeting
+    expect(cross).toHaveAttribute('title', 'Hide')
+    fireEvent.click(cross)
+    expect(
+      screen.getAllByTestId('live-room').map(each => each.textContent)
+    ).toEqual([expect.stringContaining('Design review')])
+    // The room is still in the list, to join
+    expect(
+      within(screen.getByRole('table')).queryByRole('button', {
+        name: 'Join Weekly'
+      })
+    ).toBeInTheDocument()
+  })
+
+  it('shows nothing once the banner of every room in progress is hidden', async () => {
+    renderRoute('/', { api: fakeWebinarApi({ rooms: [live] }) })
+    fireEvent.click(await screen.findByRole('button', { name: 'Hide Weekly' }))
+    expect(screen.queryByRole('region', { name: 'Rooms in progress' })).toBe(
+      null
+    )
+  })
+
+  it('keeps a banner hidden in this tab, on a page loaded again', async () => {
+    const first = renderRoute('/', { api: fakeWebinarApi({ rooms: [live] }) })
+    fireEvent.click(await screen.findByRole('button', { name: 'Hide Weekly' }))
+    first.unmount()
+
+    renderRoute('/recordings', { api: fakeWebinarApi({ rooms: [live] }) })
+    await screen.findByRole('heading', { name: 'Recordings', level: 1 })
+    await waitFor(() => {
+      expect(screen.queryByRole('button', { name: 'Join Weekly' })).toBe(null)
+    })
+    expect(screen.queryByTestId('live-room')).toBe(null)
+  })
+
+  it('shows the banner again for the next session of the room', async () => {
+    const started = { ...live, lastSession: '2026-12-16T09:00:00.000Z' }
+    const first = renderRoute('/', {
+      api: fakeWebinarApi({ rooms: [started] })
+    })
+    fireEvent.click(await screen.findByRole('button', { name: 'Hide Weekly' }))
+    first.unmount()
+
+    const again = { ...started, lastSession: '2026-12-16T14:00:00.000Z' }
+    renderRoute('/', { api: fakeWebinarApi({ rooms: [again] }) })
+    expect(await screen.findByTestId('live-room')).toHaveTextContent('Weekly')
   })
 
   it('copies the join link of the room', async () => {

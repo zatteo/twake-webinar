@@ -8,7 +8,7 @@ import {
   Typography,
   useTheme
 } from '@linagora/twake-mui'
-import type { ReactElement } from 'react'
+import { useState, type ReactElement } from 'react'
 
 import { liveRooms, type Room } from '@/domain/room'
 import { SessionIcon } from '@/ds/SessionIcon/SessionIcon'
@@ -17,7 +17,30 @@ import { useRooms } from '@/ui/queries/rooms'
 import { useCopyLink } from '@/ui/rooms/roomLink'
 import { useStartRoom } from '@/ui/rooms/useStartRoom'
 
-function LiveRoom({ room }: { room: Room }): ReactElement {
+// Where the tab keeps the banners its user has hidden
+const HIDDEN = 'webinar.liveRooms.hidden'
+
+/** A session of a room: a banner hidden for one shows again for the next */
+const sessionOf = (room: Room): string => `${room.id}@${room.lastSession ?? ''}`
+
+function storedHidden(): string[] {
+  try {
+    const stored: unknown = JSON.parse(sessionStorage.getItem(HIDDEN) ?? '[]')
+    return Array.isArray(stored)
+      ? stored.filter(each => typeof each === 'string')
+      : []
+  } catch {
+    return []
+  }
+}
+
+function LiveRoom({
+  room,
+  onHide
+}: {
+  room: Room
+  onHide: () => void
+}): ReactElement {
   const t = useT()
   const copyLink = useCopyLink()
   const { start, pending } = useStartRoom()
@@ -35,6 +58,10 @@ function LiveRoom({ room }: { room: Room }): ReactElement {
       // action, at its far right. The name is 12px from the icon, as in the
       // banner, and the rest 16px apart.
       icon={false}
+      // "Hide", not "Close", which would read as ending the meeting
+      onClose={onHide}
+      closeText={`${t('liveRooms.hide')} ${room.name}`}
+      slotProps={{ closeButton: { title: t('liveRooms.hide') } }}
       text={
         <span
           className="u-flex u-flex-items-center u-flex-wrap"
@@ -99,12 +126,32 @@ function LiveRoom({ room }: { room: Room }): ReactElement {
 
 /**
  * The last rooms started that the user can join, their own and those shared
- * with them, above every view. The list of rooms shows the others.
+ * with them, above every view. The list of rooms shows the others, and
+ * those whose banner the user has hidden: for their session in progress, in
+ * this tab.
  */
 export function LiveRoomsBanner(): ReactElement | null {
   const t = useT()
   const rooms = useRooms()
-  const live = liveRooms(rooms.data ?? [])
+  const [hidden, setHidden] = useState(storedHidden)
+  const online = (rooms.data ?? []).filter(room => room.online)
+  const live = liveRooms(online).filter(
+    room => !hidden.includes(sessionOf(room))
+  )
+  const hide = (room: Room) => {
+    // The sessions that have ended are forgotten
+    const sessions = online.map(sessionOf)
+    const next = [
+      ...hidden.filter(each => sessions.includes(each)),
+      sessionOf(room)
+    ]
+    setHidden(next)
+    try {
+      sessionStorage.setItem(HIDDEN, JSON.stringify(next))
+    } catch {
+      // Without storage, hidden until the page is loaded again
+    }
+  }
   if (live.length === 0) return null
   return (
     <section
@@ -113,7 +160,13 @@ export function LiveRoomsBanner(): ReactElement | null {
       className="u-mah-5 u-ov-auto u-flex-shrink-0"
     >
       {live.map(room => (
-        <LiveRoom key={room.id} room={room} />
+        <LiveRoom
+          key={room.id}
+          room={room}
+          onHide={() => {
+            hide(room)
+          }}
+        />
       ))}
     </section>
   )

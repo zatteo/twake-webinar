@@ -245,7 +245,8 @@
     }
   },
   "liveRooms": {
-    "label": "Sale in corso"
+    "label": "Sale in corso",
+    "hide": "Nascondi"
   },
   "people": {
     "title": "Persone",
