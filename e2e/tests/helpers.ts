@@ -151,6 +151,8 @@ const UPSTREAM_CONTRAST = [
   ['#0a84ff', '#f0f0f0'],
   ['#006bd8', '#d2e9ff'],
   ['#868687', '#ffffff'],
+  // The same on a table row the pointer is over
+  ['#838385', '#f7f7f8'],
   ['#838384', '#f6f6f6'],
   ['#818182', '#f0f0f0'],
   ['#848486', '#fafafa'],
