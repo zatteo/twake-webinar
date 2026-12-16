@@ -1,7 +1,6 @@
 import { Icon, Link, Peoples, Plus, Sharings } from '@linagora/twake-icons'
 import {
   Alert,
-  Avatar,
   Button,
   Chip,
   Empty,
@@ -13,8 +12,7 @@ import {
   TableHead,
   TableRow,
   Tooltip,
-  Typography,
-  useTheme
+  Typography
 } from '@linagora/twake-mui'
 import { useState, type MouseEvent, type ReactElement } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
@@ -39,6 +37,7 @@ import { RoomStatus } from '@/ui/rooms/RoomStatus'
 import { roomPath, roomsPath } from '@/ui/rooms/sections'
 import { useStartRoom } from '@/ui/rooms/useStartRoom'
 import { ListTitle } from '@/ui/shell/ListTitle'
+import { RowIcon } from '@/ui/shell/RowIcon'
 import { useNewRoom } from '@/ui/shell/Shell'
 import { useDocumentTitle } from '@/ui/useDocumentTitle'
 
@@ -62,7 +61,6 @@ const isOnControl = (event: MouseEvent<HTMLElement>): boolean => {
  */
 function RoomRow({ room }: { room: Room }): ReactElement {
   const t = useT()
-  const { palette } = useTheme().vars
   const navigate = useNavigate()
   const { start, pending } = useStartRoom()
   const copyLink = useCopyLink()
@@ -79,14 +77,7 @@ function RoomRow({ room }: { room: Room }): ReactElement {
     >
       <TableCell className="u-w-100 u-maw-1">
         <div className="u-flex u-flex-items-center u-pv-half">
-          <Avatar
-            aria-hidden="true"
-            className="u-mr-1 u-flex-shrink-0"
-            color={palette.action.hover}
-            textColor={palette.text.primary}
-          >
-            <Icon icon={Peoples} />
-          </Avatar>
+          <RowIcon icon={Peoples} />
           <div className="u-ellipsis">
             <Typography variant="body2" color="textPrimary" noWrap>
               {room.name}

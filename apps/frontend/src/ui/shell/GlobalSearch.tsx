@@ -1,11 +1,5 @@
-import { Icon, Peoples, Videos } from '@linagora/twake-icons'
-import {
-  Autocomplete,
-  Avatar,
-  SearchBar,
-  Typography,
-  useTheme
-} from '@linagora/twake-mui'
+import { Peoples, Videos } from '@linagora/twake-icons'
+import { Autocomplete, SearchBar, Typography } from '@linagora/twake-mui'
 import { useState, type ReactElement } from 'react'
 import { useNavigate } from 'react-router'
 
@@ -15,6 +9,7 @@ import { formatShortDate, useLang, useT } from '@/ui/i18n/useI18n'
 import { useMyRecordings } from '@/ui/queries/recordings'
 import { useRooms } from '@/ui/queries/rooms'
 import { roomPath } from '@/ui/rooms/sections'
+import { RowIcon } from '@/ui/shell/RowIcon'
 
 // The backend refuses a longer search
 const MAX_LENGTH = 100
@@ -38,7 +33,6 @@ export function GlobalSearch(): ReactElement {
   const t = useT()
   const lang = useLang()
   const navigate = useNavigate()
-  const { palette } = useTheme().vars
   const [query, setQuery] = useState('')
   const [focused, setFocused] = useState(false)
   const search = query.trim()
@@ -136,14 +130,7 @@ export function GlobalSearch(): ReactElement {
       )}
       renderOption={({ key, ...props }, result) => (
         <li key={key} {...props} data-testid="search-result">
-          <Avatar
-            aria-hidden="true"
-            className="u-mr-1 u-flex-shrink-0"
-            color={palette.action.hover}
-            textColor={palette.text.primary}
-          >
-            <Icon icon={result.kind === 'room' ? Peoples : Videos} />
-          </Avatar>
+          <RowIcon icon={result.kind === 'room' ? Peoples : Videos} />
           <div className="u-ellipsis">
             <Typography variant="body2" color="textPrimary" noWrap>
               {nameOf(result)}

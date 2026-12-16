@@ -45,6 +45,20 @@ describe('RecordingList', () => {
     expect(frameTitle).toBe('Twake Drive')
   })
 
+  it('draws the icon of a recording on a round background, as the one of a room', async () => {
+    renderWithProviders(
+      <RecordingList
+        recordings={[aRecording({ name: 'Weekly' })]}
+        editable={false}
+        allowed={[]}
+      />
+    )
+    const row = await screen.findByTestId('recording-row')
+    expect(within(row).getByTestId('row-icon')).toHaveStyle({
+      borderRadius: '50%'
+    })
+  })
+
   it('names its playbacks by what they show, on hover and in the menu', async () => {
     const recording = aRecording({
       name: 'Weekly',
