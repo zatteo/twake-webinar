@@ -1,16 +1,23 @@
-import { cleanup, screen, waitFor } from '@testing-library/react'
+import { cleanup, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { fakeReporting } from '@/testing/fakeReporting'
 import { renderRoute } from '@/testing/renderWithProviders'
 
 describe('AppFeedback', () => {
-  it('shows the button in the shell, attached with the labels of the language', async () => {
+  it('shows the button in the top bar, attached with the labels of the language', async () => {
     const reporting = fakeReporting()
     renderRoute('/', { reporting })
 
+    const bar = await screen.findByRole('banner')
     expect(
-      await screen.findByTestId('twake-feedback-button')
+      await within(bar).findByRole('button', { name: 'Something wrong?' })
+    ).toBe(screen.getByTestId('twake-feedback-button'))
+    // With the search of the app, which keeps the middle of the bar
+    expect(
+      within(bar).queryByRole('combobox', {
+        name: 'Search rooms and recordings'
+      })
     ).toBeInTheDocument()
     await waitFor(() => {
       expect(reporting.attach).toHaveBeenLastCalledWith(
