@@ -46,6 +46,7 @@ import {
 } from '@/ui/recordings/useSaveToDrive'
 import { VisibilityDialog } from '@/ui/recordings/VisibilityDialog'
 import { RenameDialog } from '@/ui/rooms/RenameDialog'
+import { RowIcon } from '@/ui/shell/RowIcon'
 import { ShortDate } from '@/ui/shell/ShortDate'
 import { useConfirmDelete } from '@/ui/shell/useConfirmDelete'
 
@@ -187,7 +188,7 @@ function RecordingRow({
     <HoverRow hover data-testid="recording-row">
       <TableCell className={NAME}>
         <div className="u-flex u-flex-items-center">
-          <Icon className="u-mr-1 u-flex-shrink-0" icon={Videos} />
+          <RowIcon icon={Videos} />
           <div className="u-ellipsis">
             <Typography variant="body1" color="textPrimary" noWrap>
               {recording.name}

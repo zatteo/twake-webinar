@@ -36,6 +36,14 @@ describe('RoomsScreen', () => {
     ])
   })
 
+  it('draws the icon of a room on a round background', async () => {
+    renderRoute('/', { api: fakeWebinarApi({ rooms: [weekly] }) })
+    const row = await screen.findByTestId('room-row')
+    expect(within(row).getByTestId('row-icon')).toHaveStyle({
+      borderRadius: '50%'
+    })
+  })
+
   it('opens the former page of the shared rooms on their filter', async () => {
     const api = fakeWebinarApi({ rooms: [weekly, shared] })
     renderRoute('/shared', { api })
