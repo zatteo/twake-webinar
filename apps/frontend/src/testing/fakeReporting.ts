@@ -5,7 +5,6 @@ import type { FeedbackWidget, Reporting } from '@/application/reporting'
 export interface FakeReporting extends Reporting {
   reportCrash: Mock<Reporting['reportCrash']>
   attach: Mock<FeedbackWidget['attach']>
-  setColorScheme: Mock<FeedbackWidget['setColorScheme']>
   detach: Mock<() => void>
 }
 
@@ -20,7 +19,6 @@ export function fakeReporting({
     reportApiMismatch: vi.fn<Reporting['reportApiMismatch']>(),
     feedback: feedback ? { attach, setColorScheme } : null,
     attach,
-    setColorScheme,
     detach
   }
 }

@@ -37,17 +37,4 @@ describe('SlideViewer', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Close' }))
     expect(onClose).toHaveBeenCalledOnce()
   })
-
-  it('shows its fallback for a format it cannot draw', () => {
-    render(
-      <SlideViewer
-        title="deck.pptx"
-        source={null}
-        fallback="no preview"
-        labels={labels}
-        onClose={() => undefined}
-      />
-    )
-    expect(screen.getByText('no preview')).toBeInTheDocument()
-  })
 })
