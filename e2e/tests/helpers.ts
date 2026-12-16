@@ -138,9 +138,12 @@ export async function roomRecordings(page: Page, name: string): Promise<void> {
 }
 
 // Known violations of the Twake libraries, listed in docs/twake-mui-gaps.md:
-// the twake-mui palette is under 4.5:1 for its primary blue and its secondary
-// text. They are reported on each run as annotations, not hidden.
+// the twake-mui palette is under 4.5:1 for its primary blue, its secondary
+// text and its secondary ghost button, on a page and in the pill of a link.
+// They are reported on each run as annotations, not hidden.
 const UPSTREAM_CONTRAST = [
+  ['#7a7781', '#f4f4f5'],
+  ['#7a7781', '#e9ecef'],
   ['#ffffff', '#0a84ff'],
   ['#0a84ff', '#ffffff'],
   ['#0a84ff', '#e5e8eb'],

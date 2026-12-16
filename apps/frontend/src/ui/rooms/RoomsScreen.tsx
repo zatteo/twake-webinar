@@ -128,7 +128,7 @@ function RoomRow({ room }: { room: Room }): ReactElement {
           <div className="u-ml-1 u-dn-s">
             <Button
               variant="ghost"
-              color="inherit"
+              color="secondary"
               data-testid="start-meeting"
               disabled={pending}
               startIcon={<SessionIcon />}

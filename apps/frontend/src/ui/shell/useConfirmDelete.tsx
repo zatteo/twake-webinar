@@ -18,7 +18,11 @@ export function useConfirmDelete(): (deletion: Deletion) => void {
       content: text,
       actions: (
         <>
-          <Button variant="outlined" onClick={closeConfirmDialog}>
+          <Button
+            variant="ghost"
+            color="secondary"
+            onClick={closeConfirmDialog}
+          >
             {t('common.cancel')}
           </Button>
           <Button
