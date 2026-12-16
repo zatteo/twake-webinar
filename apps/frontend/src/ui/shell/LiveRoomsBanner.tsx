@@ -8,7 +8,7 @@ import {
   Typography,
   useTheme
 } from '@linagora/twake-mui'
-import { useState, type ReactElement } from 'react'
+import { useEffect, useState, type ReactElement } from 'react'
 
 import { liveRooms, type Room } from '@/domain/room'
 import { SessionIcon } from '@/ds/SessionIcon/SessionIcon'
@@ -17,7 +17,7 @@ import { useRooms } from '@/ui/queries/rooms'
 import { useCopyLink } from '@/ui/rooms/roomLink'
 import { useStartRoom } from '@/ui/rooms/useStartRoom'
 
-// Where the tab keeps the banners its user has hidden
+// Where the browser keeps the banners its user has hidden, for all its tabs
 const HIDDEN = 'webinar.liveRooms.hidden'
 
 /** A session of a room: a banner hidden for one shows again for the next */
@@ -25,7 +25,7 @@ const sessionOf = (room: Room): string => `${room.id}@${room.lastSession ?? ''}`
 
 function storedHidden(): string[] {
   try {
-    const stored: unknown = JSON.parse(sessionStorage.getItem(HIDDEN) ?? '[]')
+    const stored: unknown = JSON.parse(localStorage.getItem(HIDDEN) ?? '[]')
     return Array.isArray(stored)
       ? stored.filter(each => typeof each === 'string')
       : []
@@ -128,12 +128,22 @@ function LiveRoom({
  * The last rooms started that the user can join, their own and those shared
  * with them, above every view. The list of rooms shows the others, and
  * those whose banner the user has hidden: for their session in progress, in
- * this tab.
+ * this browser.
  */
 export function LiveRoomsBanner(): ReactElement | null {
   const t = useT()
   const rooms = useRooms()
   const [hidden, setHidden] = useState(storedHidden)
+  // Another tab has hidden one
+  useEffect(() => {
+    const follow = (event: StorageEvent) => {
+      if (event.key === HIDDEN) setHidden(storedHidden())
+    }
+    window.addEventListener('storage', follow)
+    return () => {
+      window.removeEventListener('storage', follow)
+    }
+  }, [])
   const online = (rooms.data ?? []).filter(room => room.online)
   const live = liveRooms(online).filter(
     room => !hidden.includes(sessionOf(room))
@@ -147,7 +157,7 @@ export function LiveRoomsBanner(): ReactElement | null {
     ]
     setHidden(next)
     try {
-      sessionStorage.setItem(HIDDEN, JSON.stringify(next))
+      localStorage.setItem(HIDDEN, JSON.stringify(next))
     } catch {
       // Without storage, hidden until the page is loaded again
     }

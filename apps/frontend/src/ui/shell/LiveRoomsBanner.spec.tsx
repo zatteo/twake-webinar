@@ -97,10 +97,30 @@ describe('LiveRoomsBanner', () => {
     )
   })
 
-  it('keeps a banner hidden in this tab, on a page loaded again', async () => {
+  it('hides the banner in the other tabs of the browser as well', async () => {
+    renderRoute('/', { api: fakeWebinarApi({ rooms: [live] }) })
+    expect(await screen.findByTestId('live-room')).toBeInTheDocument()
+    // What another tab does on hiding it
+    const session = `${live.id}@`
+    localStorage.setItem('webinar.liveRooms.hidden', JSON.stringify([session]))
+    fireEvent(
+      window,
+      new StorageEvent('storage', { key: 'webinar.liveRooms.hidden' })
+    )
+    await waitFor(() => {
+      expect(screen.queryByTestId('live-room')).toBe(null)
+    })
+    // Kept by the browser, not by the tab
+    expect(sessionStorage.getItem('webinar.liveRooms.hidden')).toBe(null)
+  })
+
+  it('keeps a banner hidden in this browser, on a page loaded again', async () => {
     const first = renderRoute('/', { api: fakeWebinarApi({ rooms: [live] }) })
     fireEvent.click(await screen.findByRole('button', { name: 'Hide Weekly' }))
     first.unmount()
+    expect(localStorage.getItem('webinar.liveRooms.hidden')).toBe(
+      JSON.stringify([`${live.id}@`])
+    )
 
     renderRoute('/recordings', { api: fakeWebinarApi({ rooms: [live] }) })
     await screen.findByRole('heading', { name: 'Recordings', level: 1 })
