@@ -210,6 +210,7 @@
     "moderatorCodeHint": "Use the moderator code to join as a moderator.",
     "consent": "I agree that this meeting may be recorded, including my voice and video if they are turned on.",
     "join": "Join meeting",
+    "joining": "Joining as %{name}…",
     "waiting": "The meeting has not started yet. You will join automatically once it starts.",
     "authRequired": "You must sign in to join this meeting.",
     "badCode": "This access code is not valid.",

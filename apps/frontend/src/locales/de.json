@@ -210,6 +210,7 @@
     "moderatorCodeHint": "Verwenden Sie den Moderatorcode, um als Moderator beizutreten.",
     "consent": "Ich bin damit einverstanden, dass dieses Meeting aufgezeichnet werden darf, einschließlich meiner Stimme und meines Videos, wenn diese eingeschaltet sind.",
     "join": "Meeting beitreten",
+    "joining": "Beitritt als %{name}…",
     "waiting": "Das Meeting hat noch nicht begonnen. Sie treten automatisch bei, sobald es startet.",
     "authRequired": "Sie müssen sich anmelden, um diesem Meeting beizutreten.",
     "badCode": "Dieser Zugangscode ist ungültig.",
