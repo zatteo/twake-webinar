@@ -23,14 +23,12 @@ import { Link as RouterLink, useParams } from 'react-router'
 import { ApiError } from '@/application/api'
 import type { JoinRefusal } from '@/application/rooms'
 import { initials } from '@/domain/room'
-import { AppLogo } from '@/ds/AppLogo/AppLogo'
-import { GuestFrame } from '@/ds/GuestFrame/GuestFrame'
 import { RoomPicture } from '@/ds/RoomPicture/RoomPicture'
 import { useT } from '@/ui/i18n/useI18n'
 import { useJoinMeeting, usePublicRoom } from '@/ui/queries/rooms'
 import { useWebinarApi } from '@/ui/api/WebinarApiProvider'
 import { useSession } from '@/ui/session/SessionProvider'
-import { PlatformBar } from '@/ui/shell/PlatformBar'
+import { GuestShell } from '@/ui/shell/GuestShell'
 import { useDocumentTitle } from '@/ui/useDocumentTitle'
 
 const REFUSALS: Record<JoinRefusal, string> = {
@@ -110,22 +108,7 @@ export function JoinScreen(): ReactElement {
   const joiningAs = user ? (user.name ?? user.email ?? '') : name.trim()
   useDocumentTitle(data ? t('join.pageTitle', { name: data.name }) : null)
   return (
-    <GuestFrame
-      {...(user
-        ? { top: <PlatformBar /> }
-        : {
-            corner: (
-              <Button onClick={() => void signIn()}>{t('app.signIn')}</Button>
-            ),
-            foot: (
-              <AppLogo
-                label={`Twake ${t('app.name')}`}
-                icon="/icon.svg"
-                textIcon="/text-icon.svg"
-              />
-            )
-          })}
-    >
+    <GuestShell>
       {room.isPending && <CircularProgress aria-label={t('app.loading')} />}
       {room.isError && (
         <Alert severity="error" role="alert">
@@ -296,6 +279,6 @@ export function JoinScreen(): ReactElement {
           </CardContent>
         </Card>
       )}
-    </GuestFrame>
+    </GuestShell>
   )
 }
