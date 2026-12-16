@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { eq } from 'drizzle-orm'
 import { pino } from 'pino'
@@ -26,6 +25,7 @@ import { startPoller } from './modules/meetings/meetings.ts'
 import { rooms } from './modules/rooms/schema.ts'
 import { revokedSessions } from './modules/session/schema.ts'
 import { createStatusHub } from './status.ts'
+import { version } from './version.ts'
 
 const config = loadConfig()
 // Before the logger, whose error lines it reports
@@ -33,11 +33,7 @@ const stopErrorReporting = config.SENTRY_DSN
   ? startErrorReporting({
       dsn: config.SENTRY_DSN,
       environment: config.SENTRY_ENVIRONMENT,
-      release: (
-        JSON.parse(
-          readFileSync(new URL('../package.json', import.meta.url), 'utf8')
-        ) as { version: string }
-      ).version
+      release: version
     })
   : undefined
 const logger = pino({ level: config.LOG_LEVEL })
