@@ -51,6 +51,30 @@ describe('RoomScreen', () => {
     })
   })
 
+  it('draws its secondary buttons in grey, in its dialogs too', async () => {
+    renderRoute(`/rooms/${weekly.friendlyId}`, {
+      api: fakeWebinarApi({ rooms: [weekly] })
+    })
+    await screen.findByTestId('room-panel-general')
+    for (const name of ['Share', 'Start', 'Copy link', 'Upload', 'Manage']) {
+      expect(screen.getByRole('button', { name })).toHaveClass(
+        'MuiButton-ghost',
+        'MuiButton-colorSecondary'
+      )
+    }
+    fireEvent.click(screen.getByTestId('room-page-menu'))
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Rename' }))
+    const dialog = within(await screen.findByRole('dialog'))
+    expect(dialog.getByRole('button', { name: 'Cancel' })).toHaveClass(
+      'MuiButton-ghost',
+      'MuiButton-colorSecondary'
+    )
+    // Not the one the dialog is for
+    expect(dialog.getByRole('button', { name: 'Rename' })).toHaveClass(
+      'MuiButton-contained'
+    )
+  })
+
   // Opens a menu then a confirmation: slow when the whole suite runs
   it('deletes the room from the menu of its page', async () => {
     renderRoute(`/rooms/${weekly.friendlyId}`, {

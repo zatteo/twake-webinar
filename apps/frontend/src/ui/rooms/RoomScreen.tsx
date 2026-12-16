@@ -103,7 +103,7 @@ function RoomActions({
       {canShare && (
         <Button
           variant="ghost"
-          color="inherit"
+          color="secondary"
           className="u-mr-half"
           startIcon={<Icon icon={PersonAdd} />}
           onClick={onShare}
@@ -113,7 +113,7 @@ function RoomActions({
       )}
       <Button
         variant="ghost"
-        color="inherit"
+        color="secondary"
         startIcon={<SessionIcon />}
         disabled={pending}
         onClick={() => {

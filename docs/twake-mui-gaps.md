@@ -41,9 +41,10 @@ twake-ui component would. The lint enforces both (see
   reader is interrupted whenever its text changes. The app passes
   `role="group"`.
 - The coloured texts of some variants are under 4.5:1 on white: the outlined
-  success `Chip` (2.24:1), the primary ghost `Button` and `Chip` (3.31:1).
-  The app uses the default colour for the former and `color="inherit"` for
-  the ghost buttons.
+  success `Chip` (2.24:1), the primary ghost `Button` and `Chip` (3.31:1),
+  the secondary ghost `Button` (about 4:1). The app uses the default colour
+  for the first, and draws its secondary buttons as secondary ghost ones,
+  in grey, at that contrast.
 - The palette is under the 4.5:1 contrast of WCAG 2.1 AA for normal text:
   the primary blue `#0a84ff` is 3.64:1 on white (white text on it too, and
   2.96:1 on the selected navigation background `#e5e8eb` or `#e6e8eb`,

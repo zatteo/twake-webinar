@@ -44,6 +44,14 @@ describe('RoomsScreen', () => {
     })
   })
 
+  it('draws the button that starts a room in grey', async () => {
+    renderRoute('/', { api: fakeWebinarApi({ rooms: [weekly] }) })
+    expect(await screen.findByTestId('start-meeting')).toHaveClass(
+      'MuiButton-ghost',
+      'MuiButton-colorSecondary'
+    )
+  })
+
   it('opens the former page of the shared rooms on their filter', async () => {
     const api = fakeWebinarApi({ rooms: [weekly, shared] })
     renderRoute('/shared', { api })

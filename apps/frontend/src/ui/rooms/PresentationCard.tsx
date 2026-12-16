@@ -165,7 +165,8 @@ export function PresentationCard({
         </Typography>
         <div className="u-flex u-flex-items-center u-flex-wrap">
           <Button
-            variant="outlined"
+            variant="ghost"
+            color="secondary"
             size="small"
             className="u-mr-half"
             startIcon={<Icon icon={Eye} />}

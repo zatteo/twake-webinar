@@ -43,7 +43,7 @@ export function LinkField({
       </Typography>
       <Button
         variant="ghost"
-        color="inherit"
+        color="secondary"
         className="u-flex-shrink-0"
         aria-label={copyName}
         onClick={onCopy}

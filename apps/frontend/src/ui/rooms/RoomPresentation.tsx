@@ -85,7 +85,8 @@ export function RoomPresentation({
           />
           {picker.isAvailable && (
             <Button
-              variant="outlined"
+              variant="ghost"
+              color="secondary"
               size="small"
               aria-haspopup="dialog"
               startIcon={<Icon icon={Drive} />}
@@ -111,7 +112,7 @@ export function RoomPresentation({
           state.status === 'failed' ? (
             <>
               <Typography>{t('presentation.drive.error')}</Typography>
-              <Button variant="outlined" onClick={picker.open}>
+              <Button variant="ghost" color="secondary" onClick={picker.open}>
                 {t('presentation.drive.retry')}
               </Button>
             </>

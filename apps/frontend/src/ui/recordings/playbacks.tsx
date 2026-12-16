@@ -73,7 +73,8 @@ export function PlaybackButtons({
       {recording.formats.map((format, index) => (
         <Button
           key={format.type}
-          variant="outlined"
+          variant="ghost"
+          color="secondary"
           size="small"
           className={index > 0 ? 'u-ellipsis u-ml-half' : 'u-ellipsis'}
           component="a"

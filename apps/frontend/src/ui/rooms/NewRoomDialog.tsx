@@ -80,7 +80,7 @@ function NameStep({
         )}
       </DialogContent>
       <DialogActions>
-        <Button variant="outlined" onClick={onClose}>
+        <Button variant="ghost" color="secondary" onClick={onClose}>
           {t('common.cancel')}
         </Button>
         <Button
@@ -145,7 +145,7 @@ function ReadyStep({
         </Typography>
       </DialogContent>
       <DialogActions>
-        <Button variant="outlined" onClick={onDone}>
+        <Button variant="ghost" color="secondary" onClick={onDone}>
           {t('rooms.ready.done')}
         </Button>
         <Button

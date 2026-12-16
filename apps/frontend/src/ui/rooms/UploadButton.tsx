@@ -19,7 +19,8 @@ export function UploadButton({
 }): ReactElement {
   return (
     <Button
-      variant="outlined"
+      variant="ghost"
+      color="secondary"
       size="small"
       component="label"
       className="u-mr-half"

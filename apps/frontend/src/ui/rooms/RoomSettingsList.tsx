@@ -126,7 +126,8 @@ export function RoomSettingsList({
               </>
             ) : (
               <Button
-                variant="outlined"
+                variant="ghost"
+                color="secondary"
                 onClick={() => {
                   generate.mutate(name)
                 }}

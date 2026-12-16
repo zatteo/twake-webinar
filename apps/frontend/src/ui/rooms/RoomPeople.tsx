@@ -59,7 +59,8 @@ export function RoomPeople({
       action={
         canShare && (
           <Button
-            variant="outlined"
+            variant="ghost"
+            color="secondary"
             startIcon={<Icon icon={PersonAdd} />}
             onClick={onManage}
           >
