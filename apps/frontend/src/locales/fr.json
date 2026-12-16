@@ -245,7 +245,8 @@
     }
   },
   "liveRooms": {
-    "label": "Salles en cours"
+    "label": "Salles en cours",
+    "hide": "Masquer"
   },
   "people": {
     "title": "Personnes",

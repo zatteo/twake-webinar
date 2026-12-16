@@ -245,7 +245,8 @@
     }
   },
   "liveRooms": {
-    "label": "Phòng đang diễn ra"
+    "label": "Phòng đang diễn ra",
+    "hide": "Ẩn"
   },
   "people": {
     "title": "Mọi người",

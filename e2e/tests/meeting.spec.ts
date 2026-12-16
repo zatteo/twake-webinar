@@ -104,7 +104,7 @@ test(
   }
 )
 
-test('a colleague joins a shared room in progress from the banner', async ({
+test('a colleague hides the banner of a shared room in progress, and joins from it', async ({
   browser
 }) => {
   const { page } = await signedIn(browser, 'user1')
@@ -150,6 +150,22 @@ test('a colleague joins a shared room in progress from the banner', async ({
     })
   expect(Math.max(...centres) - Math.min(...centres)).toBeLessThan(1)
   expect(gaps.map(gap => Math.round(gap))).toEqual([12, 16, 16, 16])
-  await banner.getByRole('button', { name: `Join ${name}` }).click()
-  await expectInMeeting(colleague.page)
+
+  // Hidden from its cross, it stays so in this tab, on a page loaded again:
+  // the list of rooms still has the room, to join
+  await banner.getByRole('button', { name: `Hide ${name}` }).click()
+  await expect(banner).toHaveCount(0)
+  await colleague.page.goto('/')
+  await expect(startButton(colleague.page, name)).toHaveAccessibleName(
+    `Join ${name}`
+  )
+  await expect(liveRoom(colleague.page, name)).toHaveCount(0)
+
+  // Another tab shows it
+  const tab = await colleague.context.newPage()
+  await tab.goto('/')
+  await liveRoom(tab, name)
+    .getByRole('button', { name: `Join ${name}` })
+    .click()
+  await expectInMeeting(tab)
 })

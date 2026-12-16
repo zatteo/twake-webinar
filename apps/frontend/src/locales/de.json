@@ -245,7 +245,8 @@
     }
   },
   "liveRooms": {
-    "label": "Laufende Räume"
+    "label": "Laufende Räume",
+    "hide": "Ausblenden"
   },
   "people": {
     "title": "Personen",

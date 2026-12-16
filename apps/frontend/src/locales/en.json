@@ -245,7 +245,8 @@
     }
   },
   "liveRooms": {
-    "label": "Rooms in progress"
+    "label": "Rooms in progress",
+    "hide": "Hide"
   },
   "people": {
     "title": "People",
