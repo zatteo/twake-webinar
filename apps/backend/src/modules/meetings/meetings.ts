@@ -42,6 +42,7 @@ import {
   type LoadedRoom,
   type RoomRow
 } from '../../store.ts'
+import { version } from '../../version.ts'
 import {
   keepRecording,
   syncRecordings,
@@ -140,7 +141,7 @@ async function startMeeting(
     meetingEndedURL: `${base}/meeting_ended?meeting_id=${encodeURIComponent(row.meetingId)}&token=${sign(config.CALLBACK_SECRET, `ended:${row.meetingId}`)}`,
     'meta_bbb-recording-ready-url': `${base}/recording_ready`,
     'meta_bbb-origin': config.ORIGIN_NAME,
-    'meta_bbb-origin-version': '0.1.0',
+    'meta_bbb-origin-version': version,
     'meta_bbb-origin-server-name': new URL(config.APP_URL).host,
     'meta_bbb-context-id': row.friendlyId,
     'meta_bbb-context-name': row.name,
