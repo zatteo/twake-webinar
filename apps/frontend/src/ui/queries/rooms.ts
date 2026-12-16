@@ -11,6 +11,7 @@ import type { JoinOutcome, JoinRequest, PublicRoom } from '@/application/rooms'
 import type { Room, RoomDetails, RoomSettingName } from '@/domain/room'
 import { useWebinarApi } from '@/ui/api/WebinarApiProvider'
 import { keys } from '@/ui/queries/keys'
+import { useFailureAlert } from '@/ui/shell/useFailureAlert'
 
 export function useRooms(): UseQueryResult<Room[]> {
   const api = useWebinarApi()
@@ -124,6 +125,7 @@ export function useDeleteRoom(
   return useMutation({
     mutationFn: (friendlyId: string) => api.deleteRoom(friendlyId),
     onSuccess: onDeleted,
+    onError: useFailureAlert(),
     onSettled: () =>
       Promise.all(
         [keys.rooms(), keys.recordings(), keys.admin()].map(queryKey =>
@@ -137,12 +139,12 @@ export function useDeleteRoom(
 function useRoomChange<T>(
   friendlyId: string,
   change: (value: T) => Promise<void>,
-  onSuccess: () => void = () => undefined
+  after: { onSuccess?: () => void; onError?: () => void } = {}
 ): UseMutationResult<void, Error, T> {
   const client = useQueryClient()
   return useMutation({
+    ...after,
     mutationFn: change,
-    onSuccess,
     onSettled: () =>
       client.invalidateQueries({ queryKey: keys.room(friendlyId) })
   })
@@ -182,8 +184,10 @@ export function useGenerateAccessCode(
   friendlyId: string
 ): UseMutationResult<void, Error, RoomSettingName> {
   const api = useWebinarApi()
-  return useRoomChange(friendlyId, name =>
-    api.generateAccessCode(friendlyId, name)
+  return useRoomChange(
+    friendlyId,
+    name => api.generateAccessCode(friendlyId, name),
+    { onError: useFailureAlert() }
   )
 }
 
@@ -200,7 +204,9 @@ export function useRemovePresentation(
   friendlyId: string
 ): UseMutationResult<void, Error, void> {
   const api = useWebinarApi()
-  return useRoomChange(friendlyId, () => api.removePresentation(friendlyId))
+  return useRoomChange(friendlyId, () => api.removePresentation(friendlyId), {
+    onError: useFailureAlert()
+  })
 }
 
 export function useShareRoom(
@@ -211,7 +217,7 @@ export function useShareRoom(
   return useRoomChange(
     friendlyId,
     emails => api.shareRoom(friendlyId, emails),
-    onShared
+    { onSuccess: onShared }
   )
 }
 
@@ -219,8 +225,10 @@ export function useUnshareRoom(
   friendlyId: string
 ): UseMutationResult<void, Error, string> {
   const api = useWebinarApi()
-  return useRoomChange(friendlyId, userId =>
-    api.unshareRoom(friendlyId, userId)
+  return useRoomChange(
+    friendlyId,
+    userId => api.unshareRoom(friendlyId, userId),
+    { onError: useFailureAlert() }
   )
 }
 
@@ -228,5 +236,9 @@ export function useRemoveInvite(
   friendlyId: string
 ): UseMutationResult<void, Error, string> {
   const api = useWebinarApi()
-  return useRoomChange(friendlyId, email => api.removeInvite(friendlyId, email))
+  return useRoomChange(
+    friendlyId,
+    email => api.removeInvite(friendlyId, email),
+    { onError: useFailureAlert() }
+  )
 }

@@ -10,6 +10,7 @@ import type { RecordingChanges } from '@/application/recordings'
 import type { Recording } from '@/domain/recording'
 import { useWebinarApi } from '@/ui/api/WebinarApiProvider'
 import { keys } from '@/ui/queries/keys'
+import { useFailureAlert } from '@/ui/shell/useFailureAlert'
 
 export function useMyRecordings(query: string): UseQueryResult<Recording[]> {
   const api = useWebinarApi()
@@ -45,12 +46,12 @@ export function usePublicRecordings(
 /** A change of recordings, after which every list of them is read again */
 function useRecordingsChange<T>(
   change: (value: T) => Promise<void>,
-  onSuccess: () => void = () => undefined
+  after: { onSuccess?: () => void; onError?: () => void }
 ): UseMutationResult<void, Error, T> {
   const client = useQueryClient()
   return useMutation({
+    ...after,
     mutationFn: change,
-    onSuccess,
     onSettled: () => client.invalidateQueries({ queryKey: keys.recordings() })
   })
 }
@@ -62,7 +63,7 @@ export function useChangeRecording(
   const api = useWebinarApi()
   return useRecordingsChange(
     changes => api.changeRecording(recordId, changes),
-    onChanged
+    { onSuccess: onChanged }
   )
 }
 
@@ -70,5 +71,7 @@ export function useDeleteRecording(
   recordId: string
 ): UseMutationResult<void, Error, void> {
   const api = useWebinarApi()
-  return useRecordingsChange(() => api.deleteRecording(recordId))
+  return useRecordingsChange(() => api.deleteRecording(recordId), {
+    onError: useFailureAlert()
+  })
 }

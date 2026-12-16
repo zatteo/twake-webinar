@@ -39,8 +39,10 @@ export function SettingsAdmin(): ReactElement {
   })
   if (!draft) {
     return (
-      <AdminView section="settings">
-        <CircularProgress aria-label={t('app.loading')} />
+      <AdminView section="settings" failed={settings.isError}>
+        {settings.isPending && (
+          <CircularProgress aria-label={t('app.loading')} />
+        )}
       </AdminView>
     )
   }
@@ -51,7 +53,7 @@ export function SettingsAdmin(): ReactElement {
     setEdited({ ...draft, [key]: value })
   }
   return (
-    <AdminView section="settings">
+    <AdminView section="settings" failed={settings.isError}>
       <form
         className="u-flex u-flex-column u-maw-7"
         onSubmit={event => {

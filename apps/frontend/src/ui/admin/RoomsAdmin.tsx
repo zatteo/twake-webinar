@@ -113,6 +113,7 @@ export function RoomsAdmin(): ReactElement {
       search={
         <ListSearch label={t('rooms.search')} value={q} onChange={setQ} />
       }
+      failed={rooms.isError}
     >
       {rooms.isPending && <ListSkeleton count={4} />}
       {rooms.data?.length === 0 && (

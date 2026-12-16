@@ -22,13 +22,14 @@ export function ConfigurationAdmin(): ReactElement {
   const configuration = useRoomConfiguration()
   const update = useConfigureRoomSetting()
   return (
-    <AdminView section="configuration">
+    <AdminView section="configuration" failed={configuration.isError}>
       <Typography color="text.secondary" className="u-mb-1">
         {t('admin.configurationHelp')}
       </Typography>
-      {!configuration.data ? (
+      {configuration.isPending && (
         <CircularProgress aria-label={t('app.loading')} />
-      ) : (
+      )}
+      {configuration.data && (
         <List
           disablePadding
           className="u-maw-7"

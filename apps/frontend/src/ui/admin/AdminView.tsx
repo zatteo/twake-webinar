@@ -1,4 +1,4 @@
-import { Typography } from '@linagora/twake-mui'
+import { Alert, Typography } from '@linagora/twake-mui'
 import type { ReactElement, ReactNode } from 'react'
 
 import { ListPane } from '@/ds/AppFrame/AppFrame'
@@ -13,10 +13,13 @@ import { useDocumentTitle } from '@/ui/useDocumentTitle'
 export function AdminView({
   section,
   search,
+  failed,
   children
 }: {
   section: AdminSection
   search?: ReactNode
+  /** Whether what it shows could not be read */
+  failed: boolean
   children: ReactNode
 }): ReactElement {
   const t = useT()
@@ -29,6 +32,11 @@ export function AdminView({
       <Typography variant="h3" component="h1" className="u-mb-1">
         {title}
       </Typography>
+      {failed && (
+        <Alert severity="error" role="alert" className="u-mb-1">
+          {t('app.error')}
+        </Alert>
+      )}
       {children}
     </ListPane>
   )

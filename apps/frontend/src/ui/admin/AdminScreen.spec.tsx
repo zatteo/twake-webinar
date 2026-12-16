@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
+import { ApiError } from '@/application/api'
 import { aMe, fakeWebinarApi } from '@/testing/fakeWebinarApi'
 import { renderRoute } from '@/testing/renderWithProviders'
 
@@ -57,4 +58,22 @@ describe('AdminScreen', () => {
     expect(screen.queryByRole('button', { name: 'Save' })).toBe(null)
     expect(entries()).toEqual(['Rooms', 'Recordings'])
   })
+  it.each([
+    { section: 'rooms', read: 'adminRooms' },
+    { section: 'recordings', read: 'adminRecordings' },
+    { section: 'settings', read: 'organizationSettings' },
+    { section: 'configuration', read: 'roomConfiguration' }
+  ] as const)(
+    'says so when the $section could not be read',
+    async ({ section, read }) => {
+      const api = asAdmin()
+      api[read] = (): Promise<never> =>
+        Promise.reject(new ApiError(500, 'server_error'))
+      renderRoute(`/admin/${section}`, { api })
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        'Something went wrong. Try again.'
+      )
+      expect(screen.queryByRole('progressbar')).toBe(null)
+    }
+  )
 })
