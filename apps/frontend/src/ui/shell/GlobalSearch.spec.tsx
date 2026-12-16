@@ -145,7 +145,7 @@ describe('GlobalSearch', () => {
       api: fakeWebinarApi(data),
       user: null
     })
-    expect(await screen.findByTestId('twake-bar')).toBeInTheDocument()
+    await screen.findByRole('heading', { level: 1 })
     expect(screen.queryByRole('combobox')).toBe(null)
   })
 })
