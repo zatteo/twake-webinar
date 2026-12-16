@@ -18,8 +18,7 @@
   "nav": {
     "label": "Navigazione di Webinar",
     "rooms": "Sale",
-    "recordings": "Registrazioni",
-    "admin": "Amministrazione"
+    "recordings": "Registrazioni"
   },
   "rooms": {
     "title": "Sale",
@@ -30,20 +29,15 @@
     "empty": "Una sala mantiene lo stesso link per ogni sessione, insieme alle sue impostazioni e alle sue registrazioni.",
     "sharedEmptyTitle": "Nessuna sala condivisa con te",
     "sharedEmpty": "Le sale che i tuoi colleghi condividono con te compaiono qui.",
-    "search": "Cerca sale",
-    "noMatch": "Nessuna sala corrisponde alla tua ricerca.",
     "sharedBy": "Condivisa da %{name}",
     "online": "In corso",
-    "noSession": "Ancora nessuna sessione",
     "start": "Avvia",
     "join": "Partecipa",
     "copy": "Copia link",
     "copied": "Link copiato",
     "limit": "Hai raggiunto il limite di %{count} sale.",
     "columns": {
-      "name": "Nome",
-      "lastSession": "Ultima sessione",
-      "owner": "Proprietario"
+      "name": "Nome"
     },
     "created": "Creata: %{date}",
     "copyShort": "Copia",
@@ -159,7 +153,6 @@
     "openFormat": "Apri %{format}",
     "emptyTitle": "Ancora nessuna registrazione",
     "emptyText": "Le registrazioni delle tue riunioni compaiono qui dopo l'elaborazione da parte di BBB.",
-    "noMatch": "Nessuna registrazione corrisponde alla tua ricerca.",
     "roomEmptyText": "Le registrazioni di questa stanza compaiono qui dopo l'elaborazione di BBB.",
     "name": "Nome",
     "minutes": "%{count} min",
@@ -170,7 +163,6 @@
     "deleteConfirm": "Eliminare questa registrazione? L'azione non può essere annullata.",
     "public": "Registrazioni pubbliche di %{name}",
     "publicEmpty": "Questa sala non ha registrazioni pubbliche.",
-    "search": "Cerca registrazioni",
     "Published": "Pubblicata",
     "Unpublished": "Non pubblicata",
     "Protected": "Protetta",
@@ -192,7 +184,6 @@
       "length": "Durata"
     },
     "changeVisibility": "Modifica la visibilità",
-    "adminEmptyText": "Le registrazioni di tutte le stanze della tua organizzazione appaiono qui una volta elaborate da BBB.",
     "who": {
       "Published": "Chiunque abbia il link può guardarla.",
       "Unpublished": "Nessuno può guardarla.",
@@ -220,32 +211,6 @@
     "signedInAs": "Accesso effettuato come %{name}",
     "manage": "Gestisci questa sala",
     "recordings": "Registrazioni pubbliche"
-  },
-  "admin": {
-    "title": "Amministrazione",
-    "tabs": {
-      "rooms": "Sale",
-      "recordings": "Registrazioni",
-      "settings": "Impostazioni del sito",
-      "configuration": "Configurazione delle sale"
-    },
-    "save": "Salva",
-    "saved": "Salvato",
-    "features": "Funzionalità",
-    "shareRooms": "Consenti agli utenti di condividere le sale",
-    "presentationUpload": "Consenti agli utenti di caricare presentazioni",
-    "canRecord": "Consenti la registrazione",
-    "roomLimit": "Sale per utente (vuoto: nessun limite)",
-    "recordings": "Registrazioni",
-    "defaultVisibility": "Visibilità predefinita delle registrazioni",
-    "allowedVisibilities": "Visibilità che gli utenti possono scegliere",
-    "configurationHelp": "Per ogni impostazione della sala, scegli se i membri possono modificarla.",
-    "configuration": {
-      "true": "Sempre attivo",
-      "false": "Disattivato",
-      "optional": "Facoltativo",
-      "default_enabled": "Facoltativo, attivo per impostazione predefinita"
-    }
   },
   "liveRooms": {
     "label": "Sale in corso",

@@ -38,14 +38,7 @@ test('every screen passes the WCAG 2.1 AA checks of axe', async ({
   await expectNoA11yViolations(page)
   await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
 
-  for (const path of [
-    '/?show=shared',
-    '/recordings',
-    '/admin/rooms',
-    '/admin/recordings',
-    '/admin/settings',
-    '/admin/configuration'
-  ]) {
+  for (const path of ['/?show=shared', '/recordings']) {
     await page.goto(path)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     await expectNoA11yViolations(page)

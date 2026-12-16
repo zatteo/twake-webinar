@@ -16,7 +16,7 @@ const roomSettings = z.record(
   z.string()
 ) satisfies z.ZodType<wire.RoomSettings>
 
-export const roomConfiguration = z.record(
+const roomConfiguration = z.record(
   wire.roomSettingName,
   wire.configurationValue
 ) satisfies z.ZodType<wire.RoomConfiguration>
@@ -85,7 +85,6 @@ export const me = z.object({
   name: z.string(),
   organizationId: z.string().nullable(),
   role: z.enum(wire.organizationRoles).nullable(),
-  isAdmin: z.boolean(),
   language: z.string().nullable(),
   avatarUrl: z.string().nullable(),
   theme: z.string().nullable(),
@@ -97,7 +96,7 @@ export const me = z.object({
     allowedVisibilities: z.array(wire.visibility)
   }),
   configuration: roomConfiguration
-}) satisfies z.ZodType<wire.Me>
+}) satisfies z.ZodType<Omit<wire.Me, 'isAdmin'>>
 
 const recording = z.object({
   recordId: z.string(),
@@ -116,5 +115,3 @@ export const recordingFile = z.object({
   url: z.string(),
   size: z.number()
 }) satisfies z.ZodType<wire.RecordingFile>
-
-export const organizationSettings = wire.organizationSettingsSchema

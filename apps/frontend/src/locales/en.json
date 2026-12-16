@@ -18,8 +18,7 @@
   "nav": {
     "label": "Webinar navigation",
     "rooms": "Rooms",
-    "recordings": "Recordings",
-    "admin": "Administration"
+    "recordings": "Recordings"
   },
   "rooms": {
     "title": "Rooms",
@@ -30,20 +29,15 @@
     "empty": "A room keeps the same link for every session, its settings and its recordings.",
     "sharedEmptyTitle": "No room shared with you",
     "sharedEmpty": "Rooms that colleagues share with you show here.",
-    "search": "Search rooms",
-    "noMatch": "No room matches your search.",
     "sharedBy": "Shared by %{name}",
     "online": "In progress",
-    "noSession": "No session yet",
     "start": "Start",
     "join": "Join",
     "copy": "Copy link",
     "copied": "Link copied",
     "limit": "You reached the limit of %{count} rooms.",
     "columns": {
-      "name": "Name",
-      "lastSession": "Last session",
-      "owner": "Owner"
+      "name": "Name"
     },
     "created": "Created %{date}",
     "copyShort": "Copy",
@@ -159,7 +153,6 @@
     "openFormat": "Open %{format}",
     "emptyTitle": "No recording yet",
     "emptyText": "Recordings of your meetings show here once BBB has processed them.",
-    "noMatch": "No recording matches your search.",
     "roomEmptyText": "Recordings of this room show here once BBB has processed them.",
     "name": "Name",
     "minutes": "%{count} min",
@@ -170,7 +163,6 @@
     "deleteConfirm": "Delete this recording? This cannot be undone.",
     "public": "Public recordings of %{name}",
     "publicEmpty": "This room has no public recording.",
-    "search": "Search recordings",
     "Published": "Published",
     "Unpublished": "Unpublished",
     "Protected": "Protected",
@@ -192,7 +184,6 @@
       "length": "Length"
     },
     "changeVisibility": "Change visibility",
-    "adminEmptyText": "Recordings of every room of your organization show here once BBB has processed them.",
     "who": {
       "Published": "Anyone with the link can watch it.",
       "Unpublished": "Nobody can watch it.",
@@ -220,32 +211,6 @@
     "signedInAs": "Signed in as %{name}",
     "manage": "Manage this room",
     "recordings": "Public recordings"
-  },
-  "admin": {
-    "title": "Administration",
-    "tabs": {
-      "rooms": "Rooms",
-      "recordings": "Recordings",
-      "settings": "Site settings",
-      "configuration": "Room configuration"
-    },
-    "save": "Save",
-    "saved": "Saved",
-    "features": "Features",
-    "shareRooms": "Allow users to share rooms",
-    "presentationUpload": "Allow users to upload presentations",
-    "canRecord": "Allow recording",
-    "roomLimit": "Rooms per user (empty: no limit)",
-    "recordings": "Recordings",
-    "defaultVisibility": "Default recording visibility",
-    "allowedVisibilities": "Visibilities users may choose",
-    "configurationHelp": "For each room setting, choose whether members may change it.",
-    "configuration": {
-      "true": "Always enabled",
-      "false": "Disabled",
-      "optional": "Optional",
-      "default_enabled": "Optional, on by default"
-    }
   },
   "liveRooms": {
     "label": "Rooms in progress",

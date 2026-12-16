@@ -20,7 +20,6 @@ export interface Me {
   /** Null for a person outside any organization (B2C) */
   organizationId: string | null
   role: OrganizationRole | null
-  isAdmin: boolean
   language: string | null
   avatarUrl: string | null
   theme: string | null

@@ -44,7 +44,7 @@ function sentryFeedback(integration: FeedbackIntegration): FeedbackWidget {
 }
 
 // Query strings hold the sign-in code and state on /auth/callback, and what
-// people search for (/api/people, /api/recordings, /api/admin/...).
+// people search for (/api/people, /api/recordings...).
 const QUERY = /[?#].*$/s
 const withoutQuery = (url: unknown) =>
   typeof url === 'string' ? url.replace(QUERY, '') : url

@@ -1,10 +1,8 @@
 // Every query key of the app. Invalidating a key also invalidates every key
-// it is a prefix of: `recordings()` covers each list of recordings, `admin()`
-// each view of the administration.
+// it is a prefix of: `recordings()` covers each list of recordings.
 const rooms = () => ['rooms'] as const
 const roomDetails = () => ['room'] as const
 const recordings = () => ['recordings'] as const
-const admin = () => ['admin'] as const
 
 export const keys = {
   me: () => ['me'] as const,
@@ -22,12 +20,6 @@ export const keys = {
     [...recordings(), friendlyId] as const,
   publicRecordings: (friendlyId: string) =>
     [...recordings(), 'public', friendlyId] as const,
-  adminRecordings: (query: string) =>
-    [...recordings(), 'admin', query] as const,
-  admin,
-  adminRooms: (query: string) => [...admin(), 'rooms', query] as const,
-  organizationSettings: () => [...admin(), 'settings'] as const,
-  roomConfiguration: () => [...admin(), 'configuration'] as const,
   uploadApp: () => ['workplace', 'uploadApp'] as const,
   pickApp: () => ['workplace', 'pickApp'] as const
 }

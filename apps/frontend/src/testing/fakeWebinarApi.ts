@@ -1,5 +1,4 @@
 import type { Me } from '@/application/account'
-import type { OrganizationSettings } from '@/application/admin'
 import { ApiError, type WebinarApi } from '@/application/api'
 import type { JoinOutcome, JoinRequest, PublicRoom } from '@/application/rooms'
 import type { Recording } from '@/domain/recording'
@@ -50,7 +49,6 @@ export function aMe(overrides: Partial<Me> = {}): Me {
     name: alice.name ?? '',
     organizationId: 'org-1',
     role: 'member',
-    isAdmin: false,
     language: 'en',
     avatarUrl: null,
     theme: null,
@@ -105,21 +103,11 @@ export function aRecording(overrides: Partial<Recording> = {}): Recording {
   }
 }
 
-const anOrganizationSettings = (): OrganizationSettings => ({
-  shareRooms: true,
-  presentationUpload: true,
-  defaultVisibility: 'Published',
-  roomLimit: null,
-  canRecord: true,
-  allowedVisibilities: ['Published', 'Unpublished']
-})
-
 export interface FakeData {
   me: Me
   rooms: RoomDetails[]
   recordings: Recording[]
   people: Person[]
-  settings: OrganizationSettings
   configuration: RoomConfiguration
 }
 
@@ -182,7 +170,6 @@ export function fakeWebinarApi(
     rooms: [],
     recordings: [],
     people: [],
-    settings: anOrganizationSettings(),
     configuration: aConfiguration(),
     ...seed
   }
@@ -383,27 +370,6 @@ export function fakeWebinarApi(
         )
         if (!video) throw new ApiError(409, 'no_mp4')
         return { url: video.url, size: 42 }
-      }),
-
-    adminRooms: query =>
-      answer(() =>
-        data.rooms
-          .filter(room => contains(room.name, query))
-          .map((room): Room => ({ ...summary(room), access: 'admin' }))
-      ),
-    adminRecordings: query =>
-      answer(() =>
-        data.recordings.filter(recording => contains(recording.name, query))
-      ),
-    organizationSettings: () => answer(() => data.settings),
-    saveOrganizationSettings: settings =>
-      answer(() => {
-        data.settings = settings
-      }),
-    roomConfiguration: () => answer(() => data.configuration),
-    configureRoomSetting: (name, value) =>
-      answer(() => {
-        data.configuration = { ...data.configuration, [name]: value }
       })
   }
 }

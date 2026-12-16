@@ -1,19 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
 import * as schemas from '@/adapters/http/schemas'
-import {
-  aMe,
-  aRecording,
-  aRoom,
-  fakeWebinarApi
-} from '@/testing/fakeWebinarApi'
+import { aRecording, aRoom, fakeWebinarApi } from '@/testing/fakeWebinarApi'
 
 // The fake answers what the backend would: each answer passes the schema the
 // HTTP adapter reads the backend's with.
 describe('fakeWebinarApi', () => {
   const room = aRoom({ settings: { ...aRoom().settings, record: 'true' } })
   const api = fakeWebinarApi({
-    me: aMe({ isAdmin: true }),
     rooms: [room, aRoom({ access: 'shared' })],
     recordings: [
       aRecording({
@@ -38,13 +32,6 @@ describe('fakeWebinarApi', () => {
       schemas.recordings.safeParse({
         recordings: await api.publicRecordings(room.friendlyId)
       }).error
-    ).toBeUndefined()
-    expect(
-      schemas.organizationSettings.safeParse(await api.organizationSettings())
-        .error
-    ).toBeUndefined()
-    expect(
-      schemas.roomConfiguration.safeParse(await api.roomConfiguration()).error
     ).toBeUndefined()
   })
 

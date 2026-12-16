@@ -18,8 +18,7 @@
   "nav": {
     "label": "Điều hướng Webinar",
     "rooms": "Phòng",
-    "recordings": "Bản ghi",
-    "admin": "Quản trị"
+    "recordings": "Bản ghi"
   },
   "rooms": {
     "title": "Phòng",
@@ -30,20 +29,15 @@
     "empty": "Một phòng giữ nguyên liên kết cho mọi phiên họp, cùng với cài đặt và các bản ghi của phòng.",
     "sharedEmptyTitle": "Chưa có phòng nào được chia sẻ với bạn",
     "sharedEmpty": "Các phòng mà đồng nghiệp chia sẻ với bạn sẽ hiển thị ở đây.",
-    "search": "Tìm phòng",
-    "noMatch": "Không có phòng nào khớp với tìm kiếm của bạn.",
     "sharedBy": "Được chia sẻ bởi %{name}",
     "online": "Đang diễn ra",
-    "noSession": "Chưa có phiên nào",
     "start": "Bắt đầu",
     "join": "Tham gia",
     "copy": "Sao chép liên kết",
     "copied": "Đã sao chép liên kết",
     "limit": "Bạn đã đạt giới hạn %{count} phòng.",
     "columns": {
-      "name": "Tên",
-      "lastSession": "Phiên gần nhất",
-      "owner": "Chủ sở hữu"
+      "name": "Tên"
     },
     "created": "Đã tạo: %{date}",
     "copyShort": "Sao chép",
@@ -159,7 +153,6 @@
     "openFormat": "Mở %{format}",
     "emptyTitle": "Chưa có bản ghi nào",
     "emptyText": "Các bản ghi cuộc họp của bạn sẽ hiển thị ở đây sau khi BBB xử lý xong.",
-    "noMatch": "Không có bản ghi nào khớp với tìm kiếm của bạn.",
     "roomEmptyText": "Các bản ghi của phòng này sẽ hiển thị ở đây khi BBB xử lý xong.",
     "name": "Tên",
     "minutes": "%{count} phút",
@@ -170,7 +163,6 @@
     "deleteConfirm": "Xóa bản ghi này? Không thể hoàn tác.",
     "public": "Bản ghi công khai của %{name}",
     "publicEmpty": "Phòng này chưa có bản ghi công khai.",
-    "search": "Tìm bản ghi",
     "Published": "Đã xuất bản",
     "Unpublished": "Chưa xuất bản",
     "Protected": "Được bảo vệ",
@@ -192,7 +184,6 @@
       "length": "Thời lượng"
     },
     "changeVisibility": "Thay đổi chế độ hiển thị",
-    "adminEmptyText": "Bản ghi của mọi phòng trong tổ chức của bạn sẽ hiển thị ở đây sau khi BBB xử lý xong.",
     "who": {
       "Published": "Bất kỳ ai có liên kết đều xem được.",
       "Unpublished": "Không ai xem được.",
@@ -220,32 +211,6 @@
     "signedInAs": "Đã đăng nhập với tên %{name}",
     "manage": "Quản lý phòng này",
     "recordings": "Bản ghi công khai"
-  },
-  "admin": {
-    "title": "Quản trị",
-    "tabs": {
-      "rooms": "Phòng",
-      "recordings": "Bản ghi",
-      "settings": "Cài đặt trang",
-      "configuration": "Cấu hình phòng"
-    },
-    "save": "Lưu",
-    "saved": "Đã lưu",
-    "features": "Tính năng",
-    "shareRooms": "Cho phép người dùng chia sẻ phòng",
-    "presentationUpload": "Cho phép người dùng tải lên bài trình bày",
-    "canRecord": "Cho phép ghi",
-    "roomLimit": "Số phòng mỗi người dùng (để trống: không giới hạn)",
-    "recordings": "Bản ghi",
-    "defaultVisibility": "Chế độ hiển thị mặc định của bản ghi",
-    "allowedVisibilities": "Chế độ hiển thị người dùng được chọn",
-    "configurationHelp": "Với từng cài đặt phòng, hãy chọn xem các thành viên có được thay đổi hay không.",
-    "configuration": {
-      "true": "Luôn bật",
-      "false": "Tắt",
-      "optional": "Tùy chọn",
-      "default_enabled": "Tùy chọn, mặc định bật"
-    }
   },
   "liveRooms": {
     "label": "Phòng đang diễn ra",

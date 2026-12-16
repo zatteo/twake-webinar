@@ -128,7 +128,7 @@ export function useDeleteRoom(
     onError: useFailureAlert(),
     onSettled: () =>
       Promise.all(
-        [keys.rooms(), keys.recordings(), keys.admin()].map(queryKey =>
+        [keys.rooms(), keys.recordings()].map(queryKey =>
           client.invalidateQueries({ queryKey })
         )
       )
