@@ -22,6 +22,7 @@ import {
   videoFileUrl,
   visibilityOf
 } from '../../domain/rooms.ts'
+import { searchedText } from '../../search.ts'
 import {
   emit,
   findRoomById,
@@ -233,9 +234,7 @@ export function registerRecordings(
   app.get('/api/recordings', async (request, reply) => {
     const user = await requireUser(resolve, request, reply)
     if (!user) return reply
-    const q = z
-      .object({ q: z.string().max(100).default('') })
-      .parse(request.query).q
+    const q = searchedText(request)
     const userId = user.identity.userId
     return inTenant(deps.db, user.tenant, async tx => {
       const rows = await selectRecordings(tx)

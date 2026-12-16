@@ -1,7 +1,10 @@
 import { SearchBar } from '@linagora/twake-mui'
 import type { ReactElement } from 'react'
 
-/** The search of a list, at the top of its view, as in Twake Contacts. */
+// The backend refuses a longer search
+const MAX_LENGTH = 100
+
+/** The search of a list */
 export function ListSearch({
   label,
   value,
@@ -12,19 +15,21 @@ export function ListSearch({
   onChange: (value: string) => void
 }): ReactElement {
   return (
-    <div className="u-maw-7 u-mb-1">
-      <SearchBar
-        elevation={0}
-        placeholder={label}
-        value={value}
-        onChange={event => {
-          onChange(event.target.value)
-        }}
-        onClear={() => {
-          onChange('')
-        }}
-        componentsProps={{ inputBase: { inputProps: { 'aria-label': label } } }}
-      />
-    </div>
+    <SearchBar
+      elevation={0}
+      placeholder={label}
+      value={value}
+      onChange={event => {
+        onChange(event.target.value)
+      }}
+      onClear={() => {
+        onChange('')
+      }}
+      componentsProps={{
+        inputBase: {
+          inputProps: { 'aria-label': label, maxLength: MAX_LENGTH }
+        }
+      }}
+    />
   )
 }

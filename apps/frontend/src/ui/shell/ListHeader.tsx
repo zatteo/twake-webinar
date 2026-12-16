@@ -1,5 +1,7 @@
-import { SearchBar, Typography } from '@linagora/twake-mui'
+import { Typography } from '@linagora/twake-mui'
 import type { ReactElement } from 'react'
+
+import { ListSearch } from '@/ui/shell/ListSearch'
 
 /** The title of a list and its search beside it, under it on a phone */
 export function ListHeader({
@@ -19,20 +21,7 @@ export function ListHeader({
         {title}
       </Typography>
       <div className="u-w-6 u-w-100-s">
-        <SearchBar
-          elevation={0}
-          placeholder={searchLabel}
-          value={search}
-          onChange={event => {
-            onSearch(event.target.value)
-          }}
-          onClear={() => {
-            onSearch('')
-          }}
-          componentsProps={{
-            inputBase: { inputProps: { 'aria-label': searchLabel } }
-          }}
-        />
+        <ListSearch label={searchLabel} value={search} onChange={onSearch} />
       </div>
     </div>
   )

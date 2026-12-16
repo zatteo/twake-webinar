@@ -1,6 +1,5 @@
 import { and, desc, eq, getColumns, ilike, or, sql } from 'drizzle-orm'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
-import { z } from 'zod'
 import {
   organizationSettingsSchema,
   roomConfigurationBody
@@ -16,6 +15,7 @@ import { inTenant } from '../../infra/db.ts'
 import { recordings } from '../recordings/schema.ts'
 import { roomOf } from '../rooms/rooms.ts'
 import { roomPresentations, rooms } from '../rooms/schema.ts'
+import { searchedText } from '../../search.ts'
 import {
   organizationSettings,
   recordingOf,
@@ -39,8 +39,6 @@ async function requireAdmin(
   return { ...user, organizationId }
 }
 
-const search = z.object({ q: z.string().trim().max(100).default('') })
-
 /** The admin area: the rooms, recordings and settings of one organization. */
 export function registerAdmin(
   app: FastifyInstance,
@@ -50,7 +48,7 @@ export function registerAdmin(
   app.get('/api/admin/rooms', async (request, reply) => {
     const admin = await requireAdmin(resolve, request, reply)
     if (!admin) return reply
-    const { q } = search.parse(request.query)
+    const q = searchedText(request)
     return inTenant(deps.db, admin.tenant, async tx => {
       const rows = await tx
         .select({
@@ -92,7 +90,7 @@ export function registerAdmin(
   app.get('/api/admin/recordings', async (request, reply) => {
     const admin = await requireAdmin(resolve, request, reply)
     if (!admin) return reply
-    const { q } = search.parse(request.query)
+    const q = searchedText(request)
     return inTenant(deps.db, admin.tenant, async tx => {
       const rows = await selectRecordings(tx)
         .where(

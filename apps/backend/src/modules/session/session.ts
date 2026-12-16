@@ -6,6 +6,7 @@ import type { Identity } from '../../auth.ts'
 import { requireUser, type Deps, type ResolveUser } from '../../context.ts'
 import { inTenant, type Tx } from '../../infra/db.ts'
 import { initialSettings } from '../../domain/rooms.ts'
+import { searchedText } from '../../search.ts'
 import {
   emit,
   organizationSettings,
@@ -207,9 +208,7 @@ export function registerSession(
     if (!user) return reply
     const organizationId = user.identity.organizationId
     if (!organizationId) return { people: [] }
-    const q = z
-      .object({ q: z.string().trim().max(100).default('') })
-      .parse(request.query).q
+    const q = searchedText(request)
     const pattern = `%${q.toLowerCase().replace(/[\\%_]/g, '\\$&')}%`
     const known = await inTenant(deps.db, user.tenant, tx =>
       tx
