@@ -10,7 +10,7 @@ function organization() {
     aRoom({ name: 'Weekly', online: true }),
     aRoom({
       name: 'Retro',
-      lastSession: '2026-12-07T09:05:00.000Z',
+      lastSession: '2020-12-07T09:05:00.000Z',
       owner: { userId: 'bob', email: 'bob@example.com', name: null }
     }),
     aRoom({ name: 'Idle' })
@@ -33,7 +33,7 @@ describe('RoomsAdmin', () => {
     expect(rows()).toEqual([
       'WeeklyAlice MartinIn progress',
       // An owner without a name shows by their address
-      'Retrobob@example.comDec 7',
+      'Retrobob@example.comDec 7, 2020',
       'IdleAlice MartinNo session yet'
     ])
     // The name of a room opens it, as its owner would
@@ -49,7 +49,7 @@ describe('RoomsAdmin', () => {
     const search = await screen.findByLabelText('Search rooms')
     fireEvent.change(search, { target: { value: 'ret' } })
     await waitFor(() => {
-      expect(rows()).toEqual(['Retrobob@example.comDec 7'])
+      expect(rows()).toEqual(['Retrobob@example.comDec 7, 2020'])
     })
     fireEvent.change(search, { target: { value: 'budget' } })
     expect(
