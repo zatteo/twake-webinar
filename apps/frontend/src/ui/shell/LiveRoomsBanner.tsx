@@ -3,6 +3,7 @@ import {
   Button,
   IconButton,
   ProgressionBanner,
+  Stack,
   Tooltip,
   Typography,
   useTheme
@@ -29,10 +30,26 @@ function LiveRoom({ room }: { room: Room }): ReactElement {
       data-testid="live-room"
       progressBar={false}
       color={palette.background.default}
-      icon={<SessionIcon />}
+      // Its icon and its buttons are in the line of its name, centred on it:
+      // the banner would draw the icon at its top, and the buttons, as its
+      // action, at its far right. The name is 12px from the icon, as in the
+      // banner, and the rest 16px apart.
+      icon={false}
       text={
-        <span className="u-flex u-flex-items-center">
-          {room.name}
+        <span
+          className="u-flex u-flex-items-center u-flex-wrap"
+          data-testid="live-room-line"
+        >
+          <Stack
+            component="span"
+            direction="row"
+            spacing={1.5}
+            className="u-flex-items-center"
+            data-testid="live-room-name"
+          >
+            <SessionIcon />
+            <span>{room.name}</span>
+          </Stack>
           {participants !== null && (
             <Tooltip
               title={t('room.participants', { smart_count: participants })}
@@ -51,14 +68,11 @@ function LiveRoom({ room }: { room: Room }): ReactElement {
               </Typography>
             </Tooltip>
           )}
-        </span>
-      }
-      button={
-        <>
           <Tooltip title={t('rooms.copy')}>
             <IconButton
               size="small"
-              className="u-mr-half"
+              // With its own 8px around the icon
+              className="u-mh-half"
               aria-label={`${t('rooms.copy')} ${room.name}`}
               onClick={() => {
                 copyLink(room.friendlyId)
@@ -77,7 +91,7 @@ function LiveRoom({ room }: { room: Room }): ReactElement {
           >
             {t('rooms.join')}
           </Button>
-        </>
+        </span>
       }
     />
   )

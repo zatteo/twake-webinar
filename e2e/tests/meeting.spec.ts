@@ -126,6 +126,30 @@ test('a colleague joins a shared room in progress from the banner', async ({
   await colleague.page.getByRole('link', { name: 'Recordings' }).click()
   const banner = liveRoom(colleague.page, name)
   await expect(banner).toContainText(name)
+  // Its icon, its name, its count and its buttons share one centre line,
+  // the name 12px from the icon and the rest 16px from one another: for a
+  // button without text, its icon counts
+  const { centres, gaps } = await banner
+    .getByTestId('live-room-line')
+    .evaluate(line => {
+      const items = [...line.children].flatMap(item =>
+        item.matches('[data-testid=live-room-name]') ? [...item.children] : item
+      )
+      const drawn = items.map(item =>
+        (item.tagName === 'BUTTON' && item.textContent === ''
+          ? (item.querySelector('svg') ?? item)
+          : item
+        ).getBoundingClientRect()
+      )
+      return {
+        centres: drawn.map(box => box.top + box.height / 2),
+        gaps: drawn
+          .slice(1)
+          .map((box, index) => box.left - (drawn[index]?.right ?? 0))
+      }
+    })
+  expect(Math.max(...centres) - Math.min(...centres)).toBeLessThan(1)
+  expect(gaps.map(gap => Math.round(gap))).toEqual([12, 16, 16, 16])
   await banner.getByRole('button', { name: `Join ${name}` }).click()
   await expectInMeeting(colleague.page)
 })

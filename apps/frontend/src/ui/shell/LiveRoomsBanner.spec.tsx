@@ -50,6 +50,23 @@ describe('LiveRoomsBanner', () => {
     expect(screen.queryByTestId('live-room')).toBeNull()
   })
 
+  it('keeps the icon, the name and the buttons of a room on one line, on the left', async () => {
+    const api = fakeWebinarApi({ rooms: [live] })
+    renderRoute('/', { api })
+    const banner = await screen.findByTestId('live-room')
+    const line = within(banner).getByTestId('live-room-line')
+    expect(line).toHaveTextContent(/^Weekly/)
+    // Nothing is drawn beside the line: its items share one centre and one gap
+    const drawn = [...banner.querySelectorAll('svg, button')]
+    expect(drawn.filter(item => !line.contains(item))).toEqual([])
+    expect(line).toContainElement(
+      within(banner).getByRole('button', { name: 'Copy link Weekly' })
+    )
+    expect(line).toContainElement(
+      within(banner).getByRole('button', { name: 'Join Weekly' })
+    )
+  })
+
   it('copies the join link of the room', async () => {
     const writeText = vi.fn(() => Promise.resolve())
     Object.defineProperty(navigator, 'clipboard', {
