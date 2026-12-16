@@ -1,4 +1,4 @@
-import { act, fireEvent, screen } from '@testing-library/react'
+import { act, fireEvent, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
 import type { JoinOutcome } from '@/application/rooms'
@@ -10,6 +10,39 @@ const room = aRoom({ name: 'Weekly' })
 const path = `/rooms/${room.friendlyId}/join`
 
 describe('JoinScreen', () => {
+  it('welcomes a guest on the wallpaper, with a way to sign in and the logo in place of the bar', async () => {
+    const session = fakeSession()
+    const api = fakeWebinarApi({ rooms: [room] })
+    renderRoute(path, { api, session, user: null })
+    await screen.findByTestId('room-name')
+    expect(screen.queryByTestId('wallpaper')).toBeInTheDocument()
+    expect(
+      within(screen.getByRole('contentinfo')).queryByRole('img', {
+        name: 'Twake Webinar'
+      })
+    ).toBeInTheDocument()
+    // One banner: the bar is gone
+    fireEvent.click(
+      within(screen.getByRole('banner')).getByRole('button', {
+        name: 'Sign in'
+      })
+    )
+    expect(session.signIn).toHaveBeenCalled()
+  })
+
+  it('keeps the bar of a signed-in person on the wallpaper, without the logo at the foot', async () => {
+    const api = fakeWebinarApi({ rooms: [room] })
+    renderRoute(path, { api })
+    await screen.findByTestId('room-name')
+    expect(screen.queryByTestId('wallpaper')).toBeInTheDocument()
+    expect(screen.queryByRole('contentinfo')).toBe(null)
+    expect(
+      within(screen.getByRole('banner')).queryByRole('button', {
+        name: 'Sign in'
+      })
+    ).toBe(null)
+  })
+
   it('lets a guest wait, and joins again once the meeting starts', async () => {
     const outcomes: JoinOutcome[] = [
       { status: 'waiting' },

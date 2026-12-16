@@ -141,7 +141,7 @@ describe('GlobalSearch', () => {
   })
 
   it('is not offered to a guest on a public page', async () => {
-    renderRoute(`/rooms/${weekly.friendlyId}/join`, {
+    renderRoute(`/rooms/${weekly.friendlyId}/public_recordings`, {
       api: fakeWebinarApi(data),
       user: null
     })

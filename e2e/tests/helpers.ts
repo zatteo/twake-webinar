@@ -215,12 +215,15 @@ export async function expectNoA11yViolations(page: Page): Promise<void> {
       }
     }
   }
-  const bar = await new AxeBuilder({ page })
-    .withTags(WCAG)
-    .include('#twake-bar')
-    .analyze()
-  for (const violation of bar.violations)
-    upstream.add(`twake-bar ${violation.id} (${String(violation.impact)})`)
+  // A guest screen may have no bar
+  if ((await page.locator('#twake-bar').count()) > 0) {
+    const bar = await new AxeBuilder({ page })
+      .withTags(WCAG)
+      .include('#twake-bar')
+      .analyze()
+    for (const violation of bar.violations)
+      upstream.add(`twake-bar ${violation.id} (${String(violation.impact)})`)
+  }
   if (upstream.size > 0) {
     test.info().annotations.push({
       type: 'upstream a11y',
