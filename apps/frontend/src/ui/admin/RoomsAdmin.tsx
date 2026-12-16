@@ -19,7 +19,8 @@ import type { Room } from '@/domain/room'
 import { RowMenu } from '@/ds/RowMenu/RowMenu'
 import { AdminView } from '@/ui/admin/AdminView'
 import { useT } from '@/ui/i18n/useI18n'
-import { useAdminDeleteRoom, useAdminRooms } from '@/ui/queries/admin'
+import { useAdminRooms } from '@/ui/queries/admin'
+import { useDeleteRoom } from '@/ui/queries/rooms'
 import { ListSearch } from '@/ui/shell/ListSearch'
 import { ShortDate } from '@/ui/shell/ShortDate'
 import { useConfirmDelete } from '@/ui/shell/useConfirmDelete'
@@ -105,7 +106,7 @@ export function RoomsAdmin(): ReactElement {
   const { isMobile } = useBreakpoints()
   const [q, setQ] = useState('')
   const rooms = useAdminRooms(q)
-  const remove = useAdminDeleteRoom()
+  const remove = useDeleteRoom()
   return (
     <AdminView
       section="rooms"

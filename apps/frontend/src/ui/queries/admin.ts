@@ -25,15 +25,6 @@ export function useAdminRooms(query: string): UseQueryResult<Room[]> {
   })
 }
 
-export function useAdminDeleteRoom(): UseMutationResult<void, Error, string> {
-  const api = useWebinarApi()
-  const client = useQueryClient()
-  return useMutation({
-    mutationFn: (friendlyId: string) => api.deleteRoom(friendlyId),
-    onSettled: () => client.invalidateQueries({ queryKey: keys.admin() })
-  })
-}
-
 export function useAdminRecordings(query: string): UseQueryResult<Recording[]> {
   const api = useWebinarApi()
   return useQuery({
