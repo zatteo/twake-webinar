@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { aRecording, aRoom, fakeWebinarApi } from '@/testing/fakeWebinarApi'
@@ -23,19 +23,13 @@ const listed = () =>
     .join()
 
 describe('RecordingsScreen', () => {
-  it('lists the recordings of every room, and searches them', async () => {
+  it('lists the recordings of every room', async () => {
     const api = fakeWebinarApi({ rooms: [weekly, retro], recordings })
     renderRoute('/recordings', { api })
     await waitFor(() => {
       expect(screen.getAllByTestId('recording-row')).toHaveLength(3)
     })
-    fireEvent.change(screen.getByLabelText('Search recordings'), {
-      target: { value: 'plan' }
-    })
-    await waitFor(() => {
-      expect(listed()).toBe(screen.getByTestId('recording-row').textContent)
-    })
-    expect(listed()).toContain('Planning')
+    expect(listed()).toMatch(/Kickoff.*Planning.*Sprint 1/)
   })
 
   it('lists the recordings of one room in its page', async () => {

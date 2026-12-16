@@ -283,12 +283,24 @@ test(
   }
 )
 
-test('the recordings page searches the recordings', async ({ browser }) => {
+test('the search of the bar finds a room from the recordings page', async ({
+  browser
+}) => {
   const { page } = await signedIn(browser, 'user1')
+  const name = uniqueName('Sought')
+  await createRoom(page, name)
   await page.goto('/recordings')
-  await page.getByLabel('Search recordings').fill(uniqueName('Nothing'))
+  const search = page.getByRole('combobox', {
+    name: 'Search rooms and recordings'
+  })
+  await search.fill(name)
+  await page.getByRole('option', { name }).click()
+  await expect(page.getByRole('heading', { name, level: 1 })).toBeVisible()
+  await expect(search).toHaveValue('')
+
+  await search.fill(uniqueName('Nothing'))
   await expect(
-    page.getByText('No recording matches your search.')
+    page.getByText('No room or recording matches your search.')
   ).toBeVisible()
   await expectNoA11yViolations(page)
 })

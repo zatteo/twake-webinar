@@ -1,6 +1,6 @@
 import { Videos } from '@linagora/twake-icons'
 import { Alert, Empty, ListSkeleton } from '@linagora/twake-mui'
-import { useState, type ReactElement } from 'react'
+import type { ReactElement } from 'react'
 
 import type { Recording } from '@/domain/recording'
 import { ListPane } from '@/ds/AppFrame/AppFrame'
@@ -8,7 +8,7 @@ import { useT } from '@/ui/i18n/useI18n'
 import { useMe } from '@/ui/queries/account'
 import { useMyRecordings, useRoomRecordings } from '@/ui/queries/recordings'
 import { RecordingList } from '@/ui/recordings/RecordingList'
-import { ListHeader } from '@/ui/shell/ListHeader'
+import { ListTitle } from '@/ui/shell/ListTitle'
 import { useDocumentTitle } from '@/ui/useDocumentTitle'
 
 /** A list of recordings, its loading and empty states */
@@ -83,22 +83,16 @@ export function RoomRecordings({
 /** The recordings of every room of the person */
 export function RecordingsScreen(): ReactElement {
   const t = useT()
-  const [q, setQ] = useState('')
-  const recordings = useMyRecordings(q)
+  const recordings = useMyRecordings('')
   useDocumentTitle(t('recordings.title'))
   return (
     <ListPane>
-      <ListHeader
-        title={t('recordings.title')}
-        searchLabel={t('recordings.search')}
-        search={q}
-        onSearch={setQ}
-      />
+      <ListTitle>{t('recordings.title')}</ListTitle>
       <Recordings
         recordings={recordings.data}
         pending={recordings.isPending}
         failed={recordings.isError}
-        emptyText={q ? t('recordings.noMatch') : t('recordings.emptyText')}
+        emptyText={t('recordings.emptyText')}
       />
     </ListPane>
   )

@@ -255,5 +255,9 @@
     "owner": "Owner",
     "member": "Shared with them",
     "you": "%{name} (you)"
+  },
+  "search": {
+    "label": "Search rooms and recordings",
+    "noMatch": "No room or recording matches your search."
   }
 }

@@ -33,6 +33,7 @@ import { useMe } from '@/ui/queries/account'
 import { NewRoomDialog } from '@/ui/rooms/NewRoomDialog'
 import { PlatformBar } from '@/ui/shell/PlatformBar'
 import { AppFeedback } from '@/ui/shell/AppFeedback'
+import { GlobalSearch } from '@/ui/shell/GlobalSearch'
 import { LiveRoomsBanner } from '@/ui/shell/LiveRoomsBanner'
 
 const NewRoomContext = createContext<() => void>(() => undefined)
@@ -130,7 +131,7 @@ export function Shell(): ReactElement {
   }
   return (
     <NewRoomContext.Provider value={openNewRoom}>
-      <AppFrame top={<PlatformBar />}>
+      <AppFrame top={<PlatformBar search={<GlobalSearch />} />}>
         <Layout withTopBar={false}>
           <Sidebar aria-label={t('nav.label')}>
             {!mobile && (

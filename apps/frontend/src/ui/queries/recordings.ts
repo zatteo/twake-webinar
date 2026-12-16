@@ -12,11 +12,16 @@ import { useWebinarApi } from '@/ui/api/WebinarApiProvider'
 import { keys } from '@/ui/queries/keys'
 import { useFailureAlert } from '@/ui/shell/useFailureAlert'
 
-export function useMyRecordings(query: string): UseQueryResult<Recording[]> {
+/** The recordings of the person whose name holds `query`, every one without */
+export function useMyRecordings(
+  query: string,
+  enabled = true
+): UseQueryResult<Recording[]> {
   const api = useWebinarApi()
   return useQuery({
     queryKey: keys.myRecordings(query),
-    queryFn: () => api.myRecordings(query)
+    queryFn: () => api.myRecordings(query),
+    enabled
   })
 }
 

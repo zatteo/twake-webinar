@@ -255,5 +255,9 @@
     "owner": "Eigentümer",
     "member": "Mit dieser Person geteilt",
     "you": "%{name} (Sie)"
+  },
+  "search": {
+    "label": "Räume und Aufzeichnungen durchsuchen",
+    "noMatch": "Kein Raum und keine Aufzeichnung entspricht Ihrer Suche."
   }
 }

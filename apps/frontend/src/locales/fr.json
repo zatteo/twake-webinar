@@ -255,5 +255,9 @@
     "owner": "Propriétaire",
     "member": "Salle partagée",
     "you": "%{name} (vous)"
+  },
+  "search": {
+    "label": "Rechercher une salle ou un enregistrement",
+    "noMatch": "Aucune salle ni aucun enregistrement ne correspond à votre recherche."
   }
 }

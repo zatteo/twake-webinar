@@ -1,6 +1,6 @@
 import { SdkProvider, TwakeBar } from '@linagora/twake-bar'
 import { Button } from '@linagora/twake-mui'
-import type { ReactElement } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 
 import { useT } from '@/ui/i18n/useI18n'
 import { useSession } from '@/ui/session/SessionProvider'
@@ -9,7 +9,12 @@ import { useSession } from '@/ui/session/SessionProvider'
  * The Twake bar: the apps of the Workplace from the platform client, else
  * from its fallback; a sign-in button for a guest.
  */
-export function PlatformBar(): ReactElement {
+export function PlatformBar({
+  search
+}: {
+  /** The search of the app, in the middle of the bar */
+  search?: ReactNode
+}): ReactElement {
   const t = useT()
   const { user, sdk, signIn, signOut } = useSession()
   const app = {
@@ -28,7 +33,7 @@ export function PlatformBar(): ReactElement {
       fallback={fallback}
       slots={
         user
-          ? {}
+          ? { search }
           : {
               right: (
                 <Button onClick={() => void signIn()}>{t('app.signIn')}</Button>

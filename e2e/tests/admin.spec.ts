@@ -39,7 +39,7 @@ test('an organization admin sees its rooms and sets what members may change', as
     page.getByRole('heading', { name: 'Rooms', level: 1 })
   ).toBeVisible()
   const rooms = page.getByTestId('admin-rooms')
-  await page.getByLabel('Search rooms').fill(name)
+  await page.getByLabel('Search rooms', { exact: true }).fill(name)
   const row = rooms.getByTestId('admin-room-row').filter({ hasText: name })
   await expect(row).toContainText('User Three')
   // The admin manages any room of the organization
