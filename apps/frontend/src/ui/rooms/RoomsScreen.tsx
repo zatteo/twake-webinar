@@ -59,7 +59,14 @@ const isOnControl = (event: MouseEvent<HTMLElement>): boolean => {
  * A room of the list: its name, what it is at, and its actions. A double
  * click opens it, as a folder of Twake Drive, and so does its menu.
  */
-function RoomRow({ room }: { room: Room }): ReactElement {
+function RoomRow({
+  room,
+  created
+}: {
+  room: Room
+  /** The list is sorted by creation: the row says when it was created */
+  created: boolean
+}): ReactElement {
   const t = useT()
   const navigate = useNavigate()
   const { start, pending } = useStartRoom()
@@ -82,7 +89,7 @@ function RoomRow({ room }: { room: Room }): ReactElement {
             <Typography variant="body2" color="textPrimary" noWrap>
               {room.name}
             </Typography>
-            <RoomStatus room={room} />
+            <RoomStatus room={room} created={created} />
             {scope === 'shared' && (
               <Typography
                 variant="caption"
@@ -150,6 +157,8 @@ function RoomRow({ room }: { room: Room }): ReactElement {
 const SORTS = [
   'lastSession-desc',
   'lastSession-asc',
+  'createdAt-desc',
+  'createdAt-asc',
   'name-asc',
   'name-desc'
 ] as const
@@ -159,6 +168,8 @@ type Sort = (typeof SORTS)[number]
 const SORT_OF: Record<Sort, { by: RoomSortKey; direction: 'asc' | 'desc' }> = {
   'lastSession-desc': { by: 'lastSession', direction: 'desc' },
   'lastSession-asc': { by: 'lastSession', direction: 'asc' },
+  'createdAt-desc': { by: 'createdAt', direction: 'desc' },
+  'createdAt-asc': { by: 'createdAt', direction: 'asc' },
   'name-asc': { by: 'name', direction: 'asc' },
   'name-desc': { by: 'name', direction: 'desc' }
 }
@@ -245,7 +256,11 @@ export function RoomsScreen(): ReactElement {
           </TableHead>
           <TableBody>
             {shown.map(room => (
-              <RoomRow key={room.id} room={room} />
+              <RoomRow
+                key={room.id}
+                room={room}
+                created={SORT_OF[sort].by === 'createdAt'}
+              />
             ))}
           </TableBody>
         </Table>

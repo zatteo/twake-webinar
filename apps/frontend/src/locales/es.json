@@ -58,6 +58,8 @@
     "sorts": {
       "lastSession-desc": "Sesión más reciente",
       "lastSession-asc": "Sesión más antigua",
+      "createdAt-desc": "Creación más reciente",
+      "createdAt-asc": "Creación más antigua",
       "name-asc": "Nombre, de la A a la Z",
       "name-desc": "Nombre, de la Z a la A"
     },

@@ -58,6 +58,8 @@
     "sorts": {
       "lastSession-desc": "Phiên mới nhất trước",
       "lastSession-asc": "Phiên cũ nhất trước",
+      "createdAt-desc": "Phòng mới tạo trước",
+      "createdAt-asc": "Phòng tạo cũ nhất trước",
       "name-asc": "Tên, A đến Z",
       "name-desc": "Tên, Z đến A"
     },

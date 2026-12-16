@@ -153,6 +153,22 @@ describe('sortedRooms', () => {
     ).toEqual(['weekly', 'Atelier', 'Retro'])
   })
 
+  it('sorts by the creation alone, whatever the last session', () => {
+    const old = { ...weekly, name: 'Old', createdAt: '2026-01-01T10:00:00Z' }
+    const recent = {
+      ...retro,
+      name: 'Recent',
+      createdAt: '2026-06-01T10:00:00Z'
+    }
+    const list = [old, fresh, recent]
+    expect(
+      names(sortedRooms(list, { by: 'createdAt', direction: 'desc' }, 'en'))
+    ).toEqual(['Atelier', 'Recent', 'Old'])
+    expect(
+      names(sortedRooms(list, { by: 'createdAt', direction: 'asc' }, 'en'))
+    ).toEqual(['Old', 'Recent', 'Atelier'])
+  })
+
   it('sorts by name in any case', () => {
     expect(
       names(sortedRooms(rooms, { by: 'name', direction: 'asc' }, 'en'))

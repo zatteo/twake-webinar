@@ -81,6 +81,50 @@ describe('RoomsScreen', () => {
     })
   })
 
+  it('sorts the rooms by their creation, and then says when each was created', async () => {
+    const api = fakeWebinarApi({
+      rooms: [
+        aRoom({
+          name: 'Alpha',
+          createdAt: '2026-03-01T10:00:00Z',
+          lastSession: '2026-12-08T10:00:00Z'
+        }),
+        aRoom({
+          name: 'Beta',
+          createdAt: '2026-09-01T10:00:00Z',
+          lastSession: '2026-12-01T10:00:00Z'
+        })
+      ]
+    })
+    renderRoute('/', { api })
+    await screen.findAllByTestId('room-row')
+    expect(names()).toEqual([
+      expect.stringMatching(/Alpha.*Last session/),
+      expect.stringMatching(/Beta.*Last session/)
+    ])
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Sort: Latest session first' })
+    )
+    fireEvent.click(
+      await screen.findByRole('menuitemradio', { name: 'Newest room first' })
+    )
+    await waitFor(() => {
+      expect(names()).toEqual([
+        expect.stringMatching(/Beta.*Created/),
+        expect.stringMatching(/Alpha.*Created/)
+      ])
+    })
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Sort: Newest room first' })
+    )
+    fireEvent.click(
+      await screen.findByRole('menuitemradio', { name: 'Oldest room first' })
+    )
+    await waitFor(() => {
+      expect(names()[0]).toContain('Alpha')
+    })
+  })
+
   it('opens the page of a room on a double click on its row, as Drive', async () => {
     const api = fakeWebinarApi({ rooms: [weekly] })
     renderRoute('/', { api })
