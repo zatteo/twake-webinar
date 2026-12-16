@@ -210,6 +210,7 @@
     "moderatorCodeHint": "Dùng mã người điều hành để tham gia với vai trò người điều hành.",
     "consent": "Tôi đồng ý cho phép ghi lại cuộc họp này, bao gồm giọng nói và video của tôi nếu được bật.",
     "join": "Tham gia cuộc họp",
+    "joining": "Đang tham gia với tên %{name}…",
     "waiting": "Cuộc họp chưa bắt đầu. Bạn sẽ tự động tham gia khi cuộc họp bắt đầu.",
     "authRequired": "Bạn phải đăng nhập để tham gia cuộc họp này.",
     "badCode": "Mã truy cập này không hợp lệ.",

@@ -210,6 +210,7 @@
     "moderatorCodeHint": "Saisissez le code modérateur pour entrer comme modérateur.",
     "consent": "J'accepte que cette réunion soit enregistrée, y compris ma voix et ma vidéo si je les active.",
     "join": "Rejoindre la réunion",
+    "joining": "Connexion en tant que %{name}…",
     "waiting": "La réunion n'a pas encore commencé. Vous entrerez automatiquement dès qu'elle démarre.",
     "authRequired": "Connectez-vous pour rejoindre cette réunion.",
     "badCode": "Ce code d'accès n'est pas valide.",

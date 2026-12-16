@@ -210,6 +210,7 @@
     "moderatorCodeHint": "Usa il codice moderatore per entrare come moderatore.",
     "consent": "Accetto che questa riunione venga registrata, inclusi la mia voce e il mio video se attivati.",
     "join": "Partecipa alla riunione",
+    "joining": "Accesso come %{name}…",
     "waiting": "La riunione non è ancora iniziata. Entrerai automaticamente non appena inizia.",
     "authRequired": "Devi accedere per partecipare a questa riunione.",
     "badCode": "Questo codice di accesso non è valido.",

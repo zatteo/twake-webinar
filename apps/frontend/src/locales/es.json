@@ -210,6 +210,7 @@
     "moderatorCodeHint": "Usa el código de moderador para unirte como moderador.",
     "consent": "Acepto que esta reunión pueda grabarse, incluidos mi voz y mi vídeo si están activados.",
     "join": "Unirse a la reunión",
+    "joining": "Uniéndose como %{name}…",
     "waiting": "La reunión aún no ha comenzado. Te unirás automáticamente cuando comience.",
     "authRequired": "Debes iniciar sesión para unirte a esta reunión.",
     "badCode": "Este código de acceso no es válido.",

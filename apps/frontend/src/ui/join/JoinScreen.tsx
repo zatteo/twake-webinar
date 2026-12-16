@@ -50,10 +50,13 @@ export function JoinScreen(): ReactElement {
   const [accessCode, setAccessCode] = useState('')
   const [consent, setConsent] = useState(false)
   const [waiting, setWaiting] = useState(false)
+  // Joined: the page stays while the browser opens the meeting
+  const [joined, setJoined] = useState(false)
   const room = usePublicRoom(friendlyId)
   const join = useJoinMeeting(friendlyId, outcome => {
     if (outcome.status === 'joined') {
       setWaiting(false)
+      setJoined(true)
       window.location.assign(outcome.url)
     } else {
       setWaiting(outcome.status === 'waiting')
@@ -84,6 +87,17 @@ export function JoinScreen(): ReactElement {
     }
   }, [api, waiting, friendlyId])
 
+  // Back from the meeting, the browser may show the page as it left it
+  useEffect(() => {
+    const shown = (event: PageTransitionEvent) => {
+      if (event.persisted) setJoined(false)
+    }
+    window.addEventListener('pageshow', shown)
+    return () => {
+      window.removeEventListener('pageshow', shown)
+    }
+  }, [])
+
   const submit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
     joinNow()
@@ -92,6 +106,8 @@ export function JoinScreen(): ReactElement {
   const refusal =
     outcome?.status === 'refused' ? REFUSALS[outcome.reason] : null
   const data = room.data
+  const joining = !waiting && (join.isPending || joined)
+  const joiningAs = user ? (user.name ?? user.email ?? '') : name.trim()
   useDocumentTitle(data ? t('join.pageTitle', { name: data.name }) : null)
   return (
     <GuestFrame
@@ -154,54 +170,66 @@ export function JoinScreen(): ReactElement {
                     )}
                   </Stack>
                 </Stack>
-                {user ? (
-                  <Typography variant="body2" className="u-ta-center">
-                    {t('join.signedInAs', {
-                      name: user.name ?? user.email ?? ''
-                    })}
-                  </Typography>
+                {joining ? (
+                  <Alert
+                    severity="success"
+                    icon={<CircularProgress size={18} />}
+                    role="status"
+                  >
+                    {t('join.joining', { name: joiningAs })}
+                  </Alert>
                 ) : (
-                  <TextField
-                    required
-                    label={t('join.name')}
-                    value={name}
-                    onChange={event => {
-                      setName(event.target.value)
-                    }}
-                    disabled={waiting}
-                    autoComplete="name"
-                    slotProps={{ htmlInput: { maxLength: 100 } }}
-                  />
-                )}
-                {(data.viewerAccessCode || data.moderatorAccessCode) &&
-                  !data.canStart && (
-                    <TextField
-                      label={t('join.accessCode')}
-                      value={accessCode}
-                      onChange={event => {
-                        setAccessCode(event.target.value)
-                      }}
-                      disabled={waiting}
-                      helperText={
-                        data.moderatorAccessCode
-                          ? t('join.moderatorCodeHint')
-                          : undefined
-                      }
-                    />
-                  )}
-                {data.record && !data.canStart && (
-                  <FormControlLabel
-                    control={
-                      <Checkbox
-                        checked={consent}
+                  <>
+                    {user ? (
+                      <Typography variant="body2" className="u-ta-center">
+                        {t('join.signedInAs', {
+                          name: user.name ?? user.email ?? ''
+                        })}
+                      </Typography>
+                    ) : (
+                      <TextField
+                        required
+                        label={t('join.name')}
+                        value={name}
                         onChange={event => {
-                          setConsent(event.target.checked)
+                          setName(event.target.value)
                         }}
                         disabled={waiting}
+                        autoComplete="name"
+                        slotProps={{ htmlInput: { maxLength: 100 } }}
                       />
-                    }
-                    label={t('join.consent')}
-                  />
+                    )}
+                    {(data.viewerAccessCode || data.moderatorAccessCode) &&
+                      !data.canStart && (
+                        <TextField
+                          label={t('join.accessCode')}
+                          value={accessCode}
+                          onChange={event => {
+                            setAccessCode(event.target.value)
+                          }}
+                          disabled={waiting}
+                          helperText={
+                            data.moderatorAccessCode
+                              ? t('join.moderatorCodeHint')
+                              : undefined
+                          }
+                        />
+                      )}
+                    {data.record && !data.canStart && (
+                      <FormControlLabel
+                        control={
+                          <Checkbox
+                            checked={consent}
+                            onChange={event => {
+                              setConsent(event.target.checked)
+                            }}
+                            disabled={waiting}
+                          />
+                        }
+                        label={t('join.consent')}
+                      />
+                    )}
+                  </>
                 )}
                 {refusal && (
                   <Alert severity="warning" role="alert">
@@ -237,7 +265,7 @@ export function JoinScreen(): ReactElement {
                       type="submit"
                       variant="contained"
                       size="large"
-                      disabled={join.isPending || (!user && !name.trim())}
+                      disabled={joining || (!user && !name.trim())}
                     >
                       {t('join.join')}
                     </Button>

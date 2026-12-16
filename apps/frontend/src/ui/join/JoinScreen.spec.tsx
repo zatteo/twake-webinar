@@ -1,5 +1,5 @@
-import { act, fireEvent, screen, within } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { JoinOutcome } from '@/application/rooms'
 import { fakeSession } from '@/testing/fakeSession'
@@ -10,6 +10,10 @@ const room = aRoom({ name: 'Weekly' })
 const path = `/rooms/${room.friendlyId}/join`
 
 describe('JoinScreen', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
   it('welcomes a guest on the wallpaper, with a way to sign in and the logo in place of the bar', async () => {
     const session = fakeSession()
     const api = fakeWebinarApi({ rooms: [room] })
@@ -86,6 +90,37 @@ describe('JoinScreen', () => {
       await screen.findByText('This access code is not valid.')
     ).toBeInTheDocument()
     expect(join).toHaveBeenCalledTimes(2)
+  })
+
+  it('says under which name it joins, in place of the form, until the meeting opens', async () => {
+    const assign = vi.fn()
+    vi.stubGlobal('location', { assign })
+    const api = fakeWebinarApi({ rooms: [room] }, () => ({
+      status: 'joined',
+      url: 'https://meet.example.com/join'
+    }))
+    renderRoute(path, { api, user: null })
+    fireEvent.change(await screen.findByLabelText(/Your name/), {
+      target: { value: 'Ada Guest' }
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Join meeting' }))
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      'Joining as Ada Guest…'
+    )
+    await waitFor(() => {
+      expect(assign).toHaveBeenCalledWith('https://meet.example.com/join')
+    })
+    // The page stays while the meeting loads
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Joining as Ada Guest…'
+    )
+    expect(screen.queryByLabelText(/Your name/)).toBe(null)
+    expect(screen.getByRole('button', { name: 'Join meeting' })).toBeDisabled()
+
+    // Back from the meeting, the browser shows the page as it left it
+    fireEvent(window, new PageTransitionEvent('pageshow', { persisted: true }))
+    expect(await screen.findByLabelText(/Your name/)).toHaveValue('Ada Guest')
+    expect(screen.getByRole('button', { name: 'Join meeting' })).toBeEnabled()
   })
 
   it('offers to sign in when the room asks for it', async () => {
