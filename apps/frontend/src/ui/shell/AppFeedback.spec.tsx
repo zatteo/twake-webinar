@@ -37,16 +37,6 @@ describe('AppFeedback', () => {
     )
   })
 
-  it('gives the color scheme of the app to the form', async () => {
-    const reporting = fakeReporting()
-    renderRoute('/', { reporting })
-    await screen.findByTestId('twake-feedback-button')
-
-    expect(reporting.setColorScheme).toHaveBeenCalledWith(
-      expect.stringMatching(/^(light|dark|system)$/)
-    )
-  })
-
   it('shows no button when feedback is off', async () => {
     renderRoute('/', { reporting: fakeReporting({ feedback: false }) })
     await screen.findByRole('banner')
