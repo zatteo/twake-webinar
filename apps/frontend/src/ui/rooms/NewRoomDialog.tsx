@@ -5,7 +5,6 @@ import {
   DialogActions,
   DialogCloseButton,
   DialogContent,
-  DialogTitle,
   TextField,
   Typography
 } from '@linagora/twake-mui'
@@ -15,6 +14,7 @@ import {
   useRef,
   useState,
   type ReactElement,
+  type ReactNode,
   type RefObject,
   type SubmitEvent
 } from 'react'
@@ -30,6 +30,29 @@ import { useCreateRoom } from '@/ui/queries/rooms'
 import { joinLink, useCopyLink } from '@/ui/rooms/roomLink'
 import { roomPath } from '@/ui/rooms/sections'
 import { useStartRoom } from '@/ui/rooms/useStartRoom'
+
+/** The head of a step: the picture of a room over its title, centred */
+function StepHead({
+  titleId,
+  children
+}: {
+  titleId: string
+  children: ReactNode
+}): ReactElement {
+  return (
+    <div className="u-flex u-flex-column u-flex-items-center">
+      <RoomPicture />
+      <Typography
+        id={titleId}
+        variant="h3"
+        component="h2"
+        className="u-mv-1 u-ta-center"
+      >
+        {children}
+      </Typography>
+    </div>
+  )
+}
 
 /** Asks the name of the room, which has no link before it has one */
 function NameStep({
@@ -55,8 +78,8 @@ function NameStep({
     create.error instanceof ApiError && create.error.code === 'room_limit'
   return (
     <form onSubmit={submit}>
-      <DialogTitle id={titleId}>{t('rooms.new')}</DialogTitle>
-      <DialogContent>
+      <DialogContent className="u-pt-2-half">
+        <StepHead titleId={titleId}>{t('rooms.new')}</StepHead>
         <TextField
           inputRef={input}
           fullWidth
@@ -116,15 +139,7 @@ function ReadyStep({
   return (
     <>
       <DialogContent className="u-flex u-flex-column u-flex-items-center u-pt-2-half">
-        <RoomPicture />
-        <Typography
-          id={titleId}
-          variant="h3"
-          component="h2"
-          className="u-mv-1 u-ta-center"
-        >
-          {t('rooms.ready.title')}
-        </Typography>
+        <StepHead titleId={titleId}>{t('rooms.ready.title')}</StepHead>
         <Typography className="u-mb-1 u-maw-100 u-ellipsis" noWrap>
           {room.name}
         </Typography>
