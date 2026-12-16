@@ -148,7 +148,6 @@
     "position": "%{page} / %{pages}",
     "slides": "%{smart_count} trang",
     "details": "%{size} · Đã thêm: %{date}",
-    "replace": "Thay thế",
     "ready": "Sẵn sàng chia sẻ khi phiên bắt đầu."
   },
   "recordings": {

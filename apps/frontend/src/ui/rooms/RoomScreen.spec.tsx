@@ -296,7 +296,7 @@ describe('RoomScreen', () => {
     expect(mute).toBeChecked()
   })
 
-  it('offers to upload a presentation until the room has one', async () => {
+  it('offers to upload a presentation, another one once the room has one', async () => {
     renderRoute(`/rooms/${weekly.friendlyId}`, {
       api: fakeWebinarApi({ rooms: [weekly] })
     })
@@ -310,8 +310,8 @@ describe('RoomScreen', () => {
     expect(await screen.findByTestId('presentation-name')).toHaveTextContent(
       'slides.pdf'
     )
-    // Replaced from its card, no longer uploaded beside it
-    expect(screen.queryByText('Upload')).toBeNull()
+    // Replaced from its card, under the same button
+    expect(screen.getAllByText('Upload')).toHaveLength(1)
 
     fireEvent.click(
       screen.getByRole('button', { name: 'Remove the presentation' })
@@ -396,7 +396,7 @@ describe('RoomScreen', () => {
       })
     }
     await upload('first.pdf')
-    expect(screen.getByRole('button', { name: /Replace/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Upload/ })).toBeInTheDocument()
     await upload('second.pdf')
   })
 })

@@ -24,7 +24,7 @@ import { UploadButton } from '@/ui/rooms/UploadButton'
 
 /**
  * The document the meeting opens with, to upload from the computer or to
- * pick in Drive, then to preview, replace or remove
+ * pick in Drive, then to preview, remove, or replace in the same two ways
  */
 export function RoomPresentation({
   room,
@@ -57,6 +57,36 @@ export function RoomPresentation({
   const { state } = picker
   // A member the room is shared with may change it too
   const editable = manage || room.access === 'shared'
+  // Where the presentation comes from, the first one and the next ones: the
+  // computer, or Drive if any
+  const sources = (
+    <>
+      <UploadButton
+        label={t('presentation.upload')}
+        icon={Upload}
+        loading={upload.isPending && !picker.downloading}
+        onFile={file => {
+          upload.mutate(file)
+        }}
+      />
+      {picker.isAvailable && (
+        <Button
+          variant="ghost"
+          color="secondary"
+          size="small"
+          className="u-mr-half"
+          aria-haspopup="dialog"
+          startIcon={<Icon icon={Drive} />}
+          loading={picker.downloading}
+          loadingPosition="start"
+          onClick={picker.open}
+          data-testid="presentation-drive"
+        >
+          {t('presentation.drive.open')}
+        </Button>
+      )}
+    </>
+  )
   return (
     <PageSection
       framed
@@ -71,34 +101,10 @@ export function RoomPresentation({
         <PresentationCard
           room={room}
           presentation={room.presentation}
-          manage={editable}
+          replace={editable ? sources : null}
         />
       ) : (
-        <div className="u-flex u-flex-wrap u-flex-items-center">
-          <UploadButton
-            label={t('presentation.upload')}
-            icon={Upload}
-            loading={upload.isPending && !picker.downloading}
-            onFile={file => {
-              upload.mutate(file)
-            }}
-          />
-          {picker.isAvailable && (
-            <Button
-              variant="ghost"
-              color="secondary"
-              size="small"
-              aria-haspopup="dialog"
-              startIcon={<Icon icon={Drive} />}
-              loading={picker.downloading}
-              loadingPosition="start"
-              onClick={picker.open}
-              data-testid="presentation-drive"
-            >
-              {t('presentation.drive.open')}
-            </Button>
-          )}
-        </div>
+        <div className="u-flex u-flex-wrap u-flex-items-center">{sources}</div>
       )}
       <FramedDialog
         open={state.status !== 'closed'}

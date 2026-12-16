@@ -148,7 +148,6 @@
     "position": "%{page} / %{pages}",
     "slides": "%{smart_count} page |||| %{smart_count} pages",
     "details": "%{size} · Ajouté : %{date}",
-    "replace": "Remplacer",
     "ready": "Prête à être partagée au début de la session."
   },
   "recordings": {

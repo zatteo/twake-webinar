@@ -163,8 +163,8 @@ async function prepareLecture(
     buffer: SLIDES
   })
   await expect(page.getByTestId('presentation-name')).toHaveText('slides.pdf')
-  // The card offers to replace it from then on
-  await expect(page.getByText('Replace', { exact: true })).toBeVisible()
+  // The card still offers to upload one, in its place
+  await expect(page.getByText('Upload', { exact: true })).toBeVisible()
 
   // Its pages, drawn from the file the backend stored
   await page.getByRole('button', { name: 'Preview', exact: true }).click()
