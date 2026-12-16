@@ -34,6 +34,17 @@ const results = () =>
   screen.getAllByTestId('search-result').map(result => result.textContent)
 
 describe('GlobalSearch', () => {
+  it('fills the bar between its two ends, as the search of Twake Drive', async () => {
+    renderRoute('/', { api: fakeWebinarApi(data) })
+    const field = await screen.findByRole('combobox', {
+      name: 'Search rooms and recordings'
+    })
+    const root = field.closest('.MuiAutocomplete-root')
+    // 32px from what is on each side of it, and no width of its own
+    expect(root).toHaveClass('u-flex-grow', 'u-mh-2')
+    expect(root).not.toHaveClass('u-maw-6')
+  })
+
   it('finds the rooms and the recordings from the bar, on every view', async () => {
     renderRoute('/recordings', { api: fakeWebinarApi(data) })
     await search('plan')

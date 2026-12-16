@@ -77,7 +77,9 @@ export function GlobalSearch(): ReactElement {
 
   return (
     <Autocomplete<Result>
-      className="u-w-100 u-maw-6 u-mh-auto"
+      // As wide as the search of Twake Drive: all the bar leaves it, 32px
+      // from each side, less on a phone
+      className="u-flex-grow u-mh-2 u-mh-half-s"
       options={results}
       // Picking a result opens it: the field keeps none
       value={null}
