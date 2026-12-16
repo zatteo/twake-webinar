@@ -9,7 +9,7 @@ import { useT } from '@/ui/i18n/useI18n'
 import { useDeleteRoom, useRenameRoom, useRoom } from '@/ui/queries/rooms'
 import { RenameDialog } from '@/ui/rooms/RenameDialog'
 import { useCopyLink } from '@/ui/rooms/roomLink'
-import { ROOM_VIEW_ICONS, roomPath, roomViews } from '@/ui/rooms/sections'
+import { ROOM_TAB_ICONS, roomPath, roomTabs } from '@/ui/rooms/sections'
 import { ShareDialog } from '@/ui/rooms/ShareDialog'
 import { useCanShare } from '@/ui/rooms/useCanShare'
 import { useStartRoom } from '@/ui/rooms/useStartRoom'
@@ -33,9 +33,9 @@ function RoomShareDialog({
 /**
  * The "more actions" of a room. In its row: anyone starts or joins its
  * session and copies its link (a narrow row has no room for both), then
- * opens its page; its owner also shares, renames and deletes it. On its page,
- * which has its own buttons for the session, the link, the tabs and the
- * sharing: its settings, its renaming and its deletion.
+ * opens a tab of its page; its owner also shares, renames and deletes it. On
+ * its page, which has its own buttons for the session, the link, the tabs
+ * and the sharing: its renaming and its deletion.
  */
 export function RoomMenu({
   room,
@@ -63,7 +63,6 @@ export function RoomMenu({
   const scope = scopeOf(room)
   const owner = scope === 'mine'
   const canShare = useCanShare(room)
-  const views = inRow ? roomViews(scope) : (['settings'] as const)
   // As in Twake Drive: the session first, then the room, its sharing, and
   // its deletion apart at the end
   const meeting: RowMenuItem[] = [
@@ -83,10 +82,10 @@ export function RoomMenu({
       }
     }
   ]
-  const pages: RowMenuItem[] = views.map(view => ({
-    label: t(`room.views.${view}`),
-    icon: ROOM_VIEW_ICONS[view],
-    onClick: () => void navigate(roomPath(scope, room.friendlyId, view))
+  const pages: RowMenuItem[] = roomTabs(scope).map(tab => ({
+    label: t(`room.views.${tab}`),
+    icon: ROOM_TAB_ICONS[tab],
+    onClick: () => void navigate(roomPath(scope, room.friendlyId, tab))
   }))
   const share: RowMenuItem = {
     label: t('share.open'),
@@ -123,7 +122,7 @@ export function RoomMenu({
         [...(canShare ? [share] : []), ...(owner ? [renaming] : [])],
         owner ? [deletion] : []
       ]
-    : [[...pages, renaming], [deletion]]
+    : [[renaming], [deletion]]
   return (
     <>
       <RowMenu

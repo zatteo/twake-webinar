@@ -98,8 +98,8 @@ test('a room is created and opened with the keyboard only', async ({
   await expect(row).toBeVisible()
 
   // The menu of the row opens with the keyboard on its first action, the
-  // arrows reach its settings past the meeting section and the two tabs of
-  // the room
+  // arrows reach its settings past the meeting section and the two tabs
+  // before them
   const menu = row.getByTestId('room-menu')
   await menu.focus()
   await page.keyboard.press('Enter')
@@ -111,11 +111,12 @@ test('a room is created and opened with the keyboard only', async ({
   await page.keyboard.press('ArrowDown')
   await page.keyboard.press('ArrowDown')
   await page.keyboard.press('ArrowDown')
-  await expect(
-    page.getByRole('menuitem', { name: 'Room settings' })
-  ).toBeFocused()
+  await expect(page.getByRole('menuitem', { name: 'Settings' })).toBeFocused()
   await page.keyboard.press('Enter')
-  await expect(page.getByTestId('room-name')).toHaveText(name)
+  await expect(page.getByRole('tab', { name: 'Settings' })).toHaveAttribute(
+    'aria-selected',
+    'true'
+  )
 })
 
 test('the rooms page fits a phone screen, the navigation at the bottom', async ({

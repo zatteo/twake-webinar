@@ -90,12 +90,8 @@ export async function startMeeting(page: Page, name: string): Promise<void> {
   await startButton(page, name).click()
 }
 
-/** Leaves the page of a room or of its settings, back to the list. */
+/** Leaves the page of a room, whatever its tab, back to the list. */
 export async function closeRoom(page: Page): Promise<void> {
-  if (new URL(page.url()).pathname.endsWith('/settings')) {
-    await page.getByRole('button', { name: /^Back to/ }).click()
-    await expect(page.getByTestId('room-settings')).toHaveCount(0)
-  }
   await page.getByRole('button', { name: /^Back to/ }).click()
   await expect(page.getByTestId('room-detail')).toHaveCount(0)
 }
@@ -122,15 +118,14 @@ export async function moreAction(
 
 /** Opens the settings of a room from the menu of its row. */
 export async function editRoom(page: Page, name: string): Promise<void> {
-  await moreAction(roomRow(page, name), 'Room settings')
-  await expect(page.getByTestId('room-name')).toHaveText(name)
+  await moreAction(roomRow(page, name), 'Settings')
+  await expect(page.getByTestId('room-title')).toHaveText(name)
   await expect(page.getByTestId('room-settings')).toBeVisible()
 }
 
-/** Opens the settings of the room on screen, from the menu of its page. */
+/** Opens the settings of the room on screen, a tab of its page. */
 export async function openRoomSettings(page: Page): Promise<void> {
-  await page.getByTestId('room-page-menu').click()
-  await page.getByRole('menuitem', { name: 'Room settings' }).click()
+  await page.getByRole('tab', { name: 'Settings' }).click()
   await expect(page.getByTestId('room-settings')).toBeVisible()
 }
 

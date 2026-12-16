@@ -31,7 +31,8 @@ describe('RoomScreen', () => {
     expect(screen.getByTestId('room-title')).toHaveTextContent('Weekly')
     expect(screen.getAllByRole('tab').map(tab => tab.textContent)).toEqual([
       'Overview',
-      'Recordings'
+      'Recordings',
+      'Settings'
     ])
     expect(screen.getByRole('tabpanel')).toHaveAccessibleName('Overview')
     expect(
@@ -59,8 +60,8 @@ describe('RoomScreen', () => {
       await screen.findByRole('button', { name: 'More actions for Weekly' })
     )
     const items = await screen.findAllByRole('menuitem')
+    // Its settings are a tab of the page
     expect(items.map(item => item.textContent)).toEqual([
-      'Room settings',
       'Rename',
       'Delete room'
     ])
@@ -114,11 +115,19 @@ describe('RoomScreen', () => {
     })
   })
 
-  it('groups the settings on their page, which goes back to the room', async () => {
+  it('groups the settings in a tab of the room, as its overview and its recordings', async () => {
     renderRoute(`/rooms/${weekly.friendlyId}/settings`, {
       api: fakeWebinarApi({ rooms: [weekly] })
     })
     expect(await screen.findByTestId('room-settings')).toBeInTheDocument()
+    expect(screen.getByRole('tabpanel')).toHaveAccessibleName('Settings')
+    expect(screen.getByRole('tabpanel')).toContainElement(
+      screen.getByTestId('room-settings')
+    )
+    expect(screen.getByRole('tab', { name: 'Settings' })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    )
     expect(
       screen
         .getAllByRole('heading', { level: 2 })
@@ -129,8 +138,13 @@ describe('RoomScreen', () => {
     ).toHaveAccessibleDescription(
       'Microphones are off when participants arrive.'
     )
-    expect(screen.getByTestId('room-name')).toHaveTextContent('Weekly')
-    fireEvent.click(screen.getByRole('button', { name: 'Back to Weekly' }))
+    // The page keeps the name of the room, its link and its way back
+    expect(screen.getByTestId('room-title')).toHaveTextContent('Weekly')
+    expect(screen.queryByTestId('room-link')).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Back to Rooms' })
+    ).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('tab', { name: 'Overview' }))
     expect(await screen.findByTestId('room-panel-general')).toBeInTheDocument()
   })
 
@@ -220,6 +234,14 @@ describe('RoomScreen', () => {
     ])
     expect(screen.queryByTestId('room-page-menu')).toBeNull()
     expect(screen.queryByTestId('room-people')).toBeNull()
+  })
+
+  it('opens the overview of a shared room for a member who asks for its settings', async () => {
+    renderRoute(`/shared/${shared.friendlyId}/settings`, {
+      api: fakeWebinarApi({ rooms: [shared] })
+    })
+    expect(await screen.findByTestId('room-panel-general')).toBeInTheDocument()
+    expect(screen.queryByTestId('room-settings')).toBe(null)
   })
 
   it('shows a setting switched at once, the others still in use', async () => {

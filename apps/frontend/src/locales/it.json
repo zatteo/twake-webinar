@@ -80,7 +80,7 @@
     "tabsLabel": "Sezioni di %{name}",
     "views": {
       "general": "Panoramica",
-      "settings": "Impostazioni della sala",
+      "settings": "Impostazioni",
       "recordings": "Registrazioni"
     }
   },

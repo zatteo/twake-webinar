@@ -92,11 +92,9 @@ describe('RoomsScreen', () => {
     fireEvent.click(
       within(row).getByRole('button', { name: 'More actions for Weekly' })
     )
-    fireEvent.click(
-      await screen.findByRole('menuitem', { name: 'Room settings' })
-    )
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Settings' }))
     expect(await screen.findByTestId('room-settings')).toBeInTheDocument()
-    expect(screen.getByTestId('room-title')).toHaveTextContent('Room settings')
+    expect(screen.getByTestId('room-title')).toHaveTextContent('Weekly')
   })
 
   it('offers the owner every action', async () => {
@@ -111,7 +109,7 @@ describe('RoomsScreen', () => {
       'Copy link',
       'Overview',
       'Recordings',
-      'Room settings',
+      'Settings',
       'Share',
       'Rename',
       'Delete room'
