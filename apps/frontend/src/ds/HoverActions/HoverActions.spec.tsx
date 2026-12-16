@@ -32,9 +32,7 @@ describe('HoverRow', () => {
     )
     // Out of the accessibility tree until the row is hovered or focused
     expect(screen.queryByRole('button', { name: 'Start' })).toBe(null)
-    expect(
-      screen.getByRole('button', { name: 'Start', hidden: true })
-    ).toBeInTheDocument()
+    expect(screen.getByText('Start')).not.toBeVisible()
     expect(screen.getByRole('button', { name: 'More' })).toBeVisible()
     expect(screen.getByText('Weekly')).toBeVisible()
   })

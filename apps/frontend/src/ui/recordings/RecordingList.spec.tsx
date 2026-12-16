@@ -58,14 +58,13 @@ describe('RecordingList', () => {
       <RecordingList recordings={[recording]} editable={false} allowed={[]} />
     )
     // Shown on hover only: hidden from the accessibility tree until then
-    const link = (name: string) =>
-      screen.getByRole('link', { name, hidden: true })
-    expect(
-      await screen.findByRole('link', {
-        name: 'View the presentation',
-        hidden: true
-      })
-    ).toHaveAttribute('href', 'https://bbb.test/presentation')
+    await screen.findByTestId('recording-row')
+    expect(screen.queryByRole('link')).toBe(null)
+    const link = (name: string) => screen.getByLabelText(name)
+    expect(link('View the presentation')).toHaveAttribute(
+      'href',
+      'https://bbb.test/presentation'
+    )
     expect(link('Watch the video')).toHaveAttribute(
       'href',
       'https://bbb.test/video'
