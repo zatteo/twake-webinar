@@ -2,6 +2,7 @@ import Fastify, { type FastifyBaseLogger, type FastifyError } from 'fastify'
 import { createUserResolver, type Deps } from './context.ts'
 import { isTransient } from './infra/db.ts'
 import { registerAdmin } from './modules/admin/admin.ts'
+import { registerCallbacks } from './modules/meetings/callbacks.ts'
 import { registerMeetings } from './modules/meetings/meetings.ts'
 import { registerRecordings } from './modules/recordings/recordings.ts'
 import { registerRooms } from './modules/rooms/rooms.ts'
@@ -87,6 +88,7 @@ export async function buildApp(deps: Deps, metrics?: Metrics) {
   registerSession(app, deps, resolve)
   registerRooms(app, deps, resolve)
   registerMeetings(app, deps, resolve)
+  registerCallbacks(app, deps)
   registerRecordings(app, deps, resolve)
   registerAdmin(app, deps, resolve)
   await app.ready()
