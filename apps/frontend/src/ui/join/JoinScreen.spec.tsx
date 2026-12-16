@@ -43,6 +43,22 @@ describe('JoinScreen', () => {
     ).toBe(null)
   })
 
+  it('shows the picture of the room over its name, its host with their initials, and where its recordings are', async () => {
+    const api = fakeWebinarApi({ rooms: [room] })
+    renderRoute(path, { api, user: null })
+    const name = await screen.findByTestId('room-name')
+    const picture = screen.getByTestId('room-picture')
+    expect(
+      picture.compareDocumentPosition(name) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy()
+    expect(screen.getByTestId('room-host')).toHaveTextContent(
+      /^AMHosted by Alice Martin$/
+    )
+    expect(
+      screen.getByRole('link', { name: 'Public recordings' })
+    ).toHaveAttribute('href', `/rooms/${room.friendlyId}/public_recordings`)
+  })
+
   it('lets a guest wait, and joins again once the meeting starts', async () => {
     const outcomes: JoinOutcome[] = [
       { status: 'waiting' },
