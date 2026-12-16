@@ -115,7 +115,7 @@ export function useRenameRoom(
   })
 }
 
-/** Deletes a room, and refreshes the lists it was in */
+/** Deletes a room, and refreshes the lists it and its recordings were in */
 export function useDeleteRoom(
   onDeleted: () => void = () => undefined
 ): UseMutationResult<void, Error, string> {
@@ -123,11 +123,13 @@ export function useDeleteRoom(
   const client = useQueryClient()
   return useMutation({
     mutationFn: (friendlyId: string) => api.deleteRoom(friendlyId),
-    onSuccess: () => {
-      void client.invalidateQueries({ queryKey: keys.rooms() })
-      void client.invalidateQueries({ queryKey: keys.admin() })
-      onDeleted()
-    }
+    onSuccess: onDeleted,
+    onSettled: () =>
+      Promise.all(
+        [keys.rooms(), keys.recordings(), keys.admin()].map(queryKey =>
+          client.invalidateQueries({ queryKey })
+        )
+      )
   })
 }
 
