@@ -862,6 +862,9 @@ describe.skipIf(!url)('the routes against PostgreSQL', () => {
       [['Daily', 'Published']]
     )
     expect((await call('GET', '/api/admin/rooms', bob)).status).toBe(403)
+    expect(
+      await call('GET', `/api/admin/rooms?q=${'a'.repeat(101)}`, alice)
+    ).toEqual({ status: 400, body: { error: 'invalid_request' } })
 
     const settings: OrganizationSettings = {
       shareRooms: false,

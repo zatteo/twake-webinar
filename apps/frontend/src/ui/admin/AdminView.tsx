@@ -24,7 +24,8 @@ export function AdminView({
   useDocumentTitle(`${title} - ${t('admin.title')}`)
   return (
     <ListPane>
-      {search}
+      {/* At the top of the view, as in Twake Contacts */}
+      {search && <div className="u-maw-7 u-mb-1">{search}</div>}
       <Typography variant="h3" component="h1" className="u-mb-1">
         {title}
       </Typography>
