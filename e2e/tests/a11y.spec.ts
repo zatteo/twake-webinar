@@ -112,7 +112,7 @@ test('a room is created and opened with the keyboard only', async ({
   )
 })
 
-test('the app fits a phone screen, its navigation on demand', async ({
+test('the app fits a phone screen, its navigation and its search on demand', async ({
   browser
 }) => {
   const { page } = await signedIn(browser, 'user1')
@@ -154,4 +154,21 @@ test('the app fits a phone screen, its navigation on demand', async ({
   await page.getByRole('link', { name: 'Recordings' }).click()
   await expect(page).toHaveURL(/\/recordings$/)
   await expect(page.getByRole('link', { name: 'Recordings' })).toHaveCount(0)
+
+  await page.getByRole('button', { name: 'Open the menu' }).click()
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: 'Search rooms and recordings' })
+    .click()
+  const field = page.getByRole('textbox', {
+    name: 'Search rooms and recordings'
+  })
+  await expect(field).toBeFocused()
+  await expectNoA11yViolations(page)
+  await field.fill(name)
+  await expect(page.getByTestId('search-result')).toHaveCount(1)
+  await expectNoA11yViolations(page)
+  await page.getByTestId('search-result').click()
+  await expect(page.getByTestId('room-title')).toHaveText(name)
+  await expect(field).toHaveCount(0)
 })

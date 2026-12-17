@@ -70,4 +70,26 @@ describe('NavMenu', () => {
       })
     })
   })
+
+  it('leaves the search to the bar on a tablet', async () => {
+    setWindowWidth(WIDTHS.tablet)
+    renderRoute('/', { api: api() })
+    const menu = await openMenu()
+    expect(
+      menu.queryByRole('button', { name: 'Search rooms and recordings' })
+    ).toBe(null)
+  })
+
+  it('gives way to the search on a phone', async () => {
+    setWindowWidth(WIDTHS.phone)
+    renderRoute('/', { api: api() })
+    const menu = await openMenu()
+    fireEvent.click(
+      menu.getByRole('button', { name: 'Search rooms and recordings' })
+    )
+    await expectMenuClosed()
+    await waitFor(() => {
+      expect(screen.getByRole('textbox')).toHaveFocus()
+    })
+  })
 })

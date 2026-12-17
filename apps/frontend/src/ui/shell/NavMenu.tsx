@@ -1,4 +1,4 @@
-import { Icon, Peoples, Plus, Videos } from '@linagora/twake-icons'
+import { Icon, Magnifier, Peoples, Plus, Videos } from '@linagora/twake-icons'
 import {
   Button,
   IconButton,
@@ -39,14 +39,30 @@ const ENTRIES: Entry[] = [
   }
 ]
 
-/** The name of the app and the creation of a room */
-function DrawerHeader({ onCreate }: { onCreate: () => void }): ReactElement {
+/** The name of the app, its search on a phone, and the creation of a room */
+function DrawerHeader({
+  onSearch,
+  onCreate
+}: {
+  onSearch: () => void
+  onCreate: () => void
+}): ReactElement {
   const t = useT()
+  const { isMobile } = useBreakpoints()
   return (
     <div className="u-flex u-flex-items-center u-ph-1 u-pt-half">
       <Typography variant="h3" component="h2" className="u-mr-auto">
         {t('app.name')}
       </Typography>
+      {isMobile && (
+        <IconButton
+          size="medium"
+          aria-label={t('search.label')}
+          onClick={onSearch}
+        >
+          <Icon icon={Magnifier} />
+        </IconButton>
+      )}
       <IconButton
         size="medium"
         color="primary"
@@ -66,11 +82,13 @@ function DrawerHeader({ onCreate }: { onCreate: () => void }): ReactElement {
 export function NavMenu({
   open,
   onClose,
+  onSearch,
   onCreate
 }: {
   /** Whether the drawer is open; the sidebar always is */
   open: boolean
   onClose: () => void
+  onSearch: () => void
   onCreate: () => void
 }): ReactElement {
   const t = useT()
@@ -97,7 +115,7 @@ export function NavMenu({
           </Button>
         </div>
       ) : (
-        <DrawerHeader onCreate={onCreate} />
+        <DrawerHeader onSearch={onSearch} onCreate={onCreate} />
       )}
       <Nav>
         {ENTRIES.map(({ to, key, icon, match }) => {
