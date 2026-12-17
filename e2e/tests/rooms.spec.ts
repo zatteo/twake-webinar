@@ -63,10 +63,10 @@ test('a room shared before the first sign-in reaches the colleague', async ({
   await expect(colleague.page.getByRole('menuitem')).toHaveText([
     'Start',
     'Copy link',
-    'Overview',
+    'Details',
     'Recordings'
   ])
-  await colleague.page.getByRole('menuitem', { name: 'Overview' }).click()
+  await colleague.page.getByRole('menuitem', { name: 'Details' }).click()
   await expect(colleague.page).toHaveURL(new RegExp(`/shared/${friendlyId}$`))
   // Nor change its settings
   await expect(colleague.page.getByTestId('room-title')).toHaveText(name)
@@ -156,7 +156,7 @@ async function prepareLecture(
   await page.reload()
   await expect(settingSwitch(page, 'Mute people when they join')).toBeChecked()
 
-  await page.getByRole('tab', { name: 'Overview' }).click()
+  await page.getByRole('tab', { name: 'Details' }).click()
   await page.getByTestId('presentation-input').setInputFiles({
     name: 'slides.pdf',
     mimeType: 'application/pdf',

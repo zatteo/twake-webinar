@@ -23,18 +23,18 @@ const shared = aRoom({
 })
 
 describe('RoomScreen', () => {
-  it('opens on its overview: its link, its presentation and its people', async () => {
+  it('opens on its details: its link, its presentation and its people', async () => {
     renderRoute(`/rooms/${weekly.friendlyId}`, {
       api: fakeWebinarApi({ rooms: [weekly] })
     })
     expect(await screen.findByTestId('room-panel-general')).toBeInTheDocument()
     expect(screen.getByTestId('room-title')).toHaveTextContent('Weekly')
     expect(screen.getAllByRole('tab').map(tab => tab.textContent)).toEqual([
-      'Overview',
+      'Details',
       'Recordings',
       'Settings'
     ])
-    expect(screen.getByRole('tabpanel')).toHaveAccessibleName('Overview')
+    expect(screen.getByRole('tabpanel')).toHaveAccessibleName('Details')
     expect(
       screen
         .getAllByRole('heading', { level: 2 })
@@ -139,7 +139,7 @@ describe('RoomScreen', () => {
     })
   })
 
-  it('groups the settings in a tab of the room, as its overview and its recordings', async () => {
+  it('groups the settings in a tab of the room, as its details and its recordings', async () => {
     renderRoute(`/rooms/${weekly.friendlyId}/settings`, {
       api: fakeWebinarApi({ rooms: [weekly] })
     })
@@ -168,7 +168,7 @@ describe('RoomScreen', () => {
     expect(
       screen.queryByRole('button', { name: 'Back to Rooms' })
     ).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('tab', { name: 'Overview' }))
+    fireEvent.click(screen.getByRole('tab', { name: 'Details' }))
     expect(await screen.findByTestId('room-panel-general')).toBeInTheDocument()
   })
 
@@ -228,7 +228,7 @@ describe('RoomScreen', () => {
     ).toBeInTheDocument()
   })
 
-  it('opens an unknown view on the overview', async () => {
+  it('opens an unknown view on the details', async () => {
     renderRoute(`/rooms/${weekly.friendlyId}/nothing`, {
       api: fakeWebinarApi({ rooms: [weekly] })
     })
@@ -245,7 +245,7 @@ describe('RoomScreen', () => {
     expect(await screen.findAllByTestId('room-row')).toHaveLength(1)
   })
 
-  it('gives a member of a shared room its overview and its recordings', async () => {
+  it('gives a member of a shared room its details and its recordings', async () => {
     renderRoute(`/rooms/${shared.friendlyId}`, {
       api: fakeWebinarApi({ rooms: [shared] })
     })
@@ -253,14 +253,14 @@ describe('RoomScreen', () => {
       await screen.findByRole('heading', { name: 'Presentation', level: 2 })
     ).toBeInTheDocument()
     expect(screen.getAllByRole('tab').map(tab => tab.textContent)).toEqual([
-      'Overview',
+      'Details',
       'Recordings'
     ])
     expect(screen.queryByTestId('room-page-menu')).toBeNull()
     expect(screen.queryByTestId('room-people')).toBeNull()
   })
 
-  it('opens the overview of a shared room for a member who asks for its settings', async () => {
+  it('opens the details of a shared room for a member who asks for its settings', async () => {
     renderRoute(`/shared/${shared.friendlyId}/settings`, {
       api: fakeWebinarApi({ rooms: [shared] })
     })

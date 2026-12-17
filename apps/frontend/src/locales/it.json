@@ -75,7 +75,7 @@
     "back": "Torna a %{list}",
     "tabsLabel": "Sezioni di %{name}",
     "views": {
-      "general": "Panoramica",
+      "general": "Dettagli",
       "settings": "Impostazioni",
       "recordings": "Registrazioni"
     }

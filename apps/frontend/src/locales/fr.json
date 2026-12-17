@@ -75,7 +75,7 @@
     "back": "Retour à %{list}",
     "tabsLabel": "Rubriques de %{name}",
     "views": {
-      "general": "Aperçu",
+      "general": "Détails",
       "settings": "Paramètres",
       "recordings": "Enregistrements"
     }

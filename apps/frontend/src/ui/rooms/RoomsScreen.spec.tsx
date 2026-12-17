@@ -168,7 +168,7 @@ describe('RoomsScreen', () => {
     expect(items.map(item => item.textContent)).toEqual([
       'Start',
       'Copy link',
-      'Overview',
+      'Details',
       'Recordings',
       'Settings',
       'Share',
@@ -189,7 +189,7 @@ describe('RoomsScreen', () => {
     expect(items.map(item => item.textContent)).toEqual([
       'Start',
       'Copy link',
-      'Overview',
+      'Details',
       'Recordings'
     ])
   })

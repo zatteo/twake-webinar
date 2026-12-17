@@ -75,7 +75,7 @@
     "back": "Назад: %{list}",
     "tabsLabel": "Разделы %{name}",
     "views": {
-      "general": "Обзор",
+      "general": "Сведения",
       "settings": "Настройки",
       "recordings": "Записи"
     }

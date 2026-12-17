@@ -75,7 +75,7 @@
     "back": "Quay lại %{list}",
     "tabsLabel": "Các mục của %{name}",
     "views": {
-      "general": "Tổng quan",
+      "general": "Chi tiết",
       "settings": "Cài đặt",
       "recordings": "Bản ghi"
     }

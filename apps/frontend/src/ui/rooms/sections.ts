@@ -31,7 +31,7 @@ export const roomsPath = (filter: RoomFilter): string =>
 
 const BASE: Record<RoomScope, string> = { mine: '/rooms', shared: '/shared' }
 
-/** The page of a room, on its overview unless another tab is given */
+/** The page of a room, on its details unless another tab is given */
 export const roomPath = (
   scope: RoomScope,
   friendlyId: string,
