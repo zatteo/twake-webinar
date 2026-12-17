@@ -75,7 +75,7 @@
     "back": "Back to %{list}",
     "tabsLabel": "Sections of %{name}",
     "views": {
-      "general": "Overview",
+      "general": "Details",
       "settings": "Settings",
       "recordings": "Recordings"
     }

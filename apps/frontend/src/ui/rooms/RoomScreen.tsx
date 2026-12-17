@@ -274,7 +274,7 @@ function RoomHeader({
 
 /**
  * The page of a room, opened by a double click on its row or from its menu:
- * its overview, its recordings and its settings, each in a tab with its own
+ * its details, its recordings and its settings, each in a tab with its own
  * address. Each change is saved at once.
  */
 export function RoomScreen({ scope }: { scope: RoomScope }): ReactElement {
@@ -289,7 +289,7 @@ export function RoomScreen({ scope }: { scope: RoomScope }): ReactElement {
   if (scope === 'mine' && room.data?.access === 'shared') {
     return <Navigate to={roomPath('shared', friendlyId)} replace />
   }
-  // A tab the user cannot see, or none of the room: its overview
+  // A tab the user cannot see, or none of the room: its details
   const tab = roomTabs(scope).find(each => each === view)
   if (tab === undefined) {
     return <Navigate to={roomPath(scope, friendlyId)} replace />
