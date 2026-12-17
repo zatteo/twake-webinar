@@ -35,16 +35,20 @@ function RoomShareDialog({
  * session and copies its link (a narrow row has no room for both), then
  * opens a tab of its page; its owner also shares, renames and deletes it. On
  * its page, which has its own buttons for the session, the link, the tabs
- * and the sharing: its renaming and its deletion.
+ * and the sharing: its renaming and its deletion, and its sharing where the
+ * page has no button for it.
  */
 export function RoomMenu({
   room,
   inRow = false,
+  sharing = inRow,
   onDeleted,
   'data-testid': testId = 'room-menu'
 }: {
   room: Room
   inRow?: boolean
+  /** Whether it shares the room, for who may */
+  sharing?: boolean
   /** Once the room is deleted, as leaving its page */
   onDeleted?: () => void
   'data-testid'?: string
@@ -115,14 +119,11 @@ export function RoomMenu({
       })
     }
   }
-  const sections: RowMenuItem[][] = inRow
-    ? [
-        meeting,
-        pages,
-        [...(canShare ? [share] : []), ...(owner ? [renaming] : [])],
-        owner ? [deletion] : []
-      ]
-    : [[renaming], [deletion]]
+  const sections: RowMenuItem[][] = [
+    ...(inRow ? [meeting, pages] : []),
+    [...(sharing && canShare ? [share] : []), ...(owner ? [renaming] : [])],
+    owner ? [deletion] : []
+  ]
   return (
     <>
       <RowMenu

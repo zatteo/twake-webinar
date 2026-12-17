@@ -8,7 +8,8 @@ import {
   Tab,
   Tabs,
   Tooltip,
-  Typography
+  Typography,
+  useBreakpoints
 } from '@linagora/twake-mui'
 import { useId, useState, type ReactElement } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
@@ -85,7 +86,8 @@ function TabContent({
 
 /**
  * Shares the room, starts or joins its session; its owner renames and
- * deletes it from the menu beside them.
+ * deletes it from the menu beside them. A phone has room for the session
+ * only: the menu shares the room too.
  */
 function RoomActions({
   room,
@@ -98,9 +100,10 @@ function RoomActions({
   const navigate = useNavigate()
   const { start, pending } = useStartRoom()
   const canShare = useCanShare(room)
+  const { isMobile } = useBreakpoints()
   return (
     <div className="u-flex u-flex-items-center u-flex-shrink-0 u-ml-auto">
-      {canShare && (
+      {canShare && !isMobile && (
         <Button
           variant="ghost"
           color="secondary"
@@ -127,6 +130,7 @@ function RoomActions({
         <div className="u-ml-half">
           <RoomMenu
             room={room}
+            sharing={isMobile}
             onDeleted={() => void navigate(ROOMS_HOME, { replace: true })}
             data-testid="room-page-menu"
           />
@@ -232,7 +236,7 @@ function RoomHeader({
   const navigate = useNavigate()
   const back = t('room.back', { list: t('rooms.title') })
   return (
-    <div className="u-flex u-flex-items-center u-flex-wrap u-mb-1">
+    <div className="u-flex u-flex-items-center u-mb-1">
       <Tooltip title={back}>
         <IconButton
           className="u-mr-half"
