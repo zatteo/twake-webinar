@@ -60,7 +60,7 @@
     "ready": {
       "title": "Ihr Raum ist bereit",
       "hint": "Teilen Sie diesen Link mit den Personen, die in den Raum kommen sollen.",
-      "done": "Fertig",
+      "configure": "Konfigurieren",
       "join": "Jetzt beitreten"
     }
   },

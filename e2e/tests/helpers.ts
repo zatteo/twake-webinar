@@ -68,7 +68,7 @@ export async function createRoom(page: Page, name: string): Promise<string> {
   await page.getByRole('dialog').getByRole('button', { name: 'Create' }).click()
   await page
     .getByRole('dialog', { name: 'Your room is ready' })
-    .getByRole('button', { name: 'Done' })
+    .getByRole('button', { name: 'Configure' })
     .click()
   await page.waitForURL(
     /\/rooms\/[a-z0-9]{3}-[a-z0-9]{3}-[a-z0-9]{3}-[a-z0-9]{3}$/

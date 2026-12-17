@@ -60,7 +60,7 @@
     "ready": {
       "title": "Your room is ready",
       "hint": "Share this link with people you want in the room.",
-      "done": "Done",
+      "configure": "Configure",
       "join": "Join now"
     }
   },
