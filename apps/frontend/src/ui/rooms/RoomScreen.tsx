@@ -273,7 +273,7 @@ function RoomHeader({
 }
 
 /**
- * The page of a room, opened by a double click on its row or from its menu:
+ * The page of a room, opened by a click on its row or from its menu:
  * its details, its recordings and its settings, each in a tab with its own
  * address. Each change is saved at once.
  */
