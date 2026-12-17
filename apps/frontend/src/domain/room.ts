@@ -97,15 +97,6 @@ export function liveRooms<T extends Room>(rooms: readonly T[]): T[] {
     .slice(0, LIVE_ROOMS_MAX)
 }
 
-/** The rooms whose name holds the search, in any case */
-export function matchingRooms<T extends Room>(
-  rooms: readonly T[],
-  search: string
-): T[] {
-  const query = search.trim().toLowerCase()
-  return rooms.filter(room => room.name.toLowerCase().includes(query))
-}
-
 const ACCESS_CODES: readonly RoomSettingName[] = [
   'glViewerAccessCode',
   'glModeratorAccessCode'
