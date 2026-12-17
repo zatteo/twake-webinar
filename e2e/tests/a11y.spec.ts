@@ -112,11 +112,26 @@ test('a room is created and opened with the keyboard only', async ({
   )
 })
 
-test('the rooms page fits a phone screen, the navigation at the bottom', async ({
+test('the app fits a phone screen, the navigation at the bottom', async ({
   browser
 }) => {
   const { page } = await signedIn(browser, 'user1')
+  const name = uniqueName('Phone')
+  await createRoom(page, name)
   await page.setViewportSize({ width: 390, height: 844 })
+
+  // The session is the one action of a room out of its menu
+  await expect(page.getByTestId('room-start')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Share' })).toHaveCount(0)
+  await expectNoA11yViolations(page)
+  // The menu of a phone is a sheet of plain items
+  await page.getByTestId('room-page-menu').click()
+  await page.getByText('Share', { exact: true }).click()
+  await expect(page.getByRole('dialog')).toContainText(name)
+  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await closeRoom(page)
+
   await expect(page.getByRole('link', { name: 'Recordings' })).toBeVisible()
   // The sidebar button gives way to the floating one
   await expect(

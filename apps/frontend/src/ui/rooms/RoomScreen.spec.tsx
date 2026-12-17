@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { aRoom, fakeWebinarApi } from '@/testing/fakeWebinarApi'
 import { renderRoute } from '@/testing/renderWithProviders'
+import { setWindowWidth, WIDTHS } from '@/testing/viewport'
 
 // pdf.js needs a canvas and a worker, which jsdom has not: each PDF has
 // three pages, which draw nothing.
@@ -100,6 +101,23 @@ describe('RoomScreen', () => {
       await screen.findByText('Create your first room')
     ).toBeInTheDocument()
   }, 10_000)
+
+  it('shares the room from the menu of its page on a phone', async () => {
+    setWindowWidth(WIDTHS.phone)
+    renderRoute(`/rooms/${weekly.friendlyId}`, {
+      api: fakeWebinarApi({ rooms: [weekly] })
+    })
+    const menu = await screen.findByTestId('room-page-menu')
+    // The session is the one action left on the page
+    expect(screen.queryByTestId('room-start')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Share' })).toBe(null)
+    fireEvent.click(menu)
+    // The menu of a phone is a sheet of plain items
+    fireEvent.click(await screen.findByText('Share'))
+    expect(
+      await screen.findByRole('dialog', { name: 'Share "Weekly"' })
+    ).toBeInTheDocument()
+  })
 
   it('says a session is in progress, in the settings too', async () => {
     const live = aRoom({ name: 'Live', online: true, participants: 3 })
