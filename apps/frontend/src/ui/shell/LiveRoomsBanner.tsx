@@ -87,7 +87,7 @@ function LiveRoom({
                 color="textPrimary"
                 className="u-flex u-flex-items-center u-flex-shrink-0 u-ml-1"
               >
-                <Icon icon={Peoples} size={12} className="u-mr-half" />
+                <Icon icon={Peoples} size={16} className="u-mr-half" />
                 <span aria-hidden="true">{participants}</span>
                 <span className="u-visuallyhidden">
                   {t('room.participants', { smart_count: participants })}
