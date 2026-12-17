@@ -179,8 +179,8 @@ function ReadyStep({
 }
 
 /**
- * Creates a room: its name, then its link. Closed once the room exists, it
- * leaves on the page of the room.
+ * Creates a room: its name, then its link, from where the person may go to
+ * the page of the room. Closing it leaves them where they are.
  */
 export function NewRoomDialog({
   open,
@@ -194,14 +194,10 @@ export function NewRoomDialog({
   const input = useRef<HTMLInputElement>(null)
   const navigate = useNavigate()
   const [created, setCreated] = useState<Room | null>(null)
-  const close = () => {
-    onClose()
-    if (created) void navigate(roomPath('mine', created.friendlyId))
-  }
   return (
     <Dialog
       open={open}
-      onClose={close}
+      onClose={onClose}
       size="small"
       aria-labelledby={titleId}
       slotProps={{
@@ -214,15 +210,22 @@ export function NewRoomDialog({
         }
       }}
     >
-      <DialogCloseButton onClick={close} aria-label={t('common.close')} />
+      <DialogCloseButton onClick={onClose} aria-label={t('common.close')} />
       {created ? (
-        <ReadyStep titleId={titleId} room={created} onDone={close} />
+        <ReadyStep
+          titleId={titleId}
+          room={created}
+          onDone={() => {
+            onClose()
+            void navigate(roomPath('mine', created.friendlyId))
+          }}
+        />
       ) : (
         <NameStep
           titleId={titleId}
           input={input}
           onCreated={setCreated}
-          onClose={close}
+          onClose={onClose}
         />
       )}
     </Dialog>
