@@ -46,6 +46,16 @@ jobs:
     secrets:
       SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
 
+  manifest:
+    needs: [verify, check]
+    uses: linagora/twake-workflows/.github/workflows/publish-manifest.yml@eb612a1ce9868fa9f83f55fb7ec83adc32fb14a6 # v1.8.0
+    with:
+      tag-prefix: frontend-v
+      package-json: apps/frontend/package.json
+    secrets:
+      REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+      DOWNCLOUD_SSH_KEY: ${{ secrets.DOWNCLOUD_SSH_KEY }}
+
   release:
     needs: [verify, publish]
     runs-on: ubuntu-latest

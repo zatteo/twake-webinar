@@ -69,6 +69,31 @@ browser. A `frontend-vX.Y.Z` release uploads the source maps to the
 `twake-webinar` Sentry project when the repository has a `SENTRY_AUTH_TOKEN`
 secret.
 
+## Workplace
+
+The container app `webinar` is the tile of Twake Webinar on a workplace
+(cozy-stack instance). It ships no code: `manifest/manifest.webapp` and its
+icon are the whole archive. Every `frontend-vX.Y.Z` release publishes it on the
+`dev` channel of the registry as `X.Y.Z-dev.<commit>`, with
+[publish-manifest.yml](https://github.com/linagora/twake-workflows#publish-manifestyml)
+of twake-workflows. The version comes from the tag; the manifest carries none.
+The repository needs the secrets `REGISTRY_TOKEN` and `DOWNCLOUD_SSH_KEY`, and
+the app must exist in the registry before its first version.
+
+On a workplace:
+
+- Install the app from the registry (`registry://webinar/dev`): cozy-stack
+  exchanges an id_token only for an app installed from there.
+- Set the flags `apps.enable-standalone-apps` to `true` and
+  `webinar.embedded-app-url` to the URL of the app: the home and the bar open
+  it there, and cozy-stack accepts the exchange from that origin.
+- In the `app_token_exchange` of the context, map the SSO client
+  `twake-webinar` to `registry://webinar`, with `workplaceFqdn` as
+  `instance_claim`.
+
+Without that exchange, the Twake bar lists no app, and the buttons of Drive
+(choose a presentation, save a recording) stay hidden.
+
 ## Upgrading from twake-bbb
 
 The app was named twake-bbb before; a deployment of that name moves over as
