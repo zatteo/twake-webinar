@@ -10,7 +10,7 @@ exactly as Greenlight does, so rooms and recordings move between the two.
 | `apps/backend`          | Fastify API, BBB client, callbacks, events, migration tools     |
 | `apps/frontend`         | React 19 single page app (twake-mui, TanStack Query, twake-bar) |
 | `packages/api-contract` | The zod types both sides share                                  |
-| `cozy-app`              | The tile of the app on a workplace (cozy-stack container app)   |
+| `manifest`              | The tile of the app on a workplace (cozy-stack container app)   |
 | `e2e`                   | Playwright tests, on a stack of stand-ins or on a Workplace     |
 
 - [Architecture](docs/architecture.md)
