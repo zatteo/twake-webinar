@@ -17,6 +17,7 @@
   },
   "nav": {
     "label": "Navigation de Webinar",
+    "open": "Ouvrir le menu",
     "rooms": "Salles",
     "recordings": "Enregistrements"
   },

@@ -17,6 +17,7 @@
   },
   "nav": {
     "label": "Điều hướng Webinar",
+    "open": "Mở menu",
     "rooms": "Phòng",
     "recordings": "Bản ghi"
   },
