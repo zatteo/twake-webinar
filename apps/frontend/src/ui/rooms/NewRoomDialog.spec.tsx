@@ -1,11 +1,11 @@
-import { fireEvent, screen, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { fakeWebinarApi } from '@/testing/fakeWebinarApi'
 import { renderRoute } from '@/testing/renderWithProviders'
 
 describe('NewRoomDialog', () => {
-  it('shows the picture of a room over its title, when it asks its name and once it is ready', async () => {
+  it('shows the picture of a room over its title at each step, then closes on the list', async () => {
     renderRoute('/', { api: fakeWebinarApi() })
     const sidebar = await screen.findByLabelText('Webinar navigation')
     fireEvent.click(within(sidebar).getByRole('button', { name: 'Create' }))
@@ -24,5 +24,13 @@ describe('NewRoomDialog', () => {
       name: 'Your room is ready'
     })
     expect(within(ready).queryByTestId('room-picture')).toBeInTheDocument()
+
+    // Closed, it leaves the person on the list, where the room has its row
+    fireEvent.click(within(ready).getByRole('button', { name: 'Close' }))
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).toBeNull()
+    })
+    expect(screen.queryByTestId('room-detail')).toBeNull()
+    expect(await screen.findByTestId('room-row')).toHaveTextContent('Weekly')
   })
 })
