@@ -6,7 +6,6 @@ import {
   isHidden,
   isSettingOn,
   liveRooms,
-  matchingRooms,
   passesFilter,
   presentationPreview,
   ROOM_SETTING_NAMES,
@@ -73,16 +72,6 @@ describe('liveRooms', () => {
       'Day 3',
       'Day 2'
     ])
-  })
-})
-
-describe('matchingRooms', () => {
-  it('keeps the rooms whose name holds the search, in any case', () => {
-    const rooms = [room({ name: 'Weekly' }), room({ name: 'Board' })]
-    expect(matchingRooms(rooms, ' week ').map(each => each.name)).toEqual([
-      'Weekly'
-    ])
-    expect(matchingRooms(rooms, '')).toHaveLength(2)
   })
 })
 
