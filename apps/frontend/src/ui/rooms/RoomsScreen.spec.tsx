@@ -125,15 +125,15 @@ describe('RoomsScreen', () => {
     })
   })
 
-  it('opens the page of a room on a double click on its row, as Drive', async () => {
+  it('opens the page of a room on a click on its row, not on its actions', async () => {
     const api = fakeWebinarApi({ rooms: [weekly] })
     renderRoute('/', { api })
     const row = await screen.findByTestId('room-row')
-    // A click selects nothing and opens nothing
-    fireEvent.click(within(row).getByText('Weekly'))
-    expect(screen.queryByTestId('room-detail')).toBeNull()
-    // Nor does a double click on its buttons
-    fireEvent.doubleClick(
+    // Its buttons, and the space between them, do not open it
+    fireEvent.click(
+      within(row).getByTestId('start-meeting').parentElement ?? row
+    )
+    fireEvent.click(
       within(row).getByRole('button', { name: 'More actions for Weekly' })
     )
     expect(screen.queryByTestId('room-detail')).toBeNull()
@@ -141,7 +141,7 @@ describe('RoomsScreen', () => {
       key: 'Escape'
     })
 
-    fireEvent.doubleClick(within(row).getByText('Weekly'))
+    fireEvent.click(within(row).getByText('Weekly'))
     expect(await screen.findByTestId('room-panel-general')).toBeInTheDocument()
     expect(screen.getByTestId('room-title')).toHaveTextContent('Weekly')
   })

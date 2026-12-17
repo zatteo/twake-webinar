@@ -14,7 +14,7 @@ import {
   Tooltip,
   Typography
 } from '@linagora/twake-mui'
-import { useState, type MouseEvent, type ReactElement } from 'react'
+import { useState, type ReactElement } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 
 import {
@@ -38,26 +38,13 @@ import { roomPath, roomsPath } from '@/ui/rooms/sections'
 import { useStartRoom } from '@/ui/rooms/useStartRoom'
 import { ListTitle } from '@/ui/shell/ListTitle'
 import { RowIcon } from '@/ui/shell/RowIcon'
+import { opensOnClick } from '@/ui/shell/rowClick'
 import { useNewRoom } from '@/ui/shell/Shell'
 import { useDocumentTitle } from '@/ui/useDocumentTitle'
 
-/** A double click opens a room: it selects no text */
-const keepSelection = (event: MouseEvent) => {
-  if (event.detail > 1) event.preventDefault()
-}
-
-/** On a button or a link of the row, or in its menu, rendered outside it */
-const isOnControl = (event: MouseEvent<HTMLElement>): boolean => {
-  const target = event.target as Element
-  return (
-    !event.currentTarget.contains(target) ||
-    target.closest('button, a, input, [role="menuitem"]') !== null
-  )
-}
-
 /**
- * A room of the list: its name, what it is at, and its actions. A double
- * click opens it, as a folder of Twake Drive, and so does its menu.
+ * A room of the list: its name, what it is at, and its actions. A click
+ * opens it, and so does its menu.
  */
 function RoomRow({
   room,
@@ -77,10 +64,7 @@ function RoomRow({
     <TableRow
       hover
       data-testid="room-row"
-      onMouseDown={keepSelection}
-      onDoubleClick={event => {
-        if (!isOnControl(event)) void navigate(roomPath(scope, room.friendlyId))
-      }}
+      {...opensOnClick(() => void navigate(roomPath(scope, room.friendlyId)))}
     >
       <TableCell className="u-w-100 u-maw-1">
         <div className="u-flex u-flex-items-center u-pv-half">
@@ -116,7 +100,12 @@ function RoomRow({
           />
         )}
       </TableCell>
-      <TableCell padding="none" align="right">
+      <TableCell
+        padding="none"
+        align="right"
+        className="u-c-default"
+        data-row-actions
+      >
         <div className="u-flex u-flex-items-center u-flex-justify-end">
           <div className="u-mr-half u-dn-s">
             <Tooltip title={t('rooms.copy')}>

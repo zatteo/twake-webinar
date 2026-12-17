@@ -222,7 +222,7 @@ test(
   }
 )
 
-test('a room opens on its page from the menu of its row only', async ({
+test('a room opens on its page from its row and from its menu', async ({
   browser
 }) => {
   const { page } = await signedIn(browser, 'user1')
@@ -231,11 +231,8 @@ test('a room opens on its page from the menu of its row only', async ({
   await expect(page.getByRole('heading', { name, level: 1 })).toBeVisible()
   await closeRoom(page)
 
-  // A click on the row opens nothing, a double click opens its page, as
-  // Twake Drive opens a folder
+  // A click on the row opens its page
   await roomRow(page, name).getByText(name).click()
-  await expect(page.getByTestId('room-detail')).toHaveCount(0)
-  await roomRow(page, name).getByText(name).dblclick()
   await expect(page).toHaveURL(/\/rooms\/[^/]+$/)
   await expect(page.getByTestId('room-panel-general')).toBeVisible()
   await closeRoom(page)
