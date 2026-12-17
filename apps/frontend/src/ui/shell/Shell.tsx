@@ -1,20 +1,11 @@
-import { Icon, Peoples, Plus, Videos } from '@linagora/twake-icons'
+import { Plus } from '@linagora/twake-icons'
 import {
   Alert,
   CircularProgress,
-  Button,
   Content,
   ExtendableFab,
   Layout,
-  Main,
-  Nav,
-  NavIcon,
-  NavItem,
-  NavLink,
-  NavText,
-  Sidebar,
-  useMediaQuery,
-  useTheme
+  Main
 } from '@linagora/twake-mui'
 import {
   createContext,
@@ -24,7 +15,7 @@ import {
   useState,
   type ReactElement
 } from 'react'
-import { Outlet, useLocation, useNavigate } from 'react-router'
+import { Outlet, useLocation } from 'react-router'
 
 import { AppFrame, FabSlot, ViewRoot } from '@/ds/AppFrame/AppFrame'
 import { useT } from '@/ui/i18n/useI18n'
@@ -34,69 +25,22 @@ import { PlatformBar } from '@/ui/shell/PlatformBar'
 import { AppFeedback } from '@/ui/shell/AppFeedback'
 import { GlobalSearch } from '@/ui/shell/GlobalSearch'
 import { LiveRoomsBanner } from '@/ui/shell/LiveRoomsBanner'
+import { NavMenu } from '@/ui/shell/NavMenu'
 
 const NewRoomContext = createContext<() => void>(() => undefined)
 /** Opens the dialog that creates a room. */
 export const useNewRoom = () => useContext(NewRoomContext)
 
-interface Entry {
-  to: string
-  key: string
-  icon: typeof Peoples
-  match: (path: string) => boolean
-}
-
-const ENTRIES: Entry[] = [
-  {
-    to: '/',
-    key: 'nav.rooms',
-    icon: Peoples,
-    match: path =>
-      path === '/' || path.startsWith('/rooms/') || path.startsWith('/shared/')
-  },
-  {
-    to: '/recordings',
-    key: 'nav.recordings',
-    icon: Videos,
-    match: path => path.startsWith('/recordings')
-  }
-]
-
-function NavEntry({
-  to,
-  selected,
-  icon,
-  label
-}: {
-  to: string
-  selected: boolean
-  icon: Entry['icon']
-  label: string
-}): ReactElement {
-  const navigate = useNavigate()
-  return (
-    <NavItem selected={selected}>
-      <NavLink
-        role="link"
-        selected={selected}
-        aria-current={selected ? 'page' : undefined}
-        data-href={to}
-        onClick={() => void navigate(to)}
-      >
-        <NavIcon icon={icon} />
-        <NavText>{label}</NavText>
-      </NavLink>
-    </NavItem>
-  )
-}
+const OpenMenuContext = createContext<() => void>(() => undefined)
+/** Opens the navigation, a drawer on a phone or a tablet. */
+export const useOpenMenu = () => useContext(OpenMenuContext)
 
 export function Shell(): ReactElement {
   const t = useT()
   const me = useMe()
-  const theme = useTheme()
-  const mobile = useMediaQuery(theme.breakpoints.down('lg'))
   const { pathname } = useLocation()
   const [creating, setCreating] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
   const content = useRef<HTMLDivElement>(null)
   const firstPath = useRef(pathname)
 
@@ -115,41 +59,27 @@ export function Shell(): ReactElement {
   }, [pathname])
 
   const openNewRoom = () => {
+    setMenuOpen(false)
     setCreating(true)
+  }
+  const openMenu = () => {
+    setMenuOpen(true)
   }
   return (
     <NewRoomContext.Provider value={openNewRoom}>
       <AppFrame
         top={<PlatformBar search={<GlobalSearch />} right={<AppFeedback />} />}
       >
-        <Layout withTopBar={false}>
-          <Sidebar aria-label={t('nav.label')}>
-            {!mobile && (
-              <div className="u-ph-1 u-pt-1">
-                <Button
-                  fullWidth
-                  // The corners of the same button in Twake Drive
-                  className="u-bdrs-6"
-                  startIcon={<Icon icon={Plus} size={12} />}
-                  onClick={openNewRoom}
-                >
-                  {t('rooms.create')}
-                </Button>
-              </div>
-            )}
-            <Nav>
-              {ENTRIES.map(entry => (
-                <NavEntry
-                  key={entry.to}
-                  to={entry.to}
-                  selected={entry.match(pathname)}
-                  icon={entry.icon}
-                  label={t(entry.key)}
-                />
-              ))}
-            </Nav>
-          </Sidebar>
-          <Main>
+        {/* Both take the height of the window under 1024px, as if under no bar */}
+        <Layout withTopBar={false} className="u-h-100">
+          <NavMenu
+            open={menuOpen}
+            onClose={() => {
+              setMenuOpen(false)
+            }}
+            onCreate={openNewRoom}
+          />
+          <Main className="u-h-100">
             <Content role={undefined}>
               <LiveRoomsBanner />
               <ViewRoot ref={content} tabIndex={-1}>
@@ -163,7 +93,9 @@ export function Shell(): ReactElement {
                     {t('app.error')}
                   </Alert>
                 ) : (
-                  <Outlet />
+                  <OpenMenuContext.Provider value={openMenu}>
+                    <Outlet />
+                  </OpenMenuContext.Provider>
                 )}
               </ViewRoot>
             </Content>

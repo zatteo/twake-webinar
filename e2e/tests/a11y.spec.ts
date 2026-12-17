@@ -112,7 +112,7 @@ test('a room is created and opened with the keyboard only', async ({
   )
 })
 
-test('the app fits a phone screen, the navigation at the bottom', async ({
+test('the app fits a phone screen, its navigation on demand', async ({
   browser
 }) => {
   const { page } = await signedIn(browser, 'user1')
@@ -132,13 +132,26 @@ test('the app fits a phone screen, the navigation at the bottom', async ({
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await closeRoom(page)
 
-  await expect(page.getByRole('link', { name: 'Recordings' })).toBeVisible()
-  // The sidebar button gives way to the floating one
+  // The button of the sidebar gives way to the floating one
   await expect(
     page.getByRole('button', { name: 'Create', exact: true })
   ).toHaveCount(1)
-  const width = await page.evaluate(() => document.documentElement.scrollWidth)
-  expect(width).toBeLessThanOrEqual(390)
+  // Nothing out of the screen: neither the page nor the frame scrolls
+  const overflow = await page.evaluate(() => {
+    const { scrollWidth, scrollHeight } = document.documentElement
+    const main = document.querySelector('main')?.getBoundingClientRect()
+    return { scrollWidth, scrollHeight, bottom: main?.bottom }
+  })
+  expect(overflow).toEqual({ scrollWidth: 390, scrollHeight: 844, bottom: 844 })
   await expectNoA11yViolations(page)
   await page.screenshot({ path: 'results/phone.png' })
+
+  await page.getByRole('button', { name: 'Open the menu' }).click()
+  await expect(page.getByRole('link', { name: 'Rooms' })).toBeVisible()
+  // Off the entry that slid under it
+  await page.mouse.move(380, 500)
+  await expectNoA11yViolations(page)
+  await page.getByRole('link', { name: 'Recordings' }).click()
+  await expect(page).toHaveURL(/\/recordings$/)
+  await expect(page.getByRole('link', { name: 'Recordings' })).toHaveCount(0)
 })
