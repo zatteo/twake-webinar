@@ -61,7 +61,13 @@ function LiveRoom({
       // "Hide", not "Close", which would read as ending the meeting
       onClose={onHide}
       closeText={`${t('liveRooms.hide')} ${room.name}`}
-      slotProps={{ closeButton: { title: t('liveRooms.hide') } }}
+      slotProps={{
+        closeButton: { title: t('liveRooms.hide') },
+        // Under 900px the banner gives its action the whole width, to wrap it
+        // under the text. Without an icon it does not wrap, and leaves 8px to
+        // the text.
+        action: { className: 'u-w-auto' }
+      }}
       text={
         <span
           className="u-flex u-flex-items-center u-flex-wrap"

@@ -93,6 +93,19 @@ test(
     await expect(liveRoom(room, name)).toContainText('2 participants')
     await expect(startButton(room, name)).toHaveAccessibleName(`Join ${name}`)
 
+    // A phone shows the whole banner too: nothing of it is cut
+    const desktop = room.viewportSize()
+    await room.setViewportSize({ width: 390, height: 844 })
+    const banner = liveRoom(room, name)
+    for (const part of [
+      banner.getByText(name, { exact: true }),
+      banner.getByRole('button', { name: `Copy link ${name}` }),
+      banner.getByRole('button', { name: `Join ${name}` }),
+      banner.getByRole('button', { name: `Hide ${name}` })
+    ])
+      await expect(part).toBeInViewport({ ratio: 1 })
+    if (desktop) await room.setViewportSize(desktop)
+
     // Ending it calls meeting_ended: BBB sends everyone back to the app
     await page.getByRole('button', { name: 'End meeting' }).click()
     for (const who of [page, guest])
