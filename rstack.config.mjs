@@ -346,5 +346,5 @@ define.fmt({
   trailingComma: 'none',
   printWidth: 80,
   arrowParens: 'avoid',
-  ignorePatterns: ['e2e/results/', 'e2e/report/', 'cozy-app/']
+  ignorePatterns: ['e2e/results/', 'e2e/report/']
 })
