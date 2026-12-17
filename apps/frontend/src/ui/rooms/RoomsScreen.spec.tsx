@@ -222,7 +222,7 @@ describe('RoomsScreen', () => {
     expect(
       within(ready).getByRole('button', { name: 'Join now' })
     ).toHaveFocus()
-    fireEvent.click(within(ready).getByRole('button', { name: 'Done' }))
+    fireEvent.click(within(ready).getByRole('button', { name: 'Configure' }))
     await waitFor(() => {
       expect(screen.getByTestId('room-title')).toHaveTextContent('Retro')
     })

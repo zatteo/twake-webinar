@@ -60,7 +60,7 @@
     "ready": {
       "title": "Tu sala está lista",
       "hint": "Comparte este enlace con las personas que quieras en la sala.",
-      "done": "Listo",
+      "configure": "Configurar",
       "join": "Unirse ahora"
     }
   },

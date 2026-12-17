@@ -122,11 +122,11 @@ function NameStep({
 function ReadyStep({
   titleId,
   room,
-  onDone
+  onConfigure
 }: {
   titleId: string
   room: Room
-  onDone: () => void
+  onConfigure: () => void
 }): ReactElement {
   const t = useT()
   const copyLink = useCopyLink()
@@ -160,8 +160,8 @@ function ReadyStep({
         </Typography>
       </DialogContent>
       <DialogActions>
-        <Button variant="ghost" color="secondary" onClick={onDone}>
-          {t('rooms.ready.done')}
+        <Button variant="ghost" color="secondary" onClick={onConfigure}>
+          {t('rooms.ready.configure')}
         </Button>
         <Button
           variant="contained"
@@ -215,7 +215,7 @@ export function NewRoomDialog({
         <ReadyStep
           titleId={titleId}
           room={created}
-          onDone={() => {
+          onConfigure={() => {
             onClose()
             void navigate(roomPath('mine', created.friendlyId))
           }}

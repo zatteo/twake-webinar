@@ -60,7 +60,7 @@
     "ready": {
       "title": "Phòng của bạn đã sẵn sàng",
       "hint": "Chia sẻ liên kết này với những người bạn muốn có trong phòng.",
-      "done": "Xong",
+      "configure": "Cấu hình",
       "join": "Tham gia ngay"
     }
   },
