@@ -40,6 +40,9 @@ twake-ui component would. The lint enforces both (see
 - `ProgressionBanner` is an `Alert`, `role="alert"` by default: a screen
   reader is interrupted whenever its text changes. The app passes
   `role="group"`.
+- Under 900px, `ProgressionBanner` gives its action the whole width to wrap it
+  under the text. With `icon={false}` nothing makes it wrap: the text is cut to
+  8px. The app gives the action `u-w-auto`, its only action being to hide it.
 - The coloured texts of some variants are under 4.5:1 on white: the outlined
   success `Chip` (2.24:1), the primary ghost `Button` and `Chip` (3.31:1),
   the secondary ghost `Button` (about 4:1). The app uses the default colour
