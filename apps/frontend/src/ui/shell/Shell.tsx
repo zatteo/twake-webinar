@@ -1,11 +1,13 @@
-import { Plus } from '@linagora/twake-icons'
+import { Icon, Magnifier, Plus } from '@linagora/twake-icons'
 import {
   Alert,
   CircularProgress,
   Content,
   ExtendableFab,
+  IconButton,
   Layout,
-  Main
+  Main,
+  useBreakpoints
 } from '@linagora/twake-mui'
 import {
   createContext,
@@ -26,6 +28,7 @@ import { AppFeedback } from '@/ui/shell/AppFeedback'
 import { GlobalSearch } from '@/ui/shell/GlobalSearch'
 import { LiveRoomsBanner } from '@/ui/shell/LiveRoomsBanner'
 import { NavMenu } from '@/ui/shell/NavMenu'
+import { SearchDialog } from '@/ui/shell/SearchDialog'
 
 const NewRoomContext = createContext<() => void>(() => undefined)
 /** Opens the dialog that creates a room. */
@@ -38,9 +41,11 @@ export const useOpenMenu = () => useContext(OpenMenuContext)
 export function Shell(): ReactElement {
   const t = useT()
   const me = useMe()
+  const { isMobile } = useBreakpoints()
   const { pathname } = useLocation()
   const [creating, setCreating] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [searching, setSearching] = useState(false)
   const content = useRef<HTMLDivElement>(null)
   const firstPath = useRef(pathname)
 
@@ -62,13 +67,35 @@ export function Shell(): ReactElement {
     setMenuOpen(false)
     setCreating(true)
   }
+  const openSearch = () => {
+    setMenuOpen(false)
+    setSearching(true)
+  }
   const openMenu = () => {
     setMenuOpen(true)
   }
   return (
     <NewRoomContext.Provider value={openNewRoom}>
       <AppFrame
-        top={<PlatformBar search={<GlobalSearch />} right={<AppFeedback />} />}
+        top={
+          <PlatformBar
+            search={isMobile ? undefined : <GlobalSearch />}
+            right={
+              <>
+                {isMobile && (
+                  <IconButton
+                    size="small"
+                    aria-label={t('search.label')}
+                    onClick={openSearch}
+                  >
+                    <Icon icon={Magnifier} />
+                  </IconButton>
+                )}
+                <AppFeedback />
+              </>
+            }
+          />
+        }
       >
         {/* Both take the height of the window under 1024px, as if under no bar */}
         <Layout withTopBar={false} className="u-h-100">
@@ -77,6 +104,7 @@ export function Shell(): ReactElement {
             onClose={() => {
               setMenuOpen(false)
             }}
+            onSearch={openSearch}
             onCreate={openNewRoom}
           />
           <Main className="u-h-100">
@@ -110,6 +138,12 @@ export function Shell(): ReactElement {
           onClick={openNewRoom}
         />
       </FabSlot>
+      <SearchDialog
+        open={searching}
+        onClose={() => {
+          setSearching(false)
+        }}
+      />
       <NewRoomDialog
         open={creating}
         onClose={() => {

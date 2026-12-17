@@ -8,6 +8,7 @@
     "back": "Volver a las salas"
   },
   "common": {
+    "back": "Volver",
     "cancel": "Cancelar",
     "close": "Cerrar",
     "delete": "Eliminar",

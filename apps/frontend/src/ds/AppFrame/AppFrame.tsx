@@ -33,6 +33,15 @@ export function AppFrame({ top, children }: AppFrameProps): ReactElement {
   )
 }
 
+/** A row that looks like the Twake bar, at the top of a screen that covers it */
+export const BarRow = styled('div')(({ theme }) => ({
+  display: 'flex',
+  flexShrink: 0,
+  alignItems: 'center',
+  height: 48,
+  boxShadow: `inset 0 -1px 0 ${theme.vars.palette.divider}`
+}))
+
 export const FabSlot = styled('div')(({ theme }) => ({
   display: 'none',
   [theme.breakpoints.down('lg')]: {
