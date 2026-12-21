@@ -2,6 +2,7 @@ import { Drive, Icon, Upload } from '@linagora/twake-icons'
 import {
   Alert,
   Button,
+  IntentDialog,
   Typography,
   useAlert,
   useColorScheme
@@ -13,7 +14,6 @@ import {
   PRESENTATION_TYPES,
   type RoomDetails
 } from '@/domain/room'
-import { FramedDialog } from '@/ds/FramedDialog/FramedDialog'
 import { PageSection } from '@/ds/PageSection/PageSection'
 import { useDrivePicker } from '@/ui/drive/useDrivePicker'
 import { useT } from '@/ui/i18n/useI18n'
@@ -46,7 +46,6 @@ export function RoomPresentation({
       maxFileSize: PRESENTATION_MAX_BYTES,
       theme: colorScheme === 'dark' ? 'dark' : 'light'
     },
-    frameTitle: t('presentation.drive.title'),
     onFile: file => {
       upload.mutate(file)
     },
@@ -54,7 +53,6 @@ export function RoomPresentation({
       showAlert({ message: t('presentation.drive.failed'), severity: 'error' })
     }
   })
-  const { state } = picker
   // A member the room is shared with may change it too
   const editable = manage || room.access === 'shared'
   // Where the presentation comes from, the first one and the next ones: the
@@ -106,26 +104,21 @@ export function RoomPresentation({
       ) : (
         <div className="u-flex u-flex-wrap u-flex-items-center">{sources}</div>
       )}
-      <FramedDialog
-        open={state.status !== 'closed'}
-        title={t('presentation.drive.title')}
-        frameContainerRef={picker.frameContainerRef}
-        isReady={state.status === 'open' && state.isReady}
-        loadingLabel={t('presentation.drive.loading')}
-        closeLabel={t('common.close')}
-        onClose={picker.close}
-        message={
-          state.status === 'failed' ? (
-            <>
-              <Typography>{t('presentation.drive.error')}</Typography>
-              <Button variant="ghost" color="secondary" onClick={picker.open}>
-                {t('presentation.drive.retry')}
-              </Button>
-            </>
-          ) : undefined
-        }
-        data-testid="drive-picker"
-      />
+      {picker.intent && (
+        <IntentDialog
+          open={picker.isOpen}
+          action={picker.intent.action}
+          type={picker.intent.type}
+          data={picker.intent.data}
+          create={picker.intent.create}
+          title={t('presentation.drive.title')}
+          // The picker draws its own close button
+          showCloseButton={false}
+          onComplete={picker.complete}
+          onClose={picker.close}
+          data-testid="drive-picker"
+        />
+      )}
       {upload.isError && (
         <Alert severity="error" role="alert" className="u-mt-half">
           {t('app.error')}

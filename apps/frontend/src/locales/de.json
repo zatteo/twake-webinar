@@ -131,9 +131,6 @@
       "open": "Aus Drive wählen",
       "title": "Twake Drive",
       "use": "Als Präsentation verwenden",
-      "loading": "Drive wird geöffnet…",
-      "error": "Drive konnte nicht geöffnet werden.",
-      "retry": "Erneut versuchen",
       "failed": "Die Datei konnte nicht aus Drive geladen werden."
     },
     "preview": "Vorschau",

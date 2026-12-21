@@ -10,7 +10,7 @@ import type {
 /**
  * Drive on a Workplace that has `uploadApp` and `pickApp`, or none when
  * null. A save stores the file under its name, unless `save` says
- * otherwise. The picker is ready at once and gives `picked` (null: the
+ * otherwise. The picker is ready at once and ends with `picked` (null: the
  * person cancels); a picked file downloads as `content`.
  */
 export function fakeDrive({
@@ -38,7 +38,7 @@ export function fakeDrive({
   save?: (file: FileToSave) => Promise<SavedFile | null>
 } = {}): Drive & {
   saveUrl: ReturnType<typeof vi.fn<Drive['saveUrl']>>
-  pick: ReturnType<typeof vi.fn<Drive['pick']>>
+  picker: ReturnType<typeof vi.fn<Drive['picker']>>
 } {
   return {
     findUploadApp: vi.fn(() => Promise.resolve(uploadApp)),
@@ -49,10 +49,21 @@ export function fakeDrive({
       )
     ),
     findPickApp: vi.fn(() => Promise.resolve(pickApp)),
-    pick: vi.fn<Drive['pick']>((_options, _container, frame) => {
-      frame.onReadyToUse()
-      return { file: Promise.resolve(picked), stop: vi.fn() }
-    }),
+    picker: vi.fn<Drive['picker']>(() => ({
+      action: 'PICK',
+      type: 'io.cozy.files',
+      data: {},
+      create: () => ({
+        start: (_element, frame) => {
+          frame.onReadyToUse()
+          return Object.assign(Promise.resolve<unknown>(picked), {
+            stop: vi.fn()
+          })
+        }
+      })
+    })),
+    // The picker of the fake ends with the file itself
+    readPicked: document => document as PickedFile | null,
     download: vi.fn((file: PickedFile) =>
       Promise.resolve(
         new File([content], file.name, {
