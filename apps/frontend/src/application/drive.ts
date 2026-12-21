@@ -32,11 +32,42 @@ export interface PickOptions {
   theme: 'light' | 'dark'
 }
 
-/** The picker shown: its outcome, and how to close it early */
-export interface Picking {
-  /** The picked file, null when the person cancelled; rejects on a failure */
-  file: Promise<PickedFile | null>
-  stop: () => void
+/**
+ * What the dialog gives the frame of an intent: the options of
+ * cozy-interapp's `start` that twake-mui's `IntentDialog` uses
+ */
+export interface IntentFrameOptions {
+  title: string
+  focus: boolean
+  onReadyToUse: () => void
+  onHideCross: () => void
+  onShowCross: () => void
+  onResize: (resize: {
+    dimensions: {
+      width?: number
+      height?: number
+      maxWidth?: number
+      maxHeight?: number
+    }
+  }) => void
+}
+
+/** An intent of the Workplace for a dialog to frame, and how to start it */
+export interface FramedIntent {
+  action: string
+  type: string
+  data: Record<string, unknown>
+  /** `create` of cozy-interapp's `Intents` */
+  create: (
+    action: string,
+    type: string,
+    data?: Record<string, unknown>
+  ) => {
+    start: (
+      element: HTMLElement,
+      options: IntentFrameOptions
+    ) => Promise<unknown> & { stop: () => void }
+  }
 }
 
 /**
@@ -66,14 +97,15 @@ export interface Drive {
   /** The slug of the installed app that picks files (Drive), or null */
   findPickApp: () => Promise<string | null>
   /**
-   * Shows the picker of Drive in `container`, with one action: take the
-   * file (no link to share). `onReadyToUse` tells when it can be used.
+   * The picker of Drive, an intent to frame in a dialog, with one action:
+   * take the file (no link to share).
    */
-  pick: (
-    options: PickOptions,
-    container: HTMLElement,
-    frame: { title: string; onReadyToUse: () => void }
-  ) => Picking
+  picker: (options: PickOptions) => FramedIntent
+  /**
+   * The file the picker ended with, null when it gave none that can be
+   * downloaded
+   */
+  readPicked: (document: unknown) => PickedFile | null
   /** The content of a picked file, from its download link */
   download: (file: PickedFile) => Promise<File>
 }

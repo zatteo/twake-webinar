@@ -4,9 +4,9 @@ import { Intents } from 'cozy-interapp'
 import type {
   Drive,
   FileToSave,
+  FramedIntent,
   PickedFile,
   PickOptions,
-  Picking,
   SavedFile
 } from '@/application/drive'
 
@@ -166,32 +166,14 @@ export const pickerData = (options: PickOptions): Record<string, unknown> => ({
   theme: { type: options.theme }
 })
 
-function pickFromDrive(
-  sdk: Sdk,
-  options: PickOptions,
-  container: HTMLElement,
-  frame: { title: string; onReadyToUse: () => void }
-): Picking {
-  const started = new Intents({ client: sdk })
-    .create('PICK', 'io.cozy.files', pickerData(options), ['GET'])
-    .start(container, {
-      title: frame.title,
-      // The dialog keeps the focus, Escape working, until Drive is ready
-      focus: false,
-      onReadyToUse: frame.onReadyToUse
-    })
-  return {
-    file: started.then(document => {
-      if (document === null) return null
-      const file = readPickedFile(document)
-      if (file === null) throw new Error('Drive gave no file to download')
-      return file
-    }),
-    stop: () => {
-      started.stop()
-    }
-  }
-}
+/** The PICK intent of Drive, for a dialog to frame */
+const pickerIntent = (sdk: Sdk, options: PickOptions): FramedIntent => ({
+  action: 'PICK',
+  type: 'io.cozy.files',
+  data: pickerData(options),
+  create: (action, type, data) =>
+    new Intents({ client: sdk }).create(action, type, data, ['GET'])
+})
 
 /** The content of a picked file: its link carries its own secret */
 async function downloadPicked(file: PickedFile): Promise<File> {
@@ -223,8 +205,8 @@ export function twakeDrive(sdk: Sdk): Drive {
         .getAppURL(appSlug, `#/file/${encodeURIComponent(fileId)}`)
         .catch(() => null),
     findPickApp: async () => findPickApp(await sdk.getAllApps())?.slug ?? null,
-    pick: (options, container, frame) =>
-      pickFromDrive(sdk, options, container, frame),
+    picker: options => pickerIntent(sdk, options),
+    readPicked: readPickedFile,
     download: downloadPicked
   }
 }

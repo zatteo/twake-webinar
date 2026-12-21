@@ -131,9 +131,6 @@
       "open": "Chọn từ Drive",
       "title": "Twake Drive",
       "use": "Dùng làm bản trình bày",
-      "loading": "Đang mở Drive…",
-      "error": "Không thể mở Drive.",
-      "retry": "Thử lại",
       "failed": "Không thể lấy tệp từ Drive."
     },
     "preview": "Xem trước",

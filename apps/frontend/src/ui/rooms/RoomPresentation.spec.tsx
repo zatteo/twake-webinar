@@ -54,7 +54,7 @@ describe('RoomPresentation', () => {
       })
     })
     // One file, to take: Drive offers no sharing link
-    const [options] = drive.pick.mock.calls[0] ?? []
+    const [options] = drive.picker.mock.calls[0] ?? []
     expect(options?.label).toBe('Use as presentation')
     expect(options?.accept).toContain('application/pdf')
   })
@@ -71,6 +71,28 @@ describe('RoomPresentation', () => {
     fireEvent.click(
       await screen.findByRole('button', { name: 'Choose from Drive' })
     )
+    await waitFor(() => {
+      expect(screen.queryByTestId('drive-picker')).toBe(null)
+    })
+    expect(drive.download).not.toHaveBeenCalled()
+    expect((await api.room(room.friendlyId)).presentation).toBe(null)
+  })
+
+  it('says so when Drive ends without a file to download', async () => {
+    const room = aRoom({ name: 'Weekly' })
+    const api = fakeWebinarApi({ rooms: [room] })
+    const drive = { ...fakeDrive(), readPicked: () => null }
+    renderWithProviders(<RoomPresentation room={room} manage />, {
+      api,
+      user: onWorkplace,
+      connectDrive: () => drive
+    })
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Choose from Drive' })
+    )
+    expect(
+      await screen.findByText('The file could not be fetched from Drive.')
+    ).toBeInTheDocument()
     await waitFor(() => {
       expect(screen.queryByTestId('drive-picker')).toBe(null)
     })
