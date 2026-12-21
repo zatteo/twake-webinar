@@ -142,7 +142,13 @@ describe.skipIf(!url)('the routes against PostgreSQL', () => {
   const carol = person('carol', null)
   // The admin of another organization
   const stranger = person('stranger', orgB, 'admin')
-  const people = [alice, bob, dan, erin, carol, stranger]
+  // alice, signed in to the other organization
+  const aliceElsewhere: Identity = {
+    ...alice,
+    subject: 'alice-elsewhere',
+    organizationId: orgB
+  }
+  const people = [alice, bob, dan, erin, carol, stranger, aliceElsewhere]
   const tokens = new Map(people.map(p => [`token-${p.subject}`, p]))
   const fake = fakeBbb()
   const config = loadConfig({
@@ -794,6 +800,31 @@ describe.skipIf(!url)('the routes against PostgreSQL', () => {
       )
       expect(theirs.body.recordings).toEqual([])
     }
+    const listed = await call<{ recordings: Recording[] }>(
+      'GET',
+      `${path}/recordings`,
+      alice
+    )
+    expect(listed.body.recordings.map(r => [r.recordId, r.name])).toEqual([
+      [recordId, 'Daily']
+    ])
+  })
+
+  it('hides a room and its recording from their owner signed in to another organization', async () => {
+    const before = await call<RoomDetails>('GET', path, alice)
+    const recordId = fake.recordings[0]?.recordId ?? ''
+    const recording = `/api/recordings/${recordId}`
+    const answers = [
+      await call('GET', path, aliceElsewhere),
+      await call('DELETE', path, aliceElsewhere),
+      await call('PATCH', recording, aliceElsewhere, { name: 'Taken' }),
+      await call('DELETE', recording, aliceElsewhere)
+    ]
+    expect(answers.map(answer => answer.status)).toEqual([404, 404, 404, 404])
+
+    expect((await call<RoomDetails>('GET', path, alice)).body).toEqual(
+      before.body
+    )
     const listed = await call<{ recordings: Recording[] }>(
       'GET',
       `${path}/recordings`,
