@@ -160,18 +160,18 @@ export async function setVisibility(
   })
 }
 
-/** Deletes a room with its recordings in BBB. */
+/**
+ * Deletes a room with its recordings in BBB. Throws when BBB fails, and the
+ * room stays: only its meeting id finds the recordings back, for the next try.
+ */
 export async function deleteRoomEverywhere(
-  deps: Pick<Deps, 'bbb' | 'logger'>,
+  deps: Pick<Deps, 'bbb'>,
   tx: Tx,
   room: RoomRow
 ): Promise<void> {
-  const recordings = await deps.bbb
-    .getRecordings({ meetingId: room.meetingId })
-    .catch((error: unknown) => {
-      deps.logger.warn({ err: error, room: room.id }, 'recordings not listed')
-      return []
-    })
+  const recordings = await deps.bbb.getRecordings({
+    meetingId: room.meetingId
+  })
   for (const recording of recordings) {
     await deps.bbb.deleteRecordings(recording.recordId)
   }

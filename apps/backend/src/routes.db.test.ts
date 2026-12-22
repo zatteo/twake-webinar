@@ -105,13 +105,15 @@ function fakeBbb() {
               : null
           ),
     getRecordings: query =>
-      Promise.resolve(
-        recordings.filter(
-          recording =>
-            (!query.meetingId || recording.meetingId === query.meetingId) &&
-            (!query.recordId || recording.recordId === query.recordId)
-        )
-      ),
+      outage.on
+        ? Promise.reject(new BbbError('getRecordings', 'http', '502'))
+        : Promise.resolve(
+            recordings.filter(
+              recording =>
+                (!query.meetingId || recording.meetingId === query.meetingId) &&
+                (!query.recordId || recording.recordId === query.recordId)
+            )
+          ),
     publishRecordings: () => Promise.resolve(),
     updateRecordings: () => Promise.resolve(),
     deleteRecordings: recordId => {
@@ -641,6 +643,102 @@ describe.skipIf(!url)('the routes against PostgreSQL', () => {
     expect((await events(room.id)).map(e => e.type)).not.toContain(
       'com.twake.bbb.meeting.ended.v1'
     )
+  })
+
+  describe('a deletion while BBB fails', () => {
+    /** A room of its owner with two recordings in BBB */
+    const recordedRoom = async (owner: Identity) => {
+      const created = await call<Room>('POST', '/api/rooms', owner, {
+        name: 'Recorded'
+      })
+      const [row] = await asSystemRaw(
+        tx => tx<{ meeting_id: string }[]>`
+          select meeting_id from rooms where id = ${created.body.id}`
+      )
+      const meetingId = row?.meeting_id ?? ''
+      for (let count = 0; count < 2; count += 1) {
+        fake.recordings.push({
+          recordId: `rec-${randomUUID()}`,
+          meetingId,
+          name: '',
+          published: true,
+          protected: false,
+          metadata: {},
+          startTime: new Date('2026-12-08T10:00:00Z'),
+          endTime: new Date('2026-12-08T11:00:00Z'),
+          participants: 1,
+          formats: []
+        })
+      }
+      return {
+        target: `/api/rooms/${created.body.friendlyId}`,
+        kept: () => fake.recordings.filter(r => r.meetingId === meetingId)
+      }
+    }
+
+    it('keeps the room, which finds its recordings back', async () => {
+      const { target, kept } = await recordedRoom(alice)
+      fake.outage.on = true
+      try {
+        expect((await call('DELETE', target, alice)).status).toBe(500)
+      } finally {
+        fake.outage.on = false
+      }
+      expect((await call('GET', target, alice)).status).toBe(200)
+      expect(kept()).toHaveLength(2)
+
+      expect((await call('DELETE', target, alice)).status).toBe(204)
+      expect((await call('GET', target, alice)).status).toBe(404)
+      expect(kept()).toEqual([])
+    })
+
+    it('ends on the next try what it left halfway', async () => {
+      const { target, kept } = await recordedRoom(alice)
+      const [first] = kept()
+      const failing = vi
+        .spyOn(fake.bbb, 'deleteRecordings')
+        .mockImplementationOnce(() => {
+          fake.recordings.splice(
+            fake.recordings.findIndex(r => r === first),
+            1
+          )
+          return Promise.resolve()
+        })
+        .mockRejectedValueOnce(new BbbError('deleteRecordings', 'http', '502'))
+      try {
+        expect((await call('DELETE', target, alice)).status).toBe(500)
+      } finally {
+        failing.mockRestore()
+      }
+      expect((await call('GET', target, alice)).status).toBe(200)
+      expect(kept()).toHaveLength(1)
+
+      expect((await call('DELETE', target, alice)).status).toBe(204)
+      expect(kept()).toEqual([])
+    })
+
+    it('erases a person when their event is tried again', async () => {
+      const { target, kept } = await recordedRoom(carol)
+      const deleted = {
+        exchange: 'test',
+        routingKey: 'user.deleted',
+        messageId: `routes-${randomUUID()}`,
+        body: { uuid: carol.userId, internalEmail: carol.email }
+      }
+      fake.outage.on = true
+      try {
+        await expect(handle(deleted)).rejects.toThrow(BbbError)
+      } finally {
+        fake.outage.on = false
+      }
+      expect((await call('GET', target, carol)).status).toBe(200)
+      expect(kept()).toHaveLength(2)
+
+      // The same message: the failure left no trace of the first try
+      expect(await handle(deleted)).toBe('handled')
+      expect((await call('GET', target, carol)).status).toBe(404)
+      expect(kept()).toEqual([])
+    })
   })
 
   it('refuses the one who guesses the access code, not the people who wait', async () => {
