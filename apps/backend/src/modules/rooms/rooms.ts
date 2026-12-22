@@ -78,7 +78,11 @@ const friendlyParams = z.object({ friendlyId: z.string().regex(FRIENDLY_ID) })
 /**
  * Loads the room of the route for a signed-in user and checks one right.
  * Answers 404 when the room is unknown or not theirs to see, 403 when they
- * see it but may not do this.
+ * see it but may not do this, and then gives nothing.
+ *
+ * `work` runs in a transaction: it may set the status, but must not send. A
+ * reply is awaited until the client has it all, so the commit would come after
+ * the answer that announces it.
  */
 export async function withRoom<T>(
   deps: Deps,
@@ -87,9 +91,12 @@ export async function withRoom<T>(
   action: Action,
   reply: FastifyReply,
   work: (tx: Tx, room: LoadedRoom) => Promise<T>
-): Promise<T | FastifyReply> {
+): Promise<T | undefined> {
   const parsed = friendlyParams.safeParse(params)
-  if (!parsed.success) return reply.code(404).send({ error: 'not_found' })
+  if (!parsed.success) {
+    await reply.code(404).send({ error: 'not_found' })
+    return undefined
+  }
   const result = await inTenant(deps.db, user.tenant, async tx => {
     const room = await findRoom(tx, parsed.data.friendlyId)
     if (!room) return { status: 404 as const }
@@ -98,9 +105,11 @@ export async function withRoom<T>(
     if (!can(actor, roomFacts(room), action)) return { status: 403 as const }
     return { status: 200 as const, value: await work(tx, room) }
   })
-  if (result.status === 404) return reply.code(404).send({ error: 'not_found' })
-  if (result.status === 403) return reply.code(403).send({ error: 'forbidden' })
-  return result.value
+  if (result.status === 200) return result.value
+  await reply
+    .code(result.status)
+    .send({ error: result.status === 404 ? 'not_found' : 'forbidden' })
+  return undefined
 }
 
 /** The presentation as the room's page shows it, without its bytes */
@@ -266,7 +275,7 @@ export function registerRooms(
         row: room.row
       })
     )
-    if (!('details' in found)) return found
+    if (!found) return reply
     // Asked to BBB once the transaction is over, as the list does
     return {
       ...found.details,
@@ -298,7 +307,7 @@ export function registerRooms(
   app.delete('/api/rooms/:friendlyId', async (request, reply) => {
     const user = await requireUser(resolve, request, reply)
     if (!user) return reply
-    const done = await withRoom(
+    return withRoom(
       deps,
       user,
       request.params,
@@ -306,10 +315,9 @@ export function registerRooms(
       reply,
       async (tx, room) => {
         await deleteRoomEverywhere(deps, tx, room.row)
-        return true
+        void reply.code(204)
       }
     )
-    return done ? reply.code(204).send() : reply
   })
 
   app.put('/api/rooms/:friendlyId/settings', async (request, reply) => {
@@ -483,7 +491,7 @@ export function registerRooms(
                 eq(roomMembers.userId, target.data.userId)
               )
             )
-          return reply.code(204).send()
+          void reply.code(204)
         }
       )
     }
@@ -511,7 +519,7 @@ export function registerRooms(
                 eq(roomInvites.email, target.data.email.toLowerCase())
               )
             )
-          return reply.code(204).send()
+          void reply.code(204)
         }
       )
     }
@@ -570,7 +578,7 @@ export function registerRooms(
   app.get('/api/rooms/:friendlyId/presentation', async (request, reply) => {
     const user = await requireUser(resolve, request, reply)
     if (!user) return reply
-    return withRoom(
+    const found = await withRoom(
       deps,
       user,
       request.params,
@@ -585,18 +593,21 @@ export function registerRooms(
           })
           .from(roomPresentations)
           .where(eq(roomPresentations.roomId, room.row.id))
-        if (!file) return reply.code(404).send({ error: 'not_found' })
-        return reply
-          .header('content-type', file.contentType)
-          .header(
-            'content-disposition',
-            `attachment; filename="${encodeURIComponent(file.filename)}"`
-          )
-          .header('x-content-type-options', 'nosniff')
-          .header('cache-control', 'private, no-store')
-          .send(file.data)
+        return { file }
       }
     )
+    if (!found) return reply
+    const { file } = found
+    if (!file) return reply.code(404).send({ error: 'not_found' })
+    return reply
+      .header('content-type', file.contentType)
+      .header(
+        'content-disposition',
+        `attachment; filename="${encodeURIComponent(file.filename)}"`
+      )
+      .header('x-content-type-options', 'nosniff')
+      .header('cache-control', 'private, no-store')
+      .send(file.data)
   })
 
   app.delete('/api/rooms/:friendlyId/presentation', async (request, reply) => {
@@ -612,7 +623,7 @@ export function registerRooms(
         await tx
           .delete(roomPresentations)
           .where(eq(roomPresentations.roomId, room.row.id))
-        return reply.code(204).send()
+        void reply.code(204)
       }
     )
   })
