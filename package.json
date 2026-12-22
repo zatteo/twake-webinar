@@ -18,7 +18,7 @@
     "check": "knip && npm run check --workspaces --if-present"
   },
   "devDependencies": {
-    "@tanstack/eslint-plugin-query": "^5.104.1",
+    "@tanstack/eslint-plugin-query": "^5.108.9",
     "@types/node": "^24.19.1",
     "@vitest/eslint-plugin": "^1.6.27",
     "eslint-plugin-react-hooks": "^7.1.1",
