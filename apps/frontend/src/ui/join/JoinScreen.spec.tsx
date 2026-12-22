@@ -123,6 +123,41 @@ describe('JoinScreen', () => {
     expect(screen.getByRole('button', { name: 'Join meeting' })).toBeEnabled()
   })
 
+  it('asks a guest to accept the recording, and sends their answer', async () => {
+    const recorded = aRoom({
+      name: 'Recorded',
+      access: 'shared',
+      settings: { ...room.settings, record: 'true' }
+    })
+    const join = vi.fn(
+      (_room: unknown, request: { recordingConsent?: boolean }): JoinOutcome =>
+        request.recordingConsent
+          ? { status: 'waiting' }
+          : { status: 'refused', reason: 'recording_consent' }
+    )
+    const api = fakeWebinarApi({ rooms: [recorded] }, join)
+    renderRoute(`/rooms/${recorded.friendlyId}/join`, { api, user: null })
+    fireEvent.change(await screen.findByLabelText(/Your name/), {
+      target: { value: 'Ada' }
+    })
+    const consent = screen.getByRole('checkbox', {
+      name: /I agree that this meeting may be recorded/
+    })
+    expect(consent).not.toBeChecked()
+    fireEvent.click(screen.getByRole('button', { name: 'Join meeting' }))
+    expect(
+      await screen.findByText('Accept the recording to join this meeting.')
+    ).toBeInTheDocument()
+
+    fireEvent.click(consent)
+    fireEvent.click(screen.getByRole('button', { name: 'Join meeting' }))
+    expect(await screen.findByTestId('waiting')).toBeInTheDocument()
+    expect(join).toHaveBeenLastCalledWith(expect.anything(), {
+      name: 'Ada',
+      recordingConsent: true
+    })
+  })
+
   it('offers to sign in when the room asks for it', async () => {
     const session = fakeSession()
     const api = fakeWebinarApi({ rooms: [room] }, () => ({
