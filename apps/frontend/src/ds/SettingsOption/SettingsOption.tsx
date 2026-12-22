@@ -12,9 +12,9 @@ import {
 } from '@linagora/twake-mui'
 import { useId, type ReactElement, type ReactNode } from 'react'
 
-// Centred on the capitals of its line, about 0.7em high in every font of the
-// theme: centred on the line itself, it sits lower than the text in some.
-const NoteIcon = styled(Icon)({ verticalAlign: '-0.15em' })
+// Centred on the capitals beside it, whose height the font gives (`cap`):
+// centred on the line, it sits lower than the text in some fonts.
+const NoteIcon = styled(Icon)({ verticalAlign: 'calc((1cap - 1em) / 2)' })
 
 export interface SettingsOptionGroupProps {
   title: string
