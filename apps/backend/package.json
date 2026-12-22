@@ -20,7 +20,7 @@
   },
   "dependencies": {
     "@linagora/rabbitmq-client": "^0.7.2",
-    "@sentry/node": "^11.24.0",
+    "@sentry/node": "^11.29.0",
     "@twake-webinar/api-contract": "*",
     "drizzle-orm": "1.0.0-rc.4",
     "fast-xml-parser": "^5.2.5",
