@@ -4,7 +4,7 @@ import { z } from 'zod'
 import type { Me, Person } from '@twake-webinar/api-contract'
 import type { Identity } from '../../auth.ts'
 import { requireUser, type Deps, type ResolveUser } from '../../context.ts'
-import { inTenant, type Tx } from '../../infra/db.ts'
+import { inTenant, type Db, type Tx } from '../../infra/db.ts'
 import { initialSettings } from '../../domain/rooms.ts'
 import { searchedText } from '../../search.ts'
 import {
@@ -21,6 +21,18 @@ import {
   rooms
 } from '../rooms/schema.ts'
 import { orgMembers, revokedSessions } from './schema.ts'
+
+/** Whether a back-channel logout of the SSO ended the session. */
+export async function isSessionRevoked(
+  db: Db,
+  sessionId: string
+): Promise<boolean> {
+  const revoked = await db
+    .select({ sessionId: revokedSessions.sessionId })
+    .from(revokedSessions)
+    .where(eq(revokedSessions.sessionId, sessionId))
+  return revoked.length > 0
+}
 
 /** Runs on a person's first request, then once a minute. */
 export async function onFirstSeen(
