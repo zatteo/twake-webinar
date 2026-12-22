@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  forcedState,
   sortedRooms,
   initials,
-  isHidden,
   isSettingOn,
   liveRooms,
   passesFilter,
@@ -88,11 +88,31 @@ describe('room settings', () => {
     expect(switchedSetting('muteOnStart', false)).toBe('false')
   })
 
-  it('hides what the organization forces off, and recording when it may not', () => {
-    const forcedOff = configuration({ muteOnStart: 'false' })
-    expect(isHidden('muteOnStart', forcedOff, true)).toBe(true)
-    expect(isHidden('record', configuration(), false)).toBe(true)
-    expect(isHidden('record', null, true)).toBe(false)
+  it('tells what the organization sets, on or off, from what it leaves', () => {
+    const rules = {
+      configuration: configuration({
+        muteOnStart: 'true',
+        glAnyoneCanStart: 'false',
+        guestPolicy: 'default_enabled'
+      }),
+      canRecord: true
+    }
+    expect(forcedState('muteOnStart', rules)).toBe('on')
+    expect(forcedState('glAnyoneCanStart', rules)).toBe('off')
+    expect(forcedState('guestPolicy', rules)).toBeNull()
+    expect(forcedState('record', rules)).toBeNull()
+    expect(
+      forcedState('record', { configuration: null, canRecord: true })
+    ).toBeNull()
+  })
+
+  it('sets recording off when nobody may record, whatever its configuration', () => {
+    const rules = {
+      configuration: configuration({ record: 'true' }),
+      canRecord: false
+    }
+    expect(forcedState('record', rules)).toBe('off')
+    expect(forcedState('muteOnStart', rules)).toBeNull()
   })
 })
 

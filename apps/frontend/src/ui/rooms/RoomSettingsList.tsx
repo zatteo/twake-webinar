@@ -10,9 +10,8 @@ import {
 import type { ReactElement } from 'react'
 
 import {
+  forcedState,
   isAccessCode,
-  isForced,
-  isHidden,
   isSettingOn,
   switchedSetting,
   type RoomDetails,
@@ -46,7 +45,7 @@ const GROUPS: { key: string; names: RoomSettingName[] }[] = [
   { key: 'recording', names: ['record'] }
 ]
 
-/** The settings of the room the organization leaves to its owner */
+/** The settings of the room; those the organization sets cannot be changed */
 export function RoomSettingsList({
   room
 }: {
@@ -56,6 +55,9 @@ export function RoomSettingsList({
   const me = useMe()
   const configuration = me.data?.configuration ?? null
   const canRecord = me.data?.limits.canRecord !== false
+  // Outside any organization, there is none to say it set recording off
+  const isHidden = (name: RoomSettingName) =>
+    name === 'record' && !canRecord && me.data?.organizationId === null
   const update = useChangeSetting(room.friendlyId)
   const generate = useGenerateAccessCode(room.friendlyId)
   const { showAlert } = useAlert()
@@ -83,12 +85,12 @@ export function RoomSettingsList({
   )
 
   const option = (name: RoomSettingName): ReactElement => {
-    const forced = isForced(name, configuration)
+    const forced = forcedState(name, { configuration, canRecord })
     const value = room.settings[name]
     const common = {
       title: t(`settings.${name}`),
       description: t(`settings.descriptions.${name}`),
-      note: forced ? t('settings.forced') : undefined,
+      note: forced !== null ? t('settings.forced') : undefined,
       'data-testid': `setting-${name}`
     }
     if (!isAccessCode(name)) {
@@ -96,8 +98,8 @@ export function RoomSettingsList({
         <SettingsSwitch
           key={name}
           {...common}
-          disabled={forced}
-          checked={isSettingOn(name, value)}
+          disabled={forced !== null}
+          checked={forced === null ? isSettingOn(name, value) : forced === 'on'}
           onChange={on => {
             update.mutate({ name, value: switchedSetting(name, on) })
           }}
@@ -108,9 +110,10 @@ export function RoomSettingsList({
       <SettingsOption
         key={name}
         {...common}
+        disabled={forced === 'off'}
         control={({ titleId }) => (
           <>
-            {value ? (
+            {value && forced !== 'off' ? (
               <>
                 <Chip square label={value} data-testid={`code-${name}`} />
                 {codeAction('settings.copyCode', Copy, titleId, () => {
@@ -119,7 +122,7 @@ export function RoomSettingsList({
                 {codeAction('settings.regenerate', Refresh, titleId, () => {
                   generate.mutate(name)
                 })}
-                {!forced &&
+                {forced === null &&
                   codeAction('settings.removeCode', Cross, titleId, () => {
                     update.mutate({ name, value: '' })
                   })}
@@ -128,6 +131,7 @@ export function RoomSettingsList({
               <Button
                 variant="ghost"
                 color="secondary"
+                disabled={forced === 'off'}
                 onClick={() => {
                   generate.mutate(name)
                 }}
@@ -145,9 +149,7 @@ export function RoomSettingsList({
   return (
     <div data-testid="room-settings">
       {GROUPS.map(group => {
-        const names = group.names.filter(
-          name => !isHidden(name, configuration, canRecord)
-        )
+        const names = group.names.filter(name => !isHidden(name))
         if (names.length === 0) return null
         return (
           <SettingsOptionGroup
