@@ -28,6 +28,9 @@ import { useCopyLink } from '@/ui/rooms/roomLink'
 type Access =
   { kind: 'member'; userId: string } | { kind: 'invite'; email: string }
 
+/** The side paddings of a dialog, which the rows of `MemberList` have */
+const GUTTERS = 'u-ph-2 u-ph-1-s'
+
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 function toMember(person: Person): Member {
@@ -99,24 +102,26 @@ function ShareMembers({ room }: { room: RoomDetails }): ReactElement {
 
   return (
     <>
-      <MemberAutocomplete
-        title={t('share.invite')}
-        placeholder={t('share.search')}
-        value={picked}
-        fetchSuggestions={fetchSuggestions}
-        getMembersFromText={membersFromText}
-        minQueryLength={2}
-        disabled={share.isPending}
-        onChange={setPicked}
-        onSubmit={() => {
-          share.mutate(picked.flatMap(member => member.email ?? []))
-        }}
-      />
-      {share.isError && (
-        <Alert severity="error" role="alert" className="u-mt-1">
-          {t('app.error')}
-        </Alert>
-      )}
+      <div className={GUTTERS}>
+        <MemberAutocomplete
+          title={t('share.invite')}
+          placeholder={t('share.search')}
+          value={picked}
+          fetchSuggestions={fetchSuggestions}
+          getMembersFromText={membersFromText}
+          minQueryLength={2}
+          disabled={share.isPending}
+          onChange={setPicked}
+          onSubmit={() => {
+            share.mutate(picked.flatMap(member => member.email ?? []))
+          }}
+        />
+        {share.isError && (
+          <Alert severity="error" role="alert" className="u-mt-1">
+            {t('app.error')}
+          </Alert>
+        )}
+      </div>
       <div data-testid="members" className="u-mt-1">
         <MemberList
           members={members}
@@ -158,8 +163,12 @@ export function ShareDialog({
       <DialogTitle id={titleId}>
         {t('share.title', { name: room.name })}
       </DialogTitle>
-      <DialogContent>
-        <Typography variant="body2" color="textSecondary" className="u-mb-1">
+      <DialogContent className="u-ph-0">
+        <Typography
+          variant="body2"
+          color="textSecondary"
+          className={`u-mb-1 ${GUTTERS}`}
+        >
           {t('share.description')}
         </Typography>
         <ShareMembers room={room} />
