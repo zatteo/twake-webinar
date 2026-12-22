@@ -133,6 +133,22 @@ export async function shareWith(dialog: Locator, email: string): Promise<void> {
   await expect(dialog.getByTestId('members')).toContainText(email)
 }
 
+/** Joins a meeting from the link of its room, without signing in. */
+export async function joinAsGuest(
+  browser: Browser,
+  friendlyId: string,
+  name: string,
+  accessCode?: string
+): Promise<Page> {
+  const guest = await guestPage(browser)
+  await guest.goto(`/rooms/${friendlyId}/join`)
+  await guest.getByLabel('Your name').fill(name)
+  if (accessCode !== undefined)
+    await guest.getByLabel('Access code').fill(accessCode)
+  await guest.getByRole('button', { name: 'Join meeting' }).click()
+  return guest
+}
+
 /** Turns a switch of the room settings on or off. */
 export async function toggle(
   page: Page,

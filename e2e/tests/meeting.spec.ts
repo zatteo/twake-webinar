@@ -6,12 +6,15 @@ import {
   createRoom,
   expectInMeeting,
   guestPage,
+  joinAsGuest,
   joinAudio,
   moreAction,
+  openRoomSettings,
   roomRow,
   signedIn,
   startButton,
   startMeeting,
+  toggle,
   uniqueName
 } from './helpers'
 import { bbbRoom } from './standIns'
@@ -186,3 +189,69 @@ test('a colleague hides the banner of a shared room in progress in a browser, an
     .click()
   await expectInMeeting(elsewhere.page)
 })
+
+test(
+  'the moderator code, then the room itself, make a guest a moderator',
+  { tag: '@stack' },
+  async ({ browser }) => {
+    const { page } = await signedIn(browser, 'user1')
+    const friendlyId = await createRoom(page, uniqueName('Chaired'))
+    await openRoomSettings(page)
+    await page
+      .getByTestId('setting-glModeratorAccessCode')
+      .getByRole('button', { name: 'Add code' })
+      .click()
+    const shown = page.getByTestId('code-glModeratorAccessCode')
+    await expect(shown).toHaveText(/^[a-z0-9]{6}$/)
+    const code = (await shown.innerText()).trim()
+
+    // The code starts the meeting too, without the owner
+    const chair = await joinAsGuest(browser, friendlyId, 'Ada Chair', code)
+    await expectInMeeting(chair)
+    await expect(chair.getByTestId('bbb-user')).toHaveText(
+      'Ada Chair, moderator'
+    )
+
+    // Without it, a participant; a wrong one lets nobody in
+    const guest = await joinAsGuest(browser, friendlyId, 'Bob Guest')
+    await expectInMeeting(guest)
+    await expect(guest.getByTestId('bbb-user')).toHaveText('Bob Guest, viewer')
+    const wrong = await joinAsGuest(browser, friendlyId, 'Eve', 'nope00')
+    await expect(
+      wrong.getByText('This access code is not valid.')
+    ).toBeVisible()
+
+    await toggle(page, 'Everyone joins as moderator', true)
+    const peer = await joinAsGuest(browser, friendlyId, 'Cleo Peer')
+    await expectInMeeting(peer)
+    await expect(peer.getByTestId('bbb-user')).toHaveText(
+      'Cleo Peer, moderator'
+    )
+  }
+)
+
+test(
+  'a guest waits until a moderator lets them in',
+  { tag: '@stack' },
+  async ({ browser }) => {
+    const { page } = await signedIn(browser, 'user1')
+    const name = uniqueName('Lobby')
+    const friendlyId = await createRoom(page, name)
+    await openRoomSettings(page)
+    await toggle(page, 'Ask to join', true)
+    await closeRoom(page)
+    // The owner goes straight in
+    await startMeeting(page, name)
+    await expectInMeeting(page)
+
+    const guest = await joinAsGuest(browser, friendlyId, 'Ada Guest')
+    await expect(guest.getByTestId('bbb-waiting-room')).toBeVisible()
+    await expect(page.getByTestId('bbb-waiting-guests')).toHaveText('Ada Guest')
+    await expectParticipants(page, ['User One (moderator)'])
+
+    await page.getByRole('button', { name: 'Let everyone in' }).click()
+    await expectInMeeting(guest)
+    await expect(guest.getByTestId('bbb-user')).toHaveText('Ada Guest, viewer')
+    await expectParticipants(page, ['User One (moderator)', 'Ada Guest'])
+  }
+)
