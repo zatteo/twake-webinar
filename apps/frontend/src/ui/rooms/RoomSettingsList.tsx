@@ -1,4 +1,4 @@
-import { Copy, Cross, Icon, Refresh } from '@linagora/twake-icons'
+import { Copy, Cross, Icon, Lock, Refresh } from '@linagora/twake-icons'
 import {
   Alert,
   Button,
@@ -132,6 +132,7 @@ export function RoomSettingsList({
                 variant="ghost"
                 color="secondary"
                 disabled={forced === 'off'}
+                startIcon={forced === 'off' ? <Icon icon={Lock} /> : undefined}
                 onClick={() => {
                   generate.mutate(name)
                 }}
