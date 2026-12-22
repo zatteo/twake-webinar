@@ -28,6 +28,8 @@ interface Attendee {
   fullName: string
   role: 'MODERATOR' | 'VIEWER'
   guest: boolean
+  /** In the waiting room, until a moderator lets them in */
+  waiting: boolean
 }
 
 interface Meeting {
@@ -323,11 +325,13 @@ async function api(
         failure(res, 'mismatchCreateTimeParam', 'Another meeting by this id')
         return
       }
+      const guest = params.get('guest') === 'true'
       const attendee: Attendee = {
         userId: params.get('userID') ?? randomBytes(6).toString('hex'),
         fullName: params.get('fullName') ?? '',
         role: params.get('role') === 'MODERATOR' ? 'MODERATOR' : 'VIEWER',
-        guest: params.get('guest') === 'true'
+        guest,
+        waiting: guest && asksModerator(meeting)
       }
       meeting.attendees.set(attendee.userId, attendee)
       const token = randomBytes(12).toString('hex')
@@ -352,7 +356,7 @@ async function api(
         element('meetingID', meetingId) +
           element('createTime', meeting.createTime) +
           element('running', meeting.attendees.size > 0) +
-          element('participantCount', meeting.attendees.size) +
+          element('participantCount', participants(meeting).length) +
           element('recording', meeting.recording)
       )
       return
@@ -412,12 +416,22 @@ async function api(
   }
 }
 
+const asksModerator = (meeting: Meeting) =>
+  meeting.params.get('guestPolicy') === 'ASK_MODERATOR'
+
 function participants(meeting: Meeting) {
-  return [...meeting.attendees.values()].map(
-    attendee =>
-      `${attendee.fullName}${attendee.role === 'MODERATOR' ? ' (moderator)' : ''}`
-  )
+  return [...meeting.attendees.values()]
+    .filter(attendee => !attendee.waiting)
+    .map(
+      attendee =>
+        `${attendee.fullName}${attendee.role === 'MODERATOR' ? ' (moderator)' : ''}`
+    )
 }
+
+const waitingGuests = (meeting: Meeting) =>
+  [...meeting.attendees.values()]
+    .filter(attendee => attendee.waiting)
+    .map(attendee => attendee.fullName)
 
 // The page a join opens, in place of the BBB client.
 function clientPage(res: ServerResponse, token: string) {
@@ -429,6 +443,21 @@ function clientPage(res: ServerResponse, token: string) {
   const { meeting, attendee } = session
   const moderator = attendee.role === 'MODERATOR'
   const path = `/client/${encodeURIComponent(token)}`
+  if (attendee.waiting) {
+    html(
+      res,
+      200,
+      `${meeting.name} - Waiting room`,
+      `<main data-testid="bbb-waiting-room"><h1>Waiting for a moderator to let you in</h1></main>
+<script>
+setInterval(async () => {
+  const state = await (await fetch('${path}/state')).json()
+  if (!state.waiting) location.reload()
+}, 1000)
+</script>`
+    )
+    return
+  }
   const presentation = meeting.presentation
     ? `Presentation: ${meeting.presentation.filename} (${meeting.presentation.status === '200' ? `${String(meeting.presentation.bytes)} bytes` : `not fetched: ${meeting.presentation.status}`})`
     : 'Default presentation'
@@ -442,6 +471,11 @@ function clientPage(res: ServerResponse, token: string) {
   const end = moderator
     ? `<form method="post" action="${path}/end"><button type="submit">End meeting</button></form>`
     : ''
+  const lobby =
+    moderator && asksModerator(meeting)
+      ? `<h2>Waiting guests</h2><p data-testid="bbb-waiting-guests">${escapeXml(waitingGuests(meeting).join(', '))}</p>
+<form method="post" action="${path}/admit"><button type="submit">Let everyone in</button></form>`
+      : ''
   html(
     res,
     200,
@@ -454,7 +488,7 @@ function clientPage(res: ServerResponse, token: string) {
 <p data-testid="bbb-recording">${meeting.recording ? 'Recording' : 'Not recording'}</p>
 <h2>Participants</h2>
 <ul data-testid="bbb-participants">${items}</ul>
-${record}${end}
+${lobby}${record}${end}
 </main>
 <script>
 // Follows the meeting: its participants, its end
@@ -466,6 +500,8 @@ setInterval(async () => {
     const item = document.createElement('li'); item.textContent = name; return item
   }))
   document.querySelector('[data-testid=bbb-recording]').textContent = state.recording ? 'Recording' : 'Not recording'
+  const lobby = document.querySelector('[data-testid=bbb-waiting-guests]')
+  if (lobby) lobby.textContent = state.waitingGuests.join(', ')
 }, 1000)
 </script>`
   )
@@ -504,7 +540,9 @@ async function route(req: IncomingMessage, res: ServerResponse) {
     return
   }
 
-  const client = /^\/client\/([0-9a-f]+)(\/(state|record|end))?$/.exec(path)
+  const client = /^\/client\/([0-9a-f]+)(\/(state|record|end|admit))?$/.exec(
+    path
+  )
   if (client) {
     const [, token = '', , action] = client
     const session = sessions.get(token)
@@ -524,7 +562,11 @@ async function route(req: IncomingMessage, res: ServerResponse) {
         ended: meeting.ended,
         logoutURL,
         recording: meeting.recording,
-        participants: participants(meeting)
+        participants: participants(meeting),
+        waiting: attendee.waiting,
+        // Those who wait are for the moderators to know
+        waitingGuests:
+          attendee.role === 'MODERATOR' ? waitingGuests(meeting) : []
       })
       return
     }
@@ -534,6 +576,8 @@ async function route(req: IncomingMessage, res: ServerResponse) {
     }
     if (action === 'record' && meeting.params.get('record') === 'true')
       meeting.recording = true
+    if (action === 'admit')
+      for (const guest of meeting.attendees.values()) guest.waiting = false
     if (action === 'end') {
       await endMeeting(meeting)
       res.writeHead(303, { location: logoutURL })
