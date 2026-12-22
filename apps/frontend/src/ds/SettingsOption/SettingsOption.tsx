@@ -1,20 +1,15 @@
 // Upstream to twake-ui: yes, with Twake Mail's, whose Preferences these
 // follow: groups under a heading, one list item per option (its title, what
 // it does, its control at the end), the switch named by its title.
-import { Icon, Lock } from '@linagora/twake-icons'
+import { Lock } from '@linagora/twake-icons'
 import {
   List,
   ListItem,
   ListItemText,
-  styled,
   Switch,
   Typography
 } from '@linagora/twake-mui'
 import { useId, type ReactElement, type ReactNode } from 'react'
-
-// Centred on the capitals beside it, whose height the font gives (`cap`):
-// centred on the line, it sits lower than the text in some fonts.
-const NoteIcon = styled(Icon)({ verticalAlign: 'calc((1cap - 1em) / 2)' })
 
 export interface SettingsOptionGroupProps {
   title: string
@@ -47,7 +42,7 @@ export interface SettingsOptionProps {
   description?: string
   /** On the row, for the tests */
   'data-testid'?: string
-  /** Under the description, with a lock: who set the option for the user */
+  /** Under the description, e.g. that the organization set it */
   note?: string | undefined
   disabled?: boolean
   /**
@@ -81,12 +76,6 @@ export function SettingsOption({
             <span id={descriptionId}>{description}</span>
             {note !== undefined && (
               <span id={noteId} className="u-db">
-                <NoteIcon
-                  icon={Lock}
-                  size="1em"
-                  className="u-mr-half"
-                  aria-hidden
-                />
                 {note}
               </span>
             )}
@@ -114,7 +103,10 @@ export interface SettingsSwitchProps extends Omit<
   onChange: (checked: boolean) => void
 }
 
-/** An option turned on or off, its switch named by its title */
+/**
+ * An option turned on or off, its switch named by its title, with a lock
+ * when disabled
+ */
 export function SettingsSwitch({
   checked,
   onChange,
@@ -127,6 +119,7 @@ export function SettingsSwitch({
         <Switch
           checked={checked}
           disabled={option.disabled}
+          {...(option.disabled && { icon: Lock })}
           disableRipple
           onChange={(_event, on) => {
             onChange(on)
