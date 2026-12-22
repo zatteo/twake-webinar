@@ -18,6 +18,8 @@ export interface SessionService {
   /** Sends the browser to the SSO */
   signIn: () => Promise<void>
   signOut: () => Promise<void>
+  /** Calls back when another tab signs out. Gives what stops listening. */
+  onEndedElsewhere: (onEnded: () => void) => () => void
 }
 
 // The pages anyone with a room link opens: they never send to the SSO.

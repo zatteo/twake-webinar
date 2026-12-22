@@ -4,6 +4,7 @@
     "loading": "Cargando…",
     "error": "Algo salió mal. Inténtalo de nuevo.",
     "signIn": "Iniciar sesión",
+    "signedOut": "Tu sesión terminó en otra pestaña.",
     "notFound": "Esta página no existe.",
     "back": "Volver a las salas"
   },

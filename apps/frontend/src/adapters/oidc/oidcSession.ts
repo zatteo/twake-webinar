@@ -3,6 +3,7 @@ import {
   fetchSignedIn,
   getPendingReturnTo,
   logOut,
+  onSessionEndedElsewhere,
   readAuthConfig,
   relayCallback,
   resumeSession,
@@ -84,7 +85,8 @@ export function oidcSession(
       return login ? userOf(login) : null
     },
     signIn: () => startLogin(),
-    signOut: () => logOut()
+    signOut: () => logOut(),
+    onEndedElsewhere: onEnded => onSessionEndedElsewhere(onEnded)
   }
 }
 

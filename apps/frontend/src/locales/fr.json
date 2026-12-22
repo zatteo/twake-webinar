@@ -4,6 +4,7 @@
     "loading": "Chargement…",
     "error": "Une erreur est survenue. Réessayez.",
     "signIn": "Se connecter",
+    "signedOut": "Votre session a pris fin dans un autre onglet.",
     "notFound": "Cette page n'existe pas.",
     "back": "Retour aux salles"
   },
