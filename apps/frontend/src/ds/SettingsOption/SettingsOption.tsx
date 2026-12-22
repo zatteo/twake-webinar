@@ -6,10 +6,15 @@ import {
   List,
   ListItem,
   ListItemText,
+  styled,
   Switch,
   Typography
 } from '@linagora/twake-mui'
 import { useId, type ReactElement, type ReactNode } from 'react'
+
+// Centred on the capitals of its line, about 0.7em high in every font of the
+// theme: centred on the line itself, it sits lower than the text in some.
+const NoteIcon = styled(Icon)({ verticalAlign: '-0.15em' })
 
 export interface SettingsOptionGroupProps {
   title: string
@@ -75,8 +80,13 @@ export function SettingsOption({
           <>
             <span id={descriptionId}>{description}</span>
             {note !== undefined && (
-              <span id={noteId} className="u-flex u-flex-items-center">
-                <Icon icon={Lock} size={12} className="u-mr-half" aria-hidden />
+              <span id={noteId} className="u-db">
+                <NoteIcon
+                  icon={Lock}
+                  size="1em"
+                  className="u-mr-half"
+                  aria-hidden
+                />
                 {note}
               </span>
             )}
