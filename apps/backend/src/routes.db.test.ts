@@ -3,6 +3,7 @@
 // run in order, as one story, with organizations and people of their own, and
 // remove their rows.
 import { createHmac, randomUUID } from 'node:crypto'
+import { setTimeout } from 'node:timers/promises'
 import { SignJWT, UnsecuredJWT } from 'jose'
 import { pino } from 'pino'
 import postgres from 'postgres'
@@ -440,6 +441,86 @@ describe.skipIf(!url)('the routes against PostgreSQL', () => {
     expect((await call<RoomDetails>('GET', path, alice)).body.invites).toEqual(
       []
     )
+  })
+
+  it('answers once its transaction is over, never before', async () => {
+    const created = await call<Room>('POST', '/api/rooms', alice, {
+      name: 'Short-lived'
+    })
+    const target = `/api/rooms/${created.body.friendlyId}`
+    const email = `later-${randomUUID().slice(0, 8)}@test.example`
+    await call('POST', `${target}/members`, alice, {
+      emails: [dan.email, email]
+    })
+    await call(
+      'PUT',
+      `${target}/presentation?filename=slides.pdf`,
+      alice,
+      Buffer.from('%PDF-1.4 slides'),
+      { 'content-type': 'application/pdf' }
+    )
+
+    // A slow commit: an answer that does not wait for it leaves it open
+    let open = 0
+    const transaction = db.transaction.bind(db)
+    const slowed = vi
+      .spyOn(db, 'transaction')
+      .mockImplementation(async (work, options) => {
+        open += 1
+        try {
+          const result = await transaction(work, options)
+          await setTimeout(50)
+          return result
+        } finally {
+          open -= 1
+        }
+      })
+    try {
+      for (const [method, url, status] of [
+        ['DELETE', `${target}/members/${dan.userId}`, 204],
+        ['DELETE', `${target}/invites/${encodeURIComponent(email)}`, 204],
+        ['GET', `${target}/presentation`, 200],
+        ['DELETE', `${target}/presentation`, 204],
+        ['GET', `${target}/presentation`, 404],
+        ['DELETE', target, 204]
+      ] as const) {
+        const answer = await app.inject({
+          method,
+          url,
+          headers: { authorization: `Bearer token-${alice.subject}` }
+        })
+        expect
+          .soft([answer.statusCode, open], `${method} ${url}`)
+          .toEqual([status, 0])
+        await vi.waitFor(() => {
+          expect(open).toBe(0)
+        })
+      }
+    } finally {
+      slowed.mockRestore()
+    }
+  })
+
+  it('logs no error for a room that is not there', async () => {
+    const errors: string[] = []
+    const logged = await buildApp({
+      ...deps,
+      logger: pino({ level: 'error' }, { write: line => errors.push(line) })
+    })
+    try {
+      for (const url of [path, `${path}/presentation`]) {
+        const answer = await logged.inject({
+          method: 'GET',
+          url,
+          headers: { authorization: `Bearer token-${stranger.subject}` }
+        })
+        expect(answer.statusCode).toBe(404)
+        expect(answer.json()).toEqual({ error: 'not_found' })
+      }
+      expect(errors).toEqual([])
+    } finally {
+      await logged.close()
+    }
   })
 
   it('stores a presentation and gives it to BBB with a signed link', async () => {
