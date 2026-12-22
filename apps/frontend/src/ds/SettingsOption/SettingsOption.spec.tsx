@@ -26,8 +26,9 @@ describe('SettingsOption', () => {
     )
     expect(screen.getByRole('region', { name: 'Access' })).toBeInTheDocument()
     const control = screen.getByRole('switch', { name: 'Require sign-in' })
-    expect(control).toHaveAccessibleDescription('Guests sign in first.')
-    expect(screen.getByText('Set by your organization')).toBeInTheDocument()
+    expect(control).toHaveAccessibleDescription(
+      'Guests sign in first. Set by your organization'
+    )
     fireEvent.click(control)
     expect(onChange).toHaveBeenCalledWith(true)
   })

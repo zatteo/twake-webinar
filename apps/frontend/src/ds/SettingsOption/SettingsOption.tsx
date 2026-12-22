@@ -45,10 +45,10 @@ export interface SettingsOptionProps {
   note?: string | undefined
   disabled?: boolean
   /**
-   * The control at the end, given the ids of the title and the description,
-   * which name and describe it
+   * The control at the end, given the id of the title, which names it, and
+   * those of the description and the note, which describe it
    */
-  control: (ids: { titleId: string; descriptionId: string }) => ReactNode
+  control: (ids: { titleId: string; describedBy: string }) => ReactNode
 }
 
 /** An option of the settings, one row: title and description, control */
@@ -62,6 +62,9 @@ export function SettingsOption({
 }: SettingsOptionProps): ReactElement {
   const titleId = useId()
   const descriptionId = useId()
+  const noteId = useId()
+  const describedBy =
+    note === undefined ? descriptionId : `${descriptionId} ${noteId}`
   return (
     <ListItem ellipsis={false} className="u-flex-wrap" data-testid={testId}>
       <ListItemText
@@ -70,7 +73,11 @@ export function SettingsOption({
         secondary={
           <>
             <span id={descriptionId}>{description}</span>
-            {note !== undefined && <span className="u-db">{note}</span>}
+            {note !== undefined && (
+              <span id={noteId} className="u-db">
+                {note}
+              </span>
+            )}
           </>
         }
         slotProps={{
@@ -81,7 +88,7 @@ export function SettingsOption({
         }}
       />
       <div className="u-flex u-flex-items-center u-flex-shrink-0">
-        {control({ titleId, descriptionId })}
+        {control({ titleId, describedBy })}
       </div>
     </ListItem>
   )
@@ -104,7 +111,7 @@ export function SettingsSwitch({
   return (
     <SettingsOption
       {...option}
-      control={({ titleId, descriptionId }) => (
+      control={({ titleId, describedBy }) => (
         <Switch
           checked={checked}
           disabled={option.disabled}
@@ -115,7 +122,7 @@ export function SettingsSwitch({
           slotProps={{
             input: {
               'aria-labelledby': titleId,
-              'aria-describedby': descriptionId
+              'aria-describedby': describedBy
             }
           }}
         />
