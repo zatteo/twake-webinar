@@ -2,8 +2,11 @@
 // and the SSO: RLS_DATABASE_URL=postgres://twake_webinar:...@host/db. The cases
 // run in order, as one story, with organizations and people of their own, and
 // remove their rows.
+import { execFile } from 'node:child_process'
 import { createHmac, randomUUID } from 'node:crypto'
 import { setTimeout } from 'node:timers/promises'
+import { fileURLToPath } from 'node:url'
+import { promisify } from 'node:util'
 import { SignJWT, UnsecuredJWT } from 'jose'
 import { pino } from 'pino'
 import postgres from 'postgres'
@@ -17,7 +20,7 @@ import type {
   RoomDetails
 } from '@twake-webinar/api-contract'
 import { buildApp } from './app.ts'
-import type { Identity } from './auth.ts'
+import { createAuthenticator, type Identity } from './auth.ts'
 import { loadConfig } from './config.ts'
 import type { Deps } from './context.ts'
 import { parkIn } from './events/parking.ts'
@@ -31,6 +34,7 @@ import {
 } from './infra/bbb.ts'
 import { connect } from './infra/db.ts'
 import { pollMeetings } from './modules/meetings/lifecycle.ts'
+import { isSessionRevoked } from './modules/session/session.ts'
 import { createStatusHub } from './status.ts'
 import { testDatabaseUrl } from './testDatabase.ts'
 
@@ -258,6 +262,61 @@ describe.skipIf(!url)('the routes against PostgreSQL', () => {
         select event->>'type' as type, org_id from outbox
         where event->>'subject' = ${subject} order by id`
     )
+
+  /** A room of its own for a case, with the id of its meeting */
+  const newRoom = async (owner: Identity, name: string) => {
+    const created = await call<Room>('POST', '/api/rooms', owner, { name })
+    expect(created.status).toBe(201)
+    const [row] = await asSystemRaw(
+      tx => tx<{ meeting_id: string }[]>`
+        select meeting_id from rooms where id = ${created.body.id}`
+    )
+    return {
+      id: created.body.id,
+      path: `/api/rooms/${created.body.friendlyId}`,
+      meetingId: row?.meeting_id ?? ''
+    }
+  }
+
+  const configure = async (
+    target: string,
+    owner: Identity,
+    name: string,
+    value: string
+  ) => {
+    const changed = await call('PUT', `${target}/settings`, owner, {
+      name,
+      value
+    })
+    expect(changed.status).toBe(200)
+  }
+
+  const join = async (
+    target: string,
+    who: Identity | null,
+    body?: Record<string, unknown>
+  ) =>
+    (
+      await call<{ status: string; reason?: string; url?: string }>(
+        'POST',
+        `${target}/join`,
+        who,
+        body
+      )
+    ).body
+
+  const recordingOf = (meetingId: string): BbbRecording => ({
+    recordId: `rec-${randomUUID()}`,
+    meetingId,
+    name: '',
+    published: true,
+    protected: false,
+    metadata: {},
+    startTime: new Date('2026-12-11T10:00:00Z'),
+    endTime: new Date('2026-12-11T11:00:00Z'),
+    participants: 2,
+    formats: []
+  })
 
   let room: Room
   let path: string
@@ -1375,6 +1434,276 @@ describe.skipIf(!url)('the routes against PostgreSQL', () => {
     expect(details.body.members.map(m => m.email)).toEqual([bob.email])
   })
 
+  it('lets a guest in as a viewer, once the meeting is started', async () => {
+    const target = await newRoom(stranger, 'Webinar')
+    const meetings = fake.created.length
+    expect(await join(target.path, null, { name: 'Guest' })).toEqual({
+      status: 'waiting'
+    })
+    expect(fake.created).toHaveLength(meetings)
+
+    await call('POST', `${target.path}/start`, stranger)
+    const joined = await join(target.path, null, { name: 'Guest' })
+    const params = new URL(joined.url ?? '').searchParams
+    expect(params.get('role')).toBe('VIEWER')
+    expect(params.get('guest')).toBeNull()
+  })
+
+  it('sends the guests, not the owner, to the moderator who lets them in', async () => {
+    const target = await newRoom(stranger, 'Lobby')
+    await configure(target.path, stranger, 'guestPolicy', 'ASK_MODERATOR')
+    const started = await call<{ url: string }>(
+      'POST',
+      `${target.path}/start`,
+      stranger
+    )
+    expect(fake.created.at(-1)?.params.guestPolicy).toBe('ASK_MODERATOR')
+    expect(new URL(started.body.url).searchParams.get('guest')).toBeNull()
+    const joined = await join(target.path, null, { name: 'Guest' })
+    expect(new URL(joined.url ?? '').searchParams.get('guest')).toBe('true')
+  })
+
+  it('asks a guest to accept the recording, not those who hold the room', async () => {
+    const target = await newRoom(stranger, 'Recorded')
+    await configure(target.path, stranger, 'record', 'true')
+    expect(await join(target.path, stranger)).toMatchObject({
+      status: 'joined'
+    })
+    expect(fake.created.at(-1)?.params.record).toBe('true')
+
+    const refused = { status: 'refused', reason: 'recording_consent' }
+    expect(await join(target.path, null, { name: 'Guest' })).toEqual(refused)
+    expect(
+      await join(target.path, null, { name: 'Guest', recordingConsent: false })
+    ).toEqual(refused)
+    // Signed in, but a stranger to the room
+    expect(await join(target.path, carol)).toEqual(refused)
+    expect(
+      await join(target.path, null, { name: 'Guest', recordingConsent: true })
+    ).toMatchObject({ status: 'joined' })
+  })
+
+  it('records nothing for an organization that may not record', async () => {
+    const target = await newRoom(stranger, 'Unrecorded')
+    await configure(target.path, stranger, 'record', 'true')
+    const settings = await call<OrganizationSettings>(
+      'GET',
+      '/api/admin/settings',
+      stranger
+    )
+    await call('PUT', '/api/admin/settings', stranger, {
+      ...settings.body,
+      canRecord: false
+    })
+    try {
+      // The room asked for it before the organization lost the right
+      await call('POST', `${target.path}/start`, stranger)
+      expect(fake.created.at(-1)?.params).toMatchObject({
+        meetingID: target.meetingId,
+        record: 'false'
+      })
+      expect(
+        await call('PUT', `${target.path}/settings`, stranger, {
+          name: 'record',
+          value: 'true'
+        })
+      ).toEqual({ status: 409, body: { error: 'forced_by_organization' } })
+    } finally {
+      await call('PUT', '/api/admin/settings', stranger, settings.body)
+    }
+  })
+
+  it('starts no meeting of a blocked organization from the link of a room', async () => {
+    const target = await newRoom(stranger, 'Blocked')
+    const billing = (routingKey: string, minute: number) =>
+      handle({
+        exchange: 'test',
+        routingKey,
+        messageId: `routes-${randomUUID()}`,
+        body: {
+          organizationId: orgB,
+          timestamp: new Date(Date.UTC(2026, 11, 9, 10, minute)).toISOString()
+        }
+      })
+    await billing('organization.blocked', 1)
+    const meetings = fake.created.length
+    expect(await join(target.path, stranger)).toEqual({
+      status: 'refused',
+      reason: 'organization_blocked'
+    })
+    expect(fake.created).toHaveLength(meetings)
+    await billing('organization.unblocked', 2)
+    expect(await join(target.path, stranger)).toMatchObject({
+      status: 'joined'
+    })
+  })
+
+  it('ends a meeting when BBB lost it without calling back', async () => {
+    const target = await newRoom(stranger, 'Lost')
+    await call('POST', `${target.path}/start`, stranger)
+    const online = async () =>
+      (await call<RoomDetails>('GET', target.path, stranger)).body.online
+    await pollMeetings(deps)
+    expect(await online()).toBe(true)
+
+    fake.running.delete(target.meetingId)
+    await pollMeetings(deps)
+    expect(await online()).toBe(false)
+    expect((await events(target.id)).map(e => e.type)).toEqual([
+      'com.twake.bbb.meeting.started.v1',
+      'com.twake.bbb.meeting.ended.v1'
+    ])
+  })
+
+  it('counts the wrong codes of the address its proxies saw, not of the one a caller claims', async () => {
+    const target = await newRoom(stranger, 'Guessed')
+    await call(
+      'POST',
+      `${target.path}/access-codes/glViewerAccessCode`,
+      stranger
+    )
+    for (const hops of [0, 1]) {
+      const behind = await buildApp({
+        ...deps,
+        config: { ...config, HTTP_TRUSTED_PROXY_HOPS: hops }
+      })
+      // The one proxy adds the address it saw after what the caller sent
+      const guess = async (address: string, claimed: string) => {
+        const response = await behind.inject({
+          method: 'POST',
+          url: `${target.path}/join`,
+          remoteAddress: hops === 0 ? address : '10.0.0.1',
+          headers: {
+            'x-forwarded-for': hops === 0 ? claimed : `${claimed}, ${address}`
+          },
+          payload: { name: 'Guest', accessCode: 'wrong1' }
+        })
+        return response.statusCode
+      }
+      try {
+        const answers: number[] = []
+        for (const last of ['1', '2', '3', '4']) {
+          answers.push(await guess('203.0.113.7', `198.51.100.${last}`))
+        }
+        expect(answers, `${String(hops)} hops`).toEqual([200, 200, 200, 429])
+        expect(await guess('203.0.113.8', '198.51.100.1')).toBe(200)
+      } finally {
+        await behind.close()
+      }
+    }
+  })
+
+  it('answers 503 while the database is away, 500 when a query is wrong', async () => {
+    const failing = async (code: string) => {
+      // Drizzle wraps the error of Postgres
+      const error = new Error('Failed query', {
+        cause: Object.assign(new Error('from Postgres'), { code })
+      })
+      const broken = await buildApp({
+        ...deps,
+        authenticate: () => Promise.reject(error)
+      })
+      try {
+        const response = await broken.inject({
+          method: 'GET',
+          url: '/api/me',
+          headers: { authorization: 'Bearer token' }
+        })
+        return [response.statusCode, response.json<{ error: string }>().error]
+      } finally {
+        await broken.close()
+      }
+    }
+    // A server shutting down, a lost connection, too many connections
+    for (const code of ['57P01', 'ECONNREFUSED', '53300']) {
+      expect(await failing(code), code).toEqual([503, 'unavailable'])
+    }
+    expect(await failing('42703')).toEqual([500, 'server_error'])
+  })
+
+  it('exports an organization, and nothing of another', async () => {
+    const { stdout } = await promisify(execFile)(
+      process.execPath,
+      [
+        fileURLToPath(
+          new URL('./tools/exportOrganization.ts', import.meta.url)
+        ),
+        orgA
+      ],
+      { env: { ...process.env, DATABASE_MIGRATION_URL: database } }
+    )
+    const exported = JSON.parse(stdout) as {
+      users: { email: string }[]
+      rooms: Record<string, unknown>[]
+    }
+    const emails = exported.users.map(user => user.email)
+    expect(emails).toEqual(expect.arrayContaining([alice.email, bob.email]))
+    expect(emails).not.toContain(stranger.email)
+    expect(exported).toMatchObject({
+      format: 'twake-webinar-export',
+      version: 1,
+      organization: orgA
+    })
+    expect(exported.rooms.map(each => each.name)).toEqual(['Imported', 'Daily'])
+    expect(exported.rooms[1]).toMatchObject({
+      friendly_id: room.friendlyId,
+      owner_email: alice.email,
+      settings: { muteOnStart: 'true' },
+      shared_with: [bob.email],
+      presentation: {
+        filename: 'slides.pdf',
+        base64: Buffer.from('%PDF-1.4 slides').toString('base64')
+      }
+    })
+  })
+
+  it('deletes the recordings of a room from BBB with the room', async () => {
+    const target = await newRoom(stranger, 'Archived')
+    const others = fake.recordings.map(r => r.recordId)
+    fake.recordings.push(
+      recordingOf(target.meetingId),
+      recordingOf(target.meetingId)
+    )
+    expect((await call('DELETE', target.path, stranger)).status).toBe(204)
+    expect(fake.recordings.map(r => r.recordId)).toEqual(others)
+  })
+
+  it('erases a B2C person: their rooms, the recordings and the preferences', async () => {
+    const target = await newRoom(carol, 'Personal')
+    const others = fake.recordings.map(r => r.recordId)
+    fake.recordings.push(recordingOf(target.meetingId))
+    const event = (routingKey: string, body: Record<string, unknown>) =>
+      handle({
+        exchange: 'test',
+        routingKey,
+        messageId: `routes-${randomUUID()}`,
+        body
+      })
+    await event('user.settings.updated', {
+      version: 1,
+      payload: { email: carol.email, language: 'fr' }
+    })
+    const left = () =>
+      asSystemRaw(
+        tx => tx`select 'room' as kept from rooms where owner_id = ${carol.userId}
+          union all
+          select 'preferences' from user_settings where email = ${carol.email}`
+      )
+    expect(await left()).toHaveLength(2)
+
+    expect(
+      await event('user.deleted', {
+        uuid: carol.userId,
+        internalEmail: carol.email,
+        timestamp: new Date().toISOString()
+      })
+    ).toBe('handled')
+    expect(await left()).toEqual([])
+    expect(fake.recordings.map(r => r.recordId)).toEqual(others)
+    // The rooms of the others stay
+    expect((await call('GET', path, alice)).status).toBe(200)
+  })
+
   it('removes a member, the presentation, a recording, then the room', async () => {
     expect(
       (await call('DELETE', `${path}/members/${bob.userId}`, alice)).status
@@ -1395,14 +1724,44 @@ describe.skipIf(!url)('the routes against PostgreSQL', () => {
     expect(left).toHaveLength(0)
   })
 
-  it('records a back-channel logout', async () => {
-    const logout = await call('POST', '/api/auth/backchannel-logout', null, {
-      logout_token: 'logout-test'
+  it('refuses a session once a back-channel logout ended it, and no other', async () => {
+    const sessions = new Map(
+      ['sid-logout-test', 'sid-logout-other'].map(sessionId => [
+        sessionId,
+        { ...stranger, sessionId }
+      ])
+    )
+    const signedIn = await buildApp({
+      ...deps,
+      authenticate: createAuthenticator({
+        provider: {
+          ...deps.provider,
+          identify: token => Promise.resolve(sessions.get(token) ?? null)
+        },
+        isRevoked: sessionId => isSessionRevoked(db, sessionId)
+      })
     })
-    expect(logout.status).toBe(200)
-    expect(
-      await raw`select 1 from revoked_sessions where session_id = 'sid-logout-test'`
-    ).toHaveLength(1)
+    const me = async (sessionId: string) => {
+      const response = await signedIn.inject({
+        method: 'GET',
+        url: '/api/me',
+        headers: { authorization: `Bearer ${sessionId}` }
+      })
+      return response.statusCode
+    }
+    try {
+      expect(await me('sid-logout-test')).toBe(200)
+      const logout = await signedIn.inject({
+        method: 'POST',
+        url: '/api/auth/backchannel-logout',
+        payload: { logout_token: 'logout-test' }
+      })
+      expect(logout.statusCode).toBe(200)
+      expect(await me('sid-logout-test')).toBe(401)
+      expect(await me('sid-logout-other')).toBe(200)
+    } finally {
+      await signedIn.close()
+    }
   })
 
   it('deletes an organization with its rooms', async () => {
