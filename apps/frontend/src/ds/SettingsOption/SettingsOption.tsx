@@ -1,6 +1,7 @@
 // Upstream to twake-ui: yes, with Twake Mail's, whose Preferences these
 // follow: groups under a heading, one list item per option (its title, what
 // it does, its control at the end), the switch named by its title.
+import { Icon, Lock } from '@linagora/twake-icons'
 import {
   List,
   ListItem,
@@ -41,7 +42,7 @@ export interface SettingsOptionProps {
   description?: string
   /** On the row, for the tests */
   'data-testid'?: string
-  /** Under the description, e.g. that the organization set it */
+  /** Under the description, with a lock: who set the option for the user */
   note?: string | undefined
   disabled?: boolean
   /**
@@ -74,7 +75,8 @@ export function SettingsOption({
           <>
             <span id={descriptionId}>{description}</span>
             {note !== undefined && (
-              <span id={noteId} className="u-db">
+              <span id={noteId} className="u-flex u-flex-items-center">
+                <Icon icon={Lock} size={12} className="u-mr-half" aria-hidden />
                 {note}
               </span>
             )}
