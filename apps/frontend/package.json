@@ -25,7 +25,7 @@
     "@linagora/twake-oidc": "^1.0.0",
     "@linagora/twake-sdk": "^1.4.0",
     "@mui/material": "^9.4.0",
-    "@sentry/react": "^11.24.0",
+    "@sentry/react": "^11.29.0",
     "@tanstack/react-query": "^5.104.1",
     "@twake-webinar/api-contract": "*",
     "cozy-interapp": "0.24.7",
