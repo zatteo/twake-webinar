@@ -92,6 +92,30 @@ describe.skipIf(!url)('row level security', () => {
     }
   })
 
+  it('refuses to serve with a role that skips row level security', async () => {
+    for (const [superuser, bypass] of [
+      [true, false],
+      [false, true]
+    ]) {
+      const other = connect(url ?? '', 1)
+      try {
+        // The tests have no such role: a view of the session stands for the
+        // catalog, and says the current role is one
+        await other.execute(
+          sql.raw(`create temp view pg_roles as
+            select current_user as rolname, ${String(superuser)} as rolsuper,
+                   ${String(bypass)} as rolbypassrls`)
+        )
+        await other.execute(sql`set search_path = pg_temp, pg_catalog, public`)
+        await expect(assertRowLevelSecurity(other)).rejects.toThrow(
+          'bypasses row level security'
+        )
+      } finally {
+        await other.$client.end()
+      }
+    }
+  })
+
   // drizzle-kit enables row level security but cannot force it: every table
   // needs its FORCE in a migration.
   it('forces row level security on every table but the revoked sessions', async () => {
