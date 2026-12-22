@@ -1,7 +1,12 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
-import { aRoom, fakeWebinarApi } from '@/testing/fakeWebinarApi'
+import {
+  aConfiguration,
+  aMe,
+  aRoom,
+  fakeWebinarApi
+} from '@/testing/fakeWebinarApi'
 import { renderRoute } from '@/testing/renderWithProviders'
 import { setWindowWidth, WIDTHS } from '@/testing/viewport'
 
@@ -206,6 +211,68 @@ describe('RoomScreen', () => {
     expect(
       await within(code).findByRole('button', { name: 'Add code' })
     ).toBeInTheDocument()
+  })
+
+  it('shows what the organization sets, on or off, without letting it change', async () => {
+    const room = aRoom({
+      settings: { ...weekly.settings, muteOnStart: 'true' }
+    })
+    renderRoute(`/rooms/${room.friendlyId}/settings`, {
+      api: fakeWebinarApi({
+        rooms: [room],
+        me: aMe({
+          configuration: aConfiguration({
+            muteOnStart: 'true',
+            record: 'false',
+            glViewerAccessCode: 'false'
+          })
+        })
+      })
+    })
+    const forcedOn = await screen.findByTestId('setting-muteOnStart')
+    expect(within(forcedOn).getByRole('switch')).toBeChecked()
+    expect(within(forcedOn).getByRole('switch')).toBeDisabled()
+    expect(forcedOn).toHaveTextContent('Set by your organization')
+    const forcedOff = screen.getByTestId('setting-record')
+    expect(within(forcedOff).getByRole('switch')).not.toBeChecked()
+    expect(within(forcedOff).getByRole('switch')).toBeDisabled()
+    expect(forcedOff).toHaveTextContent('Set by your organization')
+    const code = screen.getByTestId('setting-glViewerAccessCode')
+    expect(
+      within(code).getByRole('button', { name: 'Add code' })
+    ).toBeDisabled()
+    expect(code).toHaveTextContent('Set by your organization')
+    // The others stay with the owner
+    const free = screen.getByTestId('setting-glModeratorAccessCode')
+    expect(within(free).getByRole('button', { name: 'Add code' })).toBeEnabled()
+    expect(free).not.toHaveTextContent('Set by your organization')
+  })
+
+  it('shows recording off when the organization does not let its members record', async () => {
+    const me = aMe()
+    const room = aRoom({ settings: { ...weekly.settings, record: 'true' } })
+    renderRoute(`/rooms/${room.friendlyId}/settings`, {
+      api: fakeWebinarApi({
+        rooms: [room],
+        me: { ...me, limits: { ...me.limits, canRecord: false } }
+      })
+    })
+    const record = await screen.findByTestId('setting-record')
+    expect(within(record).getByRole('switch')).not.toBeChecked()
+    expect(within(record).getByRole('switch')).toBeDisabled()
+    expect(record).toHaveTextContent('Set by your organization')
+  })
+
+  it('hides recording from a person outside any organization who may not record', async () => {
+    const me = aMe({ organizationId: null })
+    renderRoute(`/rooms/${weekly.friendlyId}/settings`, {
+      api: fakeWebinarApi({
+        rooms: [weekly],
+        me: { ...me, limits: { ...me.limits, canRecord: false } }
+      })
+    })
+    expect(await screen.findByTestId('setting-muteOnStart')).toBeInTheDocument()
+    expect(screen.queryByTestId('setting-record')).not.toBeInTheDocument()
   })
 
   it('lists who has access to the room, and manages them', async () => {

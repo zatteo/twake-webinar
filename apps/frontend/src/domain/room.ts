@@ -116,22 +116,25 @@ export function switchedSetting(name: RoomSettingName, on: boolean): string {
   return String(on)
 }
 
-/** The organization forces the setting on: the owner cannot change it */
-export const isForced = (
-  name: RoomSettingName,
+/** What the organization of a room says of its settings */
+export interface SettingRules {
   configuration: RoomConfiguration | null
-): boolean => configuration?.[name] === 'true'
+  canRecord: boolean
+}
 
 /**
- * The organization forces the setting off, or does not let its members
- * record: the room does not show it.
+ * The state the organization sets for a setting, which the owner cannot
+ * change; null when it leaves the setting to the owner.
  */
-export const isHidden = (
+export function forcedState(
   name: RoomSettingName,
-  configuration: RoomConfiguration | null,
-  canRecord: boolean
-): boolean =>
-  configuration?.[name] === 'false' || (name === 'record' && !canRecord)
+  { configuration, canRecord }: SettingRules
+): 'on' | 'off' | null {
+  if (name === 'record' && !canRecord) return 'off'
+  if (configuration?.[name] === 'true') return 'on'
+  if (configuration?.[name] === 'false') return 'off'
+  return null
+}
 
 /** Two letters for an avatar: of the name, else of the address */
 export function initials(person: {
