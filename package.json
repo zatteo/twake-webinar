@@ -19,7 +19,7 @@
   },
   "devDependencies": {
     "@tanstack/eslint-plugin-query": "^5.108.9",
-    "@types/node": "^24.19.1",
+    "@types/node": "^24.19.5",
     "@vitest/eslint-plugin": "^1.6.27",
     "eslint-plugin-react-hooks": "^7.1.1",
     "knip": "^6.57.0",
