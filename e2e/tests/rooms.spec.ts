@@ -13,11 +13,14 @@ import {
   joinAudio,
   moreAction,
   openRoomSettings,
+  openShare,
   roomRow,
   settingSwitch,
+  shareWith,
   signedIn,
   startButton,
   startMeeting,
+  toggle,
   uniqueName
 } from './helpers'
 import { bbbRoom } from './standIns'
@@ -26,12 +29,6 @@ import { MAIL_DOMAIN } from './target'
 test.afterEach(closeAll)
 
 const SLIDES = readFileSync(new URL('./fixtures/slides.pdf', import.meta.url))
-
-async function toggle(page: Page, label: string, on: boolean) {
-  const control = settingSwitch(page, label)
-  if ((await control.isChecked()) !== on) await control.click()
-  await expect(control).toBeChecked({ checked: on })
-}
 
 test('a room shared before the first sign-in reaches the colleague', async ({
   browser
@@ -278,5 +275,80 @@ test(
     await expect(dialog.getByTestId('members')).toContainText(
       'grace@partner.e2e.test'
     )
+  }
+)
+
+test('a room taken back from a colleague is gone for them, and so is an invitation', async ({
+  browser
+}) => {
+  // Signed in once: a member, no invitation
+  const colleague = await signedIn(browser, 'user2')
+  const { page } = await signedIn(browser, 'user1')
+  const name = uniqueName('Taken back')
+  const friendlyId = await createRoom(page, name)
+  await closeRoom(page)
+  const dialog = await openShare(page, name)
+  await shareWith(dialog, `user2@${MAIL_DOMAIN}`)
+  const invited = `later-${Date.now().toString(36)}@${MAIL_DOMAIN}`
+  await shareWith(dialog, invited)
+
+  await colleague.page.goto(`/shared/${friendlyId}`)
+  await expect(colleague.page.getByTestId('room-title')).toHaveText(name)
+
+  await dialog.getByRole('button', { name: 'Remove User Two' }).click()
+  await dialog.getByRole('button', { name: `Remove ${invited}` }).click()
+  const members = dialog.getByTestId('members')
+  await expect(members).not.toContainText(`user2@${MAIL_DOMAIN}`)
+  await expect(members).not.toContainText(invited)
+
+  await colleague.page.reload()
+  await expect(
+    colleague.page.getByText('This page does not exist.')
+  ).toBeVisible()
+  await colleague.page.goto('/')
+  await expect(
+    colleague.page.getByRole('heading', { name: 'Rooms', level: 1 })
+  ).toBeVisible()
+  await expect(roomRow(colleague.page, name)).toHaveCount(0)
+
+  // Stored, not only gone from the dialog
+  await page.reload()
+  const again = await openShare(page, name)
+  await expect(again.getByTestId('members')).toContainText(
+    `user1@${MAIL_DOMAIN}`
+  )
+  await expect(again.getByRole('button', { name: /^Remove / })).toHaveCount(0)
+})
+
+test(
+  'a colleague gives a shared room its presentation and starts it without its owner',
+  { tag: '@stack' },
+  async ({ browser }) => {
+    const { page } = await signedIn(browser, 'user1')
+    const name = uniqueName('Relay')
+    const friendlyId = await createRoom(page, name)
+    await closeRoom(page)
+    await shareWith(await openShare(page, name), `user2@${MAIL_DOMAIN}`)
+
+    const colleague = await signedIn(browser, 'user2')
+    await colleague.page.goto(`/shared/${friendlyId}`)
+    await colleague.page.getByTestId('presentation-input').setInputFiles({
+      name: 'relay.pdf',
+      mimeType: 'application/pdf',
+      buffer: SLIDES
+    })
+    await expect(colleague.page.getByTestId('presentation-name')).toHaveText(
+      'relay.pdf'
+    )
+    await colleague.page.getByTestId('room-start').click()
+    await expectInMeeting(colleague.page)
+    await expect(colleague.page.getByTestId('bbb-user')).toHaveText(
+      'User Two, moderator'
+    )
+    await expect(colleague.page.getByTestId('bbb-presentation')).toHaveText(
+      `Presentation: relay.pdf (${String(SLIDES.length)} bytes)`
+    )
+    const [meeting] = (await bbbRoom(friendlyId)).meetings
+    expect(meeting?.participants).toEqual(['User Two (moderator)'])
   }
 )
