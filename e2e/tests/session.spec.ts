@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test'
 import {
   closeAll,
   createRoom,
+  expectNoA11yViolations,
   guestPage,
   signedIn,
   signInOnPortal,
@@ -28,7 +29,7 @@ test('a private link opened signed out leads back to it after the sign-in', asyn
 })
 
 test(
-  'signing out ends the session, in the other tab and for its token too',
+  'signing out ends the session, in the other tab at once and for its token too',
   { tag: '@stack' },
   async ({ browser }) => {
     const { context, page } = await signedIn(browser, 'user1')
@@ -50,12 +51,22 @@ test(
       .getByRole('button', { name: 'Account' })
       .click()
     await page.getByTestId('twake-bar-logout').click()
-    // Private again: both tabs ask to sign in, the other one once a request
-    // of its own is refused
-    for (const who of [page, tab]) {
-      await who.waitForURL(url => url.origin === AUTH)
-      await expect(who.locator('input[name=user]')).toBeVisible()
-    }
+    // The other tab hides everything at once, before any request of its own
+    await expect(
+      tab.getByText('Your session ended in another tab.')
+    ).toBeVisible({ timeout: 3_000 })
+    await expect(
+      tab.getByRole('heading', { name: 'Recordings', level: 1 })
+    ).toHaveCount(0)
+    await expectNoA11yViolations(tab)
+    await page.waitForURL(url => url.origin === AUTH)
+    await expect(page.locator('input[name=user]')).toBeVisible()
+    // Signed in again from there, it is back on its page
+    await tab.getByRole('button', { name: 'Sign in' }).click()
+    await signInOnPortal(tab, 'user1')
+    await expect(
+      tab.getByRole('heading', { name: 'Recordings', level: 1 })
+    ).toBeVisible()
     // The SSO told the backend: the token of the session is refused at once
     const after = await page.request.get('/api/me', { headers })
     expect(after.status()).toBe(401)

@@ -8,6 +8,7 @@ import { WebinarApiProvider } from '@/ui/api/WebinarApiProvider'
 import { DriveProvider, type ConnectDrive } from '@/ui/drive/DriveProvider'
 import { ReportingProvider } from '@/ui/reporting/ReportingProvider'
 import { SessionProvider } from '@/ui/session/SessionProvider'
+import { SignedOutGate } from '@/ui/session/SignedOutGate'
 import { FollowSettings } from '@/ui/settings/FollowSettings'
 
 export interface AppProvidersProps {
@@ -39,7 +40,9 @@ export function AppProviders({
         <WebinarApiProvider api={api}>
           <DriveProvider connect={connectDrive}>
             <QueryClientProvider client={queryClient}>
-              <FollowSettings>{children}</FollowSettings>
+              <FollowSettings>
+                <SignedOutGate>{children}</SignedOutGate>
+              </FollowSettings>
             </QueryClientProvider>
           </DriveProvider>
         </WebinarApiProvider>

@@ -12,10 +12,25 @@ export const fakeUser = (overrides: Partial<User> = {}): User => ({
 
 export function fakeSession(
   start: () => Promise<User | null> = () => Promise.resolve(fakeUser())
-): SessionService {
+): SessionService & {
+  /** Signs out as another tab of the app does */
+  endElsewhere: () => void
+} {
+  const listeners = new Set<() => void>()
   return {
     start: vi.fn(start),
     signIn: vi.fn(() => Promise.resolve()),
-    signOut: vi.fn(() => Promise.resolve())
+    signOut: vi.fn(() => Promise.resolve()),
+    onEndedElsewhere: onEnded => {
+      listeners.add(onEnded)
+      return () => {
+        listeners.delete(onEnded)
+      }
+    },
+    endElsewhere: () => {
+      listeners.forEach(onEnded => {
+        onEnded()
+      })
+    }
   }
 }

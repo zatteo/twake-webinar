@@ -4,6 +4,7 @@
     "loading": "Loading…",
     "error": "Something went wrong. Try again.",
     "signIn": "Sign in",
+    "signedOut": "Your session ended in another tab.",
     "notFound": "This page does not exist.",
     "back": "Back to the rooms"
   },

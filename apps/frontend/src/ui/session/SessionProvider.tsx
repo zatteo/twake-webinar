@@ -2,7 +2,9 @@ import { createSdk, type Sdk } from '@linagora/twake-sdk'
 import {
   createContext,
   use,
+  useEffect,
   useMemo,
+  useState,
   type ReactElement,
   type ReactNode
 } from 'react'
@@ -12,6 +14,8 @@ import type { SessionService, User } from '@/application/session'
 export interface Session {
   /** Null on a public page opened without an SSO session */
   user: User | null
+  /** The person was signed in, until another tab signed out */
+  endedElsewhere: boolean
   /** The client of the user's Twake Workplace: the bar, the intents of Drive */
   sdk: Sdk | null
   signIn: () => Promise<void>
@@ -41,11 +45,21 @@ export function SessionProvider({
   user: User | null
   children: ReactNode
 }): ReactElement {
+  const [endedElsewhere, setEndedElsewhere] = useState(false)
+  const signedIn = user !== null
+  // A guest has no session to end
+  useEffect(() => {
+    if (!signedIn) return
+    return service.onEndedElsewhere(() => {
+      setEndedElsewhere(true)
+    })
+  }, [service, signedIn])
   const session = useMemo(
     () => ({
-      user,
+      user: endedElsewhere ? null : user,
+      endedElsewhere,
       sdk:
-        user?.workplaceFqdn && user.idToken
+        !endedElsewhere && user?.workplaceFqdn && user.idToken
           ? createSdk({
               platformURL: `https://${user.workplaceFqdn}`,
               idToken: user.idToken
@@ -54,7 +68,7 @@ export function SessionProvider({
       signIn: service.signIn,
       signOut: service.signOut
     }),
-    [service, user]
+    [service, user, endedElsewhere]
   )
   return <SessionContext value={session}>{children}</SessionContext>
 }

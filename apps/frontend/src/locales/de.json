@@ -4,6 +4,7 @@
     "loading": "Wird geladen…",
     "error": "Etwas ist schiefgelaufen. Versuchen Sie es erneut.",
     "signIn": "Anmelden",
+    "signedOut": "Ihre Sitzung wurde in einem anderen Tab beendet.",
     "notFound": "Diese Seite existiert nicht.",
     "back": "Zurück zu den Räumen"
   },
