@@ -91,7 +91,7 @@
     "glRequireAuthentication": "Yêu cầu đăng nhập",
     "glViewerAccessCode": "Mã truy cập cho người tham gia",
     "glModeratorAccessCode": "Mã truy cập cho người điều hành",
-    "forced": "Do tổ chức của bạn thiết lập",
+    "forced": "Do tổ chức của bạn thiết lập.",
     "regenerate": "Mã mới",
     "copyCode": "Sao chép mã",
     "codeCopied": "Đã sao chép mã",

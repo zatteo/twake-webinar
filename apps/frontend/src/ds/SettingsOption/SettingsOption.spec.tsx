@@ -17,7 +17,7 @@ describe('SettingsOption', () => {
           <SettingsSwitch
             title="Require sign-in"
             description="Guests sign in first."
-            note="Set by your organization"
+            note="Set by your organization."
             checked={false}
             onChange={onChange}
           />
@@ -27,7 +27,7 @@ describe('SettingsOption', () => {
     expect(screen.getByRole('region', { name: 'Access' })).toBeInTheDocument()
     const control = screen.getByRole('switch', { name: 'Require sign-in' })
     expect(control).toHaveAccessibleDescription(
-      'Guests sign in first. Set by your organization'
+      'Guests sign in first. Set by your organization.'
     )
     fireEvent.click(control)
     expect(onChange).toHaveBeenCalledWith(true)

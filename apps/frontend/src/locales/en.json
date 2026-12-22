@@ -91,7 +91,7 @@
     "glRequireAuthentication": "Require sign-in",
     "glViewerAccessCode": "Participant access code",
     "glModeratorAccessCode": "Moderator access code",
-    "forced": "Set by your organization",
+    "forced": "Set by your organization.",
     "regenerate": "New code",
     "copyCode": "Copy the code",
     "codeCopied": "Code copied",

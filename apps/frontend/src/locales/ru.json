@@ -91,7 +91,7 @@
     "glRequireAuthentication": "Требовать вход",
     "glViewerAccessCode": "Код доступа для участников",
     "glModeratorAccessCode": "Код доступа для модераторов",
-    "forced": "Задано вашей организацией",
+    "forced": "Задано вашей организацией.",
     "regenerate": "Новый код",
     "copyCode": "Скопировать код",
     "codeCopied": "Код скопирован",
