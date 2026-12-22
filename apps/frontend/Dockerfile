@@ -18,7 +18,7 @@ COPY --from=build /app/apps/frontend/dist /
 FROM build AS site
 RUN find apps/frontend/dist -name '*.map' -delete
 
-FROM nginxinc/nginx-unprivileged:1.29-alpine
+FROM nginxinc/nginx-unprivileged:1.30-alpine
 RUN rm /etc/nginx/conf.d/default.conf
 COPY apps/frontend/docker/nginx.conf /etc/nginx/nginx.conf
 COPY --chmod=755 apps/frontend/docker/40-twake-webinar-runtime.sh /docker-entrypoint.d/
