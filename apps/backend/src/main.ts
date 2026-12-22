@@ -23,7 +23,7 @@ import {
 import { startErrorReporting } from './infra/errorReporting.ts'
 import { startPoller } from './modules/meetings/lifecycle.ts'
 import { rooms } from './modules/rooms/schema.ts'
-import { revokedSessions } from './modules/session/schema.ts'
+import { isSessionRevoked } from './modules/session/session.ts'
 import { createStatusHub } from './status.ts'
 import { version } from './version.ts'
 
@@ -70,13 +70,7 @@ const provider = await discoverIdentityProvider({
 })
 const authenticate = createAuthenticator({
   provider,
-  isRevoked: async sessionId =>
-    (
-      await db
-        .select({ sessionId: revokedSessions.sessionId })
-        .from(revokedSessions)
-        .where(eq(revokedSessions.sessionId, sessionId))
-    ).length > 0
+  isRevoked: sessionId => isSessionRevoked(db, sessionId)
 })
 const status = createStatusHub({
   logger,
