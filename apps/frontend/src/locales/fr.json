@@ -91,7 +91,7 @@
     "glRequireAuthentication": "Exiger une connexion",
     "glViewerAccessCode": "Code d’accès des participants",
     "glModeratorAccessCode": "Code d’accès des modérateurs",
-    "forced": "Défini par votre organisation",
+    "forced": "Défini par votre organisation.",
     "regenerate": "Nouveau code",
     "copyCode": "Copier le code",
     "codeCopied": "Code copié",

@@ -232,20 +232,20 @@ describe('RoomScreen', () => {
     const forcedOn = await screen.findByTestId('setting-muteOnStart')
     expect(within(forcedOn).getByRole('switch')).toBeChecked()
     expect(within(forcedOn).getByRole('switch')).toBeDisabled()
-    expect(forcedOn).toHaveTextContent('Set by your organization')
+    expect(forcedOn).toHaveTextContent('Set by your organization.')
     const forcedOff = screen.getByTestId('setting-record')
     expect(within(forcedOff).getByRole('switch')).not.toBeChecked()
     expect(within(forcedOff).getByRole('switch')).toBeDisabled()
-    expect(forcedOff).toHaveTextContent('Set by your organization')
+    expect(forcedOff).toHaveTextContent('Set by your organization.')
     const code = screen.getByTestId('setting-glViewerAccessCode')
     expect(
       within(code).getByRole('button', { name: 'Add code' })
     ).toBeDisabled()
-    expect(code).toHaveTextContent('Set by your organization')
+    expect(code).toHaveTextContent('Set by your organization.')
     // The others stay with the owner
     const free = screen.getByTestId('setting-glModeratorAccessCode')
     expect(within(free).getByRole('button', { name: 'Add code' })).toBeEnabled()
-    expect(free).not.toHaveTextContent('Set by your organization')
+    expect(free).not.toHaveTextContent('Set by your organization.')
   })
 
   it('shows recording off when the organization does not let its members record', async () => {
@@ -260,7 +260,7 @@ describe('RoomScreen', () => {
     const record = await screen.findByTestId('setting-record')
     expect(within(record).getByRole('switch')).not.toBeChecked()
     expect(within(record).getByRole('switch')).toBeDisabled()
-    expect(record).toHaveTextContent('Set by your organization')
+    expect(record).toHaveTextContent('Set by your organization.')
   })
 
   it('hides recording from a person outside any organization who may not record', async () => {

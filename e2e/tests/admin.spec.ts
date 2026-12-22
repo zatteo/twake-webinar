@@ -64,9 +64,9 @@ test('an organization admin sees its rooms and sets what members may change', as
     const record = settingSwitch(member.page, 'Allow recording')
     await expect(record).not.toBeChecked()
     await expect(record).toBeDisabled()
-    await expect(member.page.getByText('Set by your organization')).toHaveCount(
-      2
-    )
+    await expect(
+      member.page.getByText('Set by your organization.')
+    ).toHaveCount(2)
   } finally {
     await admin.configure('muteOnStart', 'optional')
     await admin.configure('record', 'optional')
