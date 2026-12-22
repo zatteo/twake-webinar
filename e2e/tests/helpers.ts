@@ -116,6 +116,34 @@ export async function moreAction(
   await page.getByRole('menuitem', { name: action }).click()
 }
 
+/** Opens the share dialog of a room from the menu of its row. */
+export async function openShare(page: Page, name: string): Promise<Locator> {
+  await moreAction(roomRow(page, name), 'Share')
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.getByTestId('members')).toBeVisible()
+  return dialog
+}
+
+/** Shares the room of the open dialog with an address. */
+export async function shareWith(dialog: Locator, email: string): Promise<void> {
+  const search = dialog.getByRole('combobox', { name: 'Add people' })
+  await search.fill(email)
+  await search.press('Enter')
+  await dialog.getByRole('button', { name: 'Send', exact: true }).click()
+  await expect(dialog.getByTestId('members')).toContainText(email)
+}
+
+/** Turns a switch of the room settings on or off. */
+export async function toggle(
+  page: Page,
+  label: string,
+  on: boolean
+): Promise<void> {
+  const control = settingSwitch(page, label)
+  if ((await control.isChecked()) !== on) await control.click()
+  await expect(control).toBeChecked({ checked: on })
+}
+
 /** Opens the settings of a room from the menu of its row. */
 export async function editRoom(page: Page, name: string): Promise<void> {
   await moreAction(roomRow(page, name), 'Settings')
