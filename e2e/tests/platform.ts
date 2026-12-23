@@ -6,7 +6,8 @@ const EXCHANGES = 'http://127.0.0.1:15673/api/exchanges/%2F'
 
 const EXCHANGE_OF = {
   'organization.blocked': 'billing',
-  'organization.unblocked': 'billing'
+  'organization.unblocked': 'billing',
+  'user.settings.updated': 'settings'
 } as const
 
 /** Publishes an event, and checks that a queue is bound to receive it. */

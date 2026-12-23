@@ -71,6 +71,11 @@ twake-ui component would. The lint enforces both (see
   known and reports them on each run (`upstream a11y` annotation). twake-mui
   has a high contrast scheme since; the app only follows the light and dark
   ones.
+- The dark palette is just under 4.5:1 for the same roles: the text of a
+  primary button (`#484e57` on `#7bbdff`, 4.22:1), the selected navigation
+  entry (`#7bbdff` on `#4e5159`, 3.99:1), the secondary text (`#bfc0c1` on
+  `#4e5052`, 4.44:1) and the secondary ghost `Button` (`#c5c7ca` on
+  `#585a5c`, 4.09:1). The e2e check lists them as known too.
 
 ## Problems in twake-bar
 
