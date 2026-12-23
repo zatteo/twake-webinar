@@ -200,7 +200,13 @@ const UPSTREAM_CONTRAST = [
   ['#838384', '#f6f6f6'],
   ['#818182', '#f0f0f0'],
   ['#848486', '#fafafa'],
-  ['#ffffff', '#00c853']
+  ['#ffffff', '#00c853'],
+  // The same roles in the dark theme: on and in the primary blue, the
+  // secondary text, the secondary ghost button
+  ['#484e57', '#7bbdff'],
+  ['#7bbdff', '#4e5159'],
+  ['#bfc0c1', '#4e5052'],
+  ['#c5c7ca', '#585a5c']
 ]
 const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']
 

@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test'
 import {
   closeAll,
   createRoom,
+  expectNoA11yViolations,
   joinAsGuest,
   openRoomSettings,
   signedIn,
@@ -11,6 +12,7 @@ import {
 } from './helpers'
 import { publishEvent } from './platform'
 import { bbbRoom } from './standIns'
+import { MAIL_DOMAIN } from './target'
 
 test.afterEach(closeAll)
 
@@ -63,5 +65,45 @@ test(
     await expect
       .poll(() => tryToStart(page, friendlyId), { timeout: 30_000 })
       .toBe('started')
+  }
+)
+
+test(
+  'the app follows the language and the dark theme of the person',
+  { tag: '@stack' },
+  async ({ browser }) => {
+    const { page } = await signedIn(browser, 'user3')
+    const name = uniqueName('Salon')
+    await createRoom(page, name)
+    const follow = (language: string, theme: string) =>
+      publishEvent('user.settings.updated', {
+        version: Date.now(),
+        payload: { email: `user3@${MAIL_DOMAIN}`, language, theme }
+      })
+
+    try {
+      await follow('fr', 'dark')
+      await expect(async () => {
+        await page.goto('/')
+        await expect(
+          page.getByRole('heading', { name: 'Salles', level: 1 })
+        ).toBeVisible({ timeout: 2_000 })
+      }).toPass({ timeout: 30_000 })
+      const html = page.locator('html')
+      await expect(html).toHaveAttribute('lang', 'fr')
+      await expect(html).toHaveCSS('color-scheme', 'dark')
+      await expectNoA11yViolations(page)
+      await page.getByText(name).click()
+      await page.getByRole('tab', { name: 'Paramètres' }).click()
+      await expect(page.getByTestId('room-settings')).toBeVisible()
+      await expectNoA11yViolations(page)
+      await page.goto('/recordings')
+      await expect(
+        page.getByRole('heading', { name: 'Enregistrements', level: 1 })
+      ).toBeVisible()
+      await expectNoA11yViolations(page)
+    } finally {
+      await follow('en', 'light')
+    }
   }
 )
