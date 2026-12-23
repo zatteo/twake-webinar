@@ -242,18 +242,42 @@ test('a room opens on its page from its row and from its menu', async ({
   await expect(roomRow(page, name)).toBeVisible()
 })
 
-test('a room is deleted from the menu of its row, after a confirmation', async ({
+test('a deleted room is gone for its owner, for a colleague and for its link', async ({
   browser
 }) => {
   const { page } = await signedIn(browser, 'user1')
   const name = uniqueName('Doomed')
-  await createRoom(page, name)
+  const friendlyId = await createRoom(page, name)
   await closeRoom(page)
+  const share = await openShare(page, name)
+  await shareWith(share, `user2@${MAIL_DOMAIN}`)
+  await share.getByRole('button', { name: 'Close' }).click()
+  const colleague = await signedIn(browser, 'user2')
+  await expect(roomRow(colleague.page, name)).toBeVisible()
+  const guest = await guestPage(browser)
+  await guest.goto(`/rooms/${friendlyId}/join`)
+  await expect(guest.getByTestId('room-name')).toHaveText(name)
+
   await moreAction(roomRow(page, name), 'Delete room')
   const dialog = page.getByRole('dialog')
   await expect(dialog).toContainText(name)
   await dialog.getByRole('button', { name: 'Delete' }).click()
   await expect(roomRow(page, name)).toHaveCount(0)
+
+  await colleague.page.reload()
+  await expect(
+    colleague.page.getByRole('heading', { name: 'Rooms', level: 1 })
+  ).toBeVisible()
+  await expect(roomRow(colleague.page, name)).toHaveCount(0)
+  await colleague.page.goto(`/shared/${friendlyId}`)
+  await expect(
+    colleague.page.getByText('This page does not exist.')
+  ).toBeVisible()
+  for (const view of ['join', 'public_recordings']) {
+    await guest.goto(`/rooms/${friendlyId}/${view}`)
+    await expect(guest.getByText('This page does not exist.')).toBeVisible()
+    await expect(guest.getByText(name)).toHaveCount(0)
+  }
 })
 
 test(
