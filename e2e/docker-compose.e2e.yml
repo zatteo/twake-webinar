@@ -4,7 +4,9 @@
 # stack (oidc, bbb), mapped to 127.0.0.1 (playwright.config.ts).
 services:
   rabbitmq:
-    ports: !reset []
+    # Its management API, where the suite publishes the events of the platform
+    ports: !override
+      - '127.0.0.1:15673:15672'
 
   postgres:
     ports: !reset []

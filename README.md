@@ -65,7 +65,8 @@ provides: an SSO (`e2e/oidc`, OpenID Connect with a login form, the users
 user1, user2 and user3 of one organization, user1 its admin, password: their
 name), BigBlueButton (`e2e/bbb`, its API with checksums, a page in place of
 its client, the `meeting_ended` and `recording_ready` callbacks) and the
-common contacts search (`e2e/contacts`). The tests tagged `@workplace` do
+common contacts search (`e2e/contacts`). The suite publishes the events of
+the platform itself, on RabbitMQ (`e2e/tests/platform.ts`). The tests tagged `@workplace` do
 not run there.
 
 ```bash
